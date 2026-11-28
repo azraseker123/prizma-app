@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import PrizmaOutfitEditor, { type OutfitLayout } from './PrizmaOutfitEditor';
 import PrizmaNotice, { type NoticeType } from './PrizmaNotice';
@@ -161,6 +162,33 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
   // GARDIROBU YÜKLE
   // --------------------------------------------------
 
+  useEffect(()=>{
+    let alive=true;
+    const hydrate=async()=>{
+      try{
+        const [rawItems,rawOutfits]=await Promise.all([
+          AsyncStorage.getItem('prizma-wardrobe-cache:'+userId),
+          AsyncStorage.getItem('prizma-outfits-cache:'+userId),
+        ]);
+        if(!alive)return;
+        if(rawItems){
+          const parsed:unknown=JSON.parse(rawItems);
+          if(Array.isArray(parsed)){
+            const safe=(parsed as WardrobeItemWithImage[]).filter(x=>typeof x?.id==='string'&&typeof x?.image_path==='string').map(x=>{
+              const found=signedCache.current[x.image_path];
+              return {...x,imageUrl:found&&Date.now()-found.time<45*60*1000?found.url:null};
+            });
+            setItems(current=>current.length?current:safe);
+          }
+        }
+        if(rawOutfits){
+          const parsed:unknown=JSON.parse(rawOutfits);
+          if(Array.isArray(parsed))setOutfits(current=>current.length?current:(parsed as Outfit[]).filter(x=>typeof x?.id==='string'&&Array.isArray(x.item_ids)));
+        }
+      }catch{}
+    };
+    void hydrate();return()=>{alive=false;};
+  },[userId]);
   const loadItems=useCallback(async()=>{
     const request=++imagesSequence.current;
     setLoading(true);
@@ -177,12 +205,13 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
         return {...item,imageUrl:cached&&Date.now()-cached.time<45*60*1000?cached.url:null};
       });
       setItems(initial);
-      if(!outfitResponse.error)setOutfits((outfitResponse.data||[]) as Outfit[]);
+      if(!outfitResponse.error){setOutfits((outfitResponse.data||[]) as Outfit[]);void AsyncStorage.setItem('prizma-outfits-cache:'+userId,JSON.stringify(outfitResponse.data||[])).catch(()=>{});}
+      void AsyncStorage.setItem('prizma-wardrobe-cache:'+userId,JSON.stringify(initial.map(item=>({...item,imageUrl:null})))).catch(()=>{});
       setLoading(false);
       // Image links are intentionally resolved after the list becomes interactive.
       // Fetch in small batches and reuse valid signed URLs when switching tabs.
       const pending=rows.filter(item=>!signedCache.current[item.image_path]||Date.now()-signedCache.current[item.image_path].time>=45*60*1000);
-      for(let offset=0;offset<pending.length;offset+=16){
+      for(let offset=0;offset<pending.length;offset+=8){
         const chunk=pending.slice(offset,offset+16);
         const urls=await Promise.all(chunk.map(async item=>{
           const {data,error}=await supabase.storage.from('wardrobe').createSignedUrl(item.image_path,3600);
@@ -211,6 +240,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       return;
     }
     setOutfits((data || []) as Outfit[]);
+    void AsyncStorage.setItem('prizma-outfits-cache:'+userId,JSON.stringify(data||[])).catch(()=>{});
   }, [userId]);
 
   useEffect(() => {
