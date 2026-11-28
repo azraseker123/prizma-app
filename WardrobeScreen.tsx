@@ -166,11 +166,18 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
     let alive=true;
     const hydrate=async()=>{
       try{
-        const [rawItems,rawOutfits]=await Promise.all([
+        const [rawItems,rawOutfits,rawImages]=await Promise.all([
           AsyncStorage.getItem('prizma-wardrobe-cache:'+userId),
           AsyncStorage.getItem('prizma-outfits-cache:'+userId),
+          AsyncStorage.getItem('prizma-signed-photos:'+userId),
         ]);
         if(!alive)return;
+        if(rawImages){
+          const saved=JSON.parse(rawImages) as Record<string,{url:string;time:number}>;
+          if(saved&&typeof saved==='object')for(const [path,value] of Object.entries(saved)){
+            if(typeof value?.url==='string'&&typeof value?.time==='number'&&Date.now()-value.time<45*60*1000){signedCache.current[path]=value;}
+          }
+        }
         if(rawItems){
           const parsed:unknown=JSON.parse(rawItems);
           if(Array.isArray(parsed)){
@@ -193,10 +200,14 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
     const request=++imagesSequence.current;
     setLoading(true);
     try{
-      const [wardrobeResponse,outfitResponse]=await Promise.all([
+      const [wardrobeResponse,outfitResponse,rawPhotos]=await Promise.all([
         supabase.from('wardrobe_items').select('*').eq('user_id',userId).order('created_at',{ascending:false}),
-        supabase.from('wardrobe_outfits').select('id,name,item_ids,editor_layout').eq('user_id',userId).order('created_at',{ascending:false})
+        supabase.from('wardrobe_outfits').select('id,name,item_ids,editor_layout').eq('user_id',userId).order('created_at',{ascending:false}),
+        AsyncStorage.getItem('prizma-signed-photos:'+userId),
       ]);
+      if(rawPhotos){try{const saved=JSON.parse(rawPhotos) as Record<string,{url:string;time:number}>;for(const [path,value] of Object.entries(saved)){
+        if(typeof value?.url==='string'&&typeof value?.time==='number'&&Date.now()-value.time<45*60*1000)signedCache.current[path]=value;
+      }}catch{}}
       if(wardrobeResponse.error)throw wardrobeResponse.error;
       if(imagesSequence.current!==request)return;
       const rows=(wardrobeResponse.data||[]) as WardrobeItem[];
@@ -212,13 +223,14 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       // Fetch in small batches and reuse valid signed URLs when switching tabs.
       const pending=rows.filter(item=>!signedCache.current[item.image_path]||Date.now()-signedCache.current[item.image_path].time>=45*60*1000);
       for(let offset=0;offset<pending.length;offset+=8){
-        const chunk=pending.slice(offset,offset+16);
+        const chunk=pending.slice(offset,offset+8);
         const urls=await Promise.all(chunk.map(async item=>{
           const {data,error}=await supabase.storage.from('wardrobe').createSignedUrl(item.image_path,3600);
           return {path:item.image_path,url:error?null:data?.signedUrl||null};
         }));
         if(imagesSequence.current!==request)return;
         for(const {path,url} of urls){if(url)signedCache.current[path]={url,time:Date.now()};}
+        void AsyncStorage.setItem('prizma-signed-photos:'+userId,JSON.stringify(signedCache.current)).catch(()=>{});
         setItems(current=>current.map(item=>{
           const link=urls.find(x=>x.path===item.image_path);
           return link?.url?{...item,imageUrl:link.url}:item;
