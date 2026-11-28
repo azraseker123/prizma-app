@@ -1,3 +1,4 @@
+import PrizmaCalendar, {readCalendarEvents, type CalendarEvent} from './PrizmaCalendar';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -28,6 +29,10 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
   const [agenda, setAgenda] = useState<Record<string,string>>({});
   const [agendaDraft, setAgendaDraft] = useState('');
   const [agendaEdit, setAgendaEdit] = useState(false);
+  const [calendarOpen,setCalendarOpen]=useState(false);
+  const [calendarEvents,setCalendarEvents]=useState<CalendarEvent[]>([]);
+  const refreshCalendar=useCallback(async()=>{setCalendarEvents(await readCalendarEvents(userId));},[userId]);
+  useEffect(()=>{void refreshCalendar();},[refreshCalendar]);
   const [outfits, setOutfits] = useState<Outfit[]>([]);
   const [outfitIndex,setOutfitIndex] = useState(0);
   const [previewReady,setPreviewReady] = useState(false);
@@ -180,6 +185,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
   const doneCount = currentSteps.filter(x => completed.includes(x.id)).length;
   const currentPlan = agenda[selectedDay] || 'Günlük Planım';
   const photoPieces = focus?.item_ids.map(id=>garments.find(g=>g.id===id)).filter((x):x is Garment=>Boolean(x)) || [];
+  if(calendarOpen)return <PrizmaCalendar userId={userId} onBack={()=>{setCalendarOpen(false);void refreshCalendar();}} onOpenStudio={()=>{setCalendarOpen(false);onOpen('Stil Stüdyosu');}} onPlanChange={(date,summary)=>{void refreshCalendar();setAgenda(old=>{const next={...old,[date]:summary};void AsyncStorage.setItem(getKey(userId,'agenda'),JSON.stringify(next));return next;});}}/>;
   return <View style={s.page}>
     <Text style={s.greeting}>{greeting}{displayName?', '+displayName:''}!</Text>
     <Text style={s.sub}>Stilini ve güzelliğini birlikte planlayalım.</Text>
@@ -216,11 +222,17 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
       <Text style={s.heroCaption}>Günlük planına uygun, senin için seçilen kombin.</Text>
       {outfitBusy&&!outfits.length?<View style={s.heroPending}><ActivityIndicator color={PRIZMA.purple}/><Text style={s.muted}>Kombinlerin hazırlanıyor...</Text></View>:
         focus?<View style={s.heroLook}>
-          {photoPieces.slice(0,6).map((item,i)=><View key={item.id}
-              style={[s.collageItem,{left:((i%3)*31)+4+'%',top:(Math.floor(i/3)*50)+4+'%',width:'30%',height:'45%'}]}>
-            {item.imageUrl&&!brokenPhotos[item.id]?<Image source={{uri:item.imageUrl}} onError={()=>setBrokenPhotos(old=>({...old,[item.id]:true}))} resizeMode="contain" style={s.collageImage}/>:
-            <View style={s.collagePlaceholder}><Text style={s.collagePlaceholderText}>{item.name}</Text></View>}
-          </View>)}
+          {photoPieces.slice(0,6).map((item,i)=>{
+            const count=Math.min(photoPieces.length,6);
+            const position=count===1?{left:'8%',top:'2%',width:'84%',height:'94%'}:
+              count===2?{left:i===0?'1%':'51%',top:'3%',width:'48%',height:'91%'}:
+              count===3?(i===0?{left:'0%',top:'2%',width:'49%',height:'94%'}:{left:'51%',top:i===1?'2%':'50%',width:'48%',height:'46%'}):
+              {left:(i%2===0?'1%':'51%'),top:(Math.floor(i/2)*(count>4?33:49))+'%',width:'48%',height:(count>4?'31%':'47%')};
+            return <View key={item.id} style={[s.collageItem,position,{overflow:'hidden'}]}>
+              {item.imageUrl&&!brokenPhotos[item.id]?<Image source={{uri:item.imageUrl}} onError={()=>setBrokenPhotos(old=>({...old,[item.id]:true}))} resizeMode="contain" style={s.collageImage}/>:
+              <View style={s.collagePlaceholder}><Text style={s.collagePlaceholderText}>{item.name}</Text></View>}
+            </View>;
+          })}
         </View>:<TouchableOpacity style={s.heroPending} onPress={()=>onOpen('Gardırop')}><Text style={s.muted}>{outfitError||'Kombinlerini görmek için gardırobuna parça ekle.'}</Text><Text style={s.heroLink}>Gardırobuma git ›</Text></TouchableOpacity>}
       {focus && photoPieces.length===0 && <Text style={s.photoLoadHint}>Fotoğraf önizlemeleri hazırlanıyor. Kombin kaydın korunuyor.</Text>}
       {focus&&<><View style={s.dots}>{outfits.map((o,i)=><TouchableOpacity key={o.name+i} accessibilityLabel={(i+1)+'. kombini göster'} onPress={()=>setOutfitIndex(i)} style={[s.dot,outfitIndex===i&&s.dotOn]}/>)}</View>
@@ -247,15 +259,27 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
     </View>
     <View style={s.dayFooter}><TouchableOpacity onPress={()=>{void generateOutfits(true);}}><Text style={s.footerLink}>↻  Kombinleri Yenile</Text></TouchableOpacity>
     <TouchableOpacity onPress={()=>onOpen('Stil Stüdyosu')}><Text style={s.footerLink}>Stil Editörü  ›</Text></TouchableOpacity></View>
-    <View style={s.weekSummary}><Text style={s.sectionTitle}>Haftalık Planım</Text><View style={s.weekCard}>{week.map(d=>{const key=dayISO(d);const selected=key===selectedDay;return <TouchableOpacity key={key} onPress={()=>setSelectedDay(key)} style={[s.day,selected&&s.selectedDay]}><Text style={[s.dayName,selected&&s.selectedDayText]}>{d.toLocaleDateString('tr-TR',{weekday:'short'})}</Text><Text style={[s.dayNumber,selected&&s.selectedDayText]}>{d.getDate()}</Text></TouchableOpacity>;})}</View></View>
+    <View style={s.weekSummary}>
+      <View style={s.calendarHeading}><Text style={s.sectionTitle}>Haftalık Planım</Text><TouchableOpacity onPress={()=>setCalendarOpen(true)}><Text style={s.calendarLink}>Takvimimi Aç ›</Text></TouchableOpacity></View>
+      <View style={s.weekCard}>{week.map(d=>{const key=dayISO(d);const selected=key===selectedDay;
+        const events=calendarEvents.filter(event=>event.date===key);
+        return <TouchableOpacity key={key} onPress={()=>{setSelectedDay(key);setCalendarOpen(true);}} style={[s.day,selected&&s.selectedDay]}>
+         <Text style={[s.dayName,selected&&s.selectedDayText]}>{d.toLocaleDateString('tr-TR',{weekday:'short'})}</Text>
+         <Text style={[s.dayNumber,selected&&s.selectedDayText]}>{d.getDate()}</Text>
+         {!!events.length&&<View style={[s.calendarDot,selected&&s.calendarDotSelected]}/>}
+        </TouchableOpacity>;
+      })}</View>
+      <TouchableOpacity onPress={()=>setCalendarOpen(true)} style={s.weekAdd}><Text style={s.calendarLink}>+ Etkinlik Ekle</Text></TouchableOpacity>
+    </View>
   </View>;
 }
 const s=StyleSheet.create({
+ calendarHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},calendarLink:{fontSize:12,fontWeight:'700',color:PRIZMA.purple},calendarDot:{width:5,height:5,borderRadius:3,backgroundColor:PRIZMA.purple,marginTop:5},calendarDotSelected:{backgroundColor:'#FFFFFF'},weekAdd:{paddingTop:11,alignItems:'center'},
  photoLoadHint:{color:PRIZMA.muted,textAlign:'center',fontSize:11,marginBottom:8},
  briefBar:{flexDirection:'row',alignItems:'center',minHeight:55,borderColor:PRIZMA.border,borderWidth:1,borderRadius:20,backgroundColor:'#FFFFFF',paddingHorizontal:10,marginBottom:19},
  briefSection:{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,minHeight:46},briefDivider:{height:27,width:1,backgroundColor:PRIZMA.border},briefSymbol:{fontSize:21,color:PRIZMA.purple},briefText:{fontSize:12,color:PRIZMA.ink,fontWeight:'600',flexShrink:1},briefChevron:{fontSize:19,color:PRIZMA.purple},
  inlineEditor:{flexDirection:'row',gap:8,marginBottom:12},inlineInput:{flex:1,minHeight:44,borderWidth:1,borderColor:PRIZMA.border,borderRadius:12,paddingHorizontal:10,color:PRIZMA.ink},inlineSave:{minHeight:44,borderRadius:12,backgroundColor:PRIZMA.purple,justifyContent:'center',paddingHorizontal:12},inlineSaveText:{color:'#FFFFFF',fontWeight:'700'},
- hero:{borderWidth:1,borderColor:PRIZMA.border,borderRadius:21,backgroundColor:'#FFFFFF',padding:14},heroHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},heroTitle:{fontSize:21,color:PRIZMA.ink,fontWeight:'800'},heroControls:{flexDirection:'row',alignItems:'center',gap:14},heroCount:{color:PRIZMA.purple,fontWeight:'700',fontSize:14},heroHeart:{fontSize:30,color:PRIZMA.purple},heroCaption:{fontSize:12,color:PRIZMA.muted,marginTop:3},heroLook:{height:245,marginTop:9,position:'relative',backgroundColor:'#FFFFFF'},
+ hero:{borderWidth:1,borderColor:PRIZMA.border,borderRadius:21,backgroundColor:'#FFFFFF',padding:14},heroHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},heroTitle:{fontSize:21,color:PRIZMA.ink,fontWeight:'800'},heroControls:{flexDirection:'row',alignItems:'center',gap:14},heroCount:{color:PRIZMA.purple,fontWeight:'700',fontSize:14},heroHeart:{fontSize:30,color:PRIZMA.purple},heroCaption:{fontSize:12,color:PRIZMA.muted,marginTop:3},heroLook:{height:285,marginTop:9,position:'relative',backgroundColor:'#FFFFFF'},
  collageItem:{position:'absolute',alignItems:'center',justifyContent:'center'},collageImage:{width:'100%',height:'100%'},collagePlaceholder:{borderWidth:1,borderColor:PRIZMA.border,borderRadius:9,padding:5,justifyContent:'center',height:'100%'},collagePlaceholderText:{fontSize:10,color:PRIZMA.muted,textAlign:'center'},heroPending:{minHeight:235,alignItems:'center',justifyContent:'center',gap:12,padding:16},heroLink:{color:PRIZMA.purple,fontWeight:'700'},
  dots:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9,marginTop:2},dot:{height:8,width:8,backgroundColor:'#D8D6DC',borderRadius:4},dotOn:{backgroundColor:PRIZMA.purple},focusLabel:{fontSize:11,color:PRIZMA.muted,textAlign:'center',marginTop:7},carouselArrows:{flexDirection:'row',justifyContent:'space-between',marginTop:5},navArrow:{minHeight:35,justifyContent:'center'},navArrowText:{fontSize:11,color:PRIZMA.purple},tryOnButton:{backgroundColor:PRIZMA.purple,borderRadius:14,minHeight:49,alignItems:'center',justifyContent:'center',marginTop:8,flexDirection:'row',gap:11},tryOnText:{fontSize:15,color:'#FFFFFF',fontWeight:'700'},
  quickRow:{flexDirection:'row',gap:9,marginTop:14},quickCard:{flex:1,borderWidth:1,borderColor:PRIZMA.border,borderRadius:18,padding:12,backgroundColor:'#FFFFFF',minHeight:155},quickIcon:{fontSize:25,color:PRIZMA.purple},quickTitle:{fontSize:15,fontWeight:'700',color:PRIZMA.ink,marginTop:9},quickInfo:{fontSize:11,color:PRIZMA.muted,marginTop:8},quickTrack:{height:7,borderRadius:5,backgroundColor:'#E7E7E7',marginTop:13,overflow:'hidden'},quickFill:{height:'100%',borderRadius:5,backgroundColor:PRIZMA.purple},categoryRow:{flexDirection:'row',gap:3,marginTop:12},categoryChip:{backgroundColor:'#FFFFFF',borderWidth:1,borderColor:PRIZMA.border,borderRadius:20,paddingHorizontal:5,paddingVertical:5,fontSize:10,color:PRIZMA.purple},dayFooter:{flexDirection:'row',justifyContent:'space-between',marginTop:13},footerLink:{fontSize:12,fontWeight:'700',color:PRIZMA.purple},weekSummary:{marginTop:24},
