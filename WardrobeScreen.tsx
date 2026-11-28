@@ -224,9 +224,10 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       const pending=rows.filter(item=>!signedCache.current[item.image_path]||Date.now()-signedCache.current[item.image_path].time>=45*60*1000);
       for(let offset=0;offset<pending.length;offset+=8){
         const chunk=pending.slice(offset,offset+8);
-        const urls=await Promise.all(chunk.map(async item=>{
-          const {data,error}=await supabase.storage.from('wardrobe').createSignedUrl(item.image_path,3600);
-          return {path:item.image_path,url:error?null:data?.signedUrl||null};
+        const {data:batch,error:batchError}=await supabase.storage.from('wardrobe').createSignedUrls(chunk.map(item=>item.image_path),3600);
+        const urls=chunk.map((item,index)=>({
+          path:item.image_path,
+          url:batchError?null:batch?.[index]?.signedUrl||null,
         }));
         if(imagesSequence.current!==request)return;
         for(const {path,url} of urls){if(url)signedCache.current[path]={url,time:Date.now()};}
