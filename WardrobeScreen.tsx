@@ -5,7 +5,7 @@ import { PRIZMA_COLORS as C } from './theme';
 import PrizmaConfirm from './PrizmaConfirm';
 import OutfitAIScreen from './OutfitAIScreen';
 import TryOnPreviewModal from './TryOnPreviewModal';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   View,
@@ -153,65 +153,52 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
   const [analysisFeedback, setAnalysisFeedback] = useState('');
   const analysisSequence = useRef(0);
 
+  const itemById=useMemo(()=>new Map(items.map(item=>[item.id,item])),[items]);
+  const signedCache=useRef<Record<string,{url:string;time:number}>>({});
+  const imagesSequence=useRef(0);
+
   // --------------------------------------------------
   // GARDIROBU YÜKLE
   // --------------------------------------------------
 
-  const loadItems = useCallback(async () => {
+  const loadItems=useCallback(async()=>{
+    const request=++imagesSequence.current;
     setLoading(true);
-
-    try {
-      const { data, error } = await supabase
-        .from('wardrobe_items')
-        .select('*')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-
-      const wardrobeItems = (data || []) as WardrobeItem[];
-
-      const itemsWithImages = await Promise.all(
-        wardrobeItems.map(async (item) => {
-          const { data: imageData, error: imageError } =
-            await supabase.storage
-              .from('wardrobe')
-              .createSignedUrl(item.image_path, 3600);
-
-          return {
-            ...item,
-            imageUrl: imageError
-              ? null
-              : imageData?.signedUrl || null,
-          };
-        })
-      );
-
-      setItems(itemsWithImages);
-
-      const { data: outfitData, error: outfitError } = await supabase
-        .from('wardrobe_outfits')
-        .select('id,name,item_ids,editor_layout')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false });
-
-      if (outfitError) {
-        console.warn(
-          'Kombinler yüklenemedi:',
-          outfitError.message
-        );
-      } else {
-        setOutfits((outfitData || []) as Outfit[]);
-      }
-    } catch (error: any) {
-      showNotice('error',
-        'Gardırop yüklenemedi',
-        error?.message || 'Lütfen tekrar dene.'
-      );
-    } finally {
+    try{
+      const [wardrobeResponse,outfitResponse]=await Promise.all([
+        supabase.from('wardrobe_items').select('*').eq('user_id',userId).order('created_at',{ascending:false}),
+        supabase.from('wardrobe_outfits').select('id,name,item_ids,editor_layout').eq('user_id',userId).order('created_at',{ascending:false})
+      ]);
+      if(wardrobeResponse.error)throw wardrobeResponse.error;
+      if(imagesSequence.current!==request)return;
+      const rows=(wardrobeResponse.data||[]) as WardrobeItem[];
+      const initial:WardrobeItemWithImage[]=rows.map(item=>{
+        const cached=signedCache.current[item.image_path];
+        return {...item,imageUrl:cached&&Date.now()-cached.time<45*60*1000?cached.url:null};
+      });
+      setItems(initial);
+      if(!outfitResponse.error)setOutfits((outfitResponse.data||[]) as Outfit[]);
       setLoading(false);
-    }
-  }, [userId]);
+      // Image links are intentionally resolved after the list becomes interactive.
+      // Fetch in small batches and reuse valid signed URLs when switching tabs.
+      const pending=rows.filter(item=>!signedCache.current[item.image_path]||Date.now()-signedCache.current[item.image_path].time>=45*60*1000);
+      for(let offset=0;offset<pending.length;offset+=16){
+        const chunk=pending.slice(offset,offset+16);
+        const urls=await Promise.all(chunk.map(async item=>{
+          const {data,error}=await supabase.storage.from('wardrobe').createSignedUrl(item.image_path,3600);
+          return {path:item.image_path,url:error?null:data?.signedUrl||null};
+        }));
+        if(imagesSequence.current!==request)return;
+        for(const {path,url} of urls){if(url)signedCache.current[path]={url,time:Date.now()};}
+        setItems(current=>current.map(item=>{
+          const link=urls.find(x=>x.path===item.image_path);
+          return link?.url?{...item,imageUrl:link.url}:item;
+        }));
+      }
+    }catch(error:any){
+      showNotice('error','Gardırop yüklenemedi',error?.message||'Lütfen tekrar dene.');
+    }finally{if(imagesSequence.current===request)setLoading(false);}
+  },[userId]);
 
   const reloadOutfits = useCallback(async () => {
     const { data, error } = await supabase
@@ -232,7 +219,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
 
   const selectWardrobeTab = (nextTab: 'clothes' | 'outfits' | 'ai') => {
     setActiveWardrobeTab(nextTab);
-    if (nextTab === 'outfits') void reloadOutfits();
+    if (nextTab === 'outfits' && outfits.length===0) void reloadOutfits();
   };
 
   // --------------------------------------------------
@@ -1782,8 +1769,16 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
             </Text>
 
             <View style={styles.outfitCompactPreview}>{outfit.item_ids.slice(0,4).map((id,index)=>{
-              const item=items.find(x=>x.id===id);
-              return <View key={id+index} style={styles.outfitThumbCell}>{item?.imageUrl?<Image source={{uri:item.imageUrl}} resizeMode="contain" style={styles.outfitThumbImage}/>:<Text style={styles.outfitThumbFallback}>▢</Text>}</View>;
+              const item=itemById.get(id);
+              const count=Math.min(outfit.item_ids.length,4);
+              const placement=count===1?{left:'4%',top:'1%',width:'92%',height:'98%'}:
+                count===2?{left:index===0?'0%':'51%',top:'1%',width:'49%',height:'98%'}:
+                count===3?index===0?{left:'0%',top:'1%',width:'49%',height:'98%'}:
+                  {left:'51%',top:index===1?'1%':'51%',width:'49%',height:'48%'}:
+                {left:index%2===0?'0%':'51%',top:index<2?'1%':'51%',width:'49%',height:'48%'};
+              return <View key={id+index} style={[styles.outfitThumbCell,placement]}>{item?.imageUrl?
+                <Image source={{uri:item.imageUrl}} resizeMode="contain" style={styles.outfitThumbImage}/>:
+                <Text style={styles.outfitThumbFallback}>{item?.name||'Fotoğraf yükleniyor'}</Text>}</View>;
             })}</View>
 
             <View style={styles.boardActions}>
@@ -1920,8 +1915,8 @@ const styles = StyleSheet.create({
   tryOnEntry:{minHeight:70,borderWidth:1,borderColor:'#D8D6DC',backgroundColor:'#FFFFFF',borderRadius:16,paddingHorizontal:17,paddingVertical:12,marginBottom:14},tryOnEntryTitle:{fontWeight:'700',color:C.lavender,fontSize:15},tryOnEntryDescription:{color:C.muted,fontSize:12,marginTop:5},
   outfitCompactGrid:{flexDirection:'row',flexWrap:'wrap',gap:9,marginTop:13},
   outfitCompactCard:{width:'48%',borderWidth:1,borderColor:C.border,borderRadius:16,padding:9,backgroundColor:'#FFFFFF',marginBottom:7},
-  outfitCompactPreview:{height:137,width:'100%',flexDirection:'row',flexWrap:'wrap',alignContent:'center',gap:2},
-  outfitThumbCell:{width:'48%',height:65,alignItems:'center',justifyContent:'center'},outfitThumbImage:{height:'100%',width:'100%'},outfitThumbFallback:{color:C.muted},
+  outfitCompactPreview:{height:189,width:'100%',position:'relative',marginTop:5,marginBottom:5},
+  outfitThumbCell:{position:'absolute',alignItems:'center',justifyContent:'center',overflow:'hidden'},outfitThumbImage:{height:'100%',width:'100%'},outfitThumbFallback:{color:C.muted,fontSize:10,textAlign:'center'},
   aiPreviewThumbs:{height:110,flexDirection:'row',flexWrap:'wrap',gap:3,alignContent:'center'},aiPreviewCell:{width:'48%',height:52},aiPreviewImage:{height:'100%',width:'100%'},
 
   savedScreen:{flex:1,backgroundColor:'#FFFFFF'},
