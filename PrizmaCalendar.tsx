@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useMemo,useState} from 'react';
-import {ActivityIndicator,ScrollView,StyleSheet,Text,TextInput,TouchableOpacity,View} from 'react-native';
+import {ActivityIndicator,Image,ScrollView,StyleSheet,Text,TextInput,TouchableOpacity,View} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {supabase} from './supabase';
 
@@ -7,6 +7,8 @@ export type CalendarEvent={
  id:string;date:string;time:string;title:string;category:string;notes:string;outfitId:string|null;
 };
 type Outfit={id:string;name:string};
+type SuggestedLook={name:string;description:string;item_ids:string[]};
+type Garment={id:string;name:string;image_path:string|null;imageUrl:string|null};
 type Props={userId:string;onBack:()=>void;onPlanChange?:(date:string,summary:string)=>void;onOpenStudio?:()=>void};
 const PURPLE='#69318A',BORDER='#D8D6DC',MUTED='#77727B',INK='#242124';
 const categories=['Günlük','Okul','İş','Buluşma','Davet','Seyahat','Diğer'];
@@ -28,6 +30,11 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
  const [busy,setBusy]=useState(true),[editing,setEditing]=useState<string|null>(null),[adding,setAdding]=useState(false);
  const [title,setTitle]=useState(''),[time,setTime]=useState(''),[category,setCategory]=useState('Günlük'),[notes,setNotes]=useState(''),[outfitId,setOutfitId]=useState<string|null>(null);
  const [feedback,setFeedback]=useState('');
+ const [generating,setGenerating]=useState(false);
+ const [suggestions,setSuggestions]=useState<SuggestedLook[]>([]);
+ const [wardrobe,setWardrobe]=useState<Garment[]>([]);
+ const [recommendationError,setRecommendationError]=useState('');
+ const [savingLook,setSavingLook]=useState<number|null>(null);
  const reload=useCallback(async()=>{
    setBusy(true);
    try{
@@ -40,7 +47,7 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
  const selectedEvents=useMemo(()=>events.filter(e=>e.date===selected).sort((a,b)=>a.time.localeCompare(b.time)),[events,selected]);
  const firstWeekday=(month.getDay()+6)%7,daysInMonth=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
  const dates=Array.from({length:Math.ceil((firstWeekday+daysInMonth)/7)*7},(_,i)=>{const date=new Date(month.getFullYear(),month.getMonth(),i-firstWeekday+1);return {date,key:dateKey(date),inMonth:date.getMonth()===month.getMonth()};});
- const reset=()=>{setEditing(null);setAdding(false);setTitle('');setTime('');setNotes('');setCategory('Günlük');setOutfitId(null);setFeedback('');};
+ const reset=()=>{setEditing(null);setAdding(false);setTitle('');setTime('');setNotes('');setCategory('Günlük');setOutfitId(null);setFeedback('');setSuggestions([]);setRecommendationError('');};
  const startAdd=()=>{reset();setAdding(true);};
  const startEdit=(e:CalendarEvent)=>{setSelected(e.date);setEditing(e.id);setAdding(true);setTitle(e.title);setTime(e.time);setNotes(e.notes||'');setCategory(e.category||'Günlük');setOutfitId(e.outfitId||null);};
  const persist=async(next:CalendarEvent[])=>{
@@ -63,6 +70,80 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
  const remove=async(id:string)=>{
   setBusy(true);try{await persist(events.filter(e=>e.id!==id));reset();}catch{setFeedback('Etkinlik silinemedi.');}finally{setBusy(false);}
  };
+ const recommend=async(event?:CalendarEvent)=>{
+   if(generating||savingLook!==null)return;
+   const chosen=event??{title:title.trim(),time:time.trim(),category,notes:notes.trim(),date:selected};
+   if(!chosen.title.trim()){setRecommendationError('Önce etkinliğin adını yaz.');return;}
+   setGenerating(true);setRecommendationError('');setSuggestions([]);
+   try{
+     const {data:closet,error:closetError}=await supabase.from('wardrobe_items').select('id,name,image_path').eq('user_id',userId);
+     if(closetError)throw closetError;
+     const rows=(closet||[]) as {id:string;name:string;image_path:string|null}[];
+     if(rows.length<2){setRecommendationError('AI kombin önermek için gardırobuna en az iki parça eklemelisin.');return;}
+     setWardrobe(rows.map(row=>({...row,imageUrl:null})));
+     const occasion=[chosen.title,chosen.category,chosen.date,chosen.time,chosen.notes].filter(Boolean).join(' · ').slice(0,320);
+     const {data,error}=await supabase.functions.invoke('generate-outfits',{
+       body:{occasion,style:'Bu takvim etkinliğine uygun; gardıroptaki gerçek parçalarla üç farklı kullanılabilir kombin. Hava veya kıyafet kodu bilinmiyorsa varsayma.'},
+     });
+     if(error)throw error;
+     if(data?.error)throw new Error(String(data.error));
+     const ids=new Set(rows.map(row=>row.id));
+     const looks=(Array.isArray(data?.outfits)?data.outfits:[])
+      .filter((look:any)=>typeof look?.name==='string'&&typeof look?.description==='string'&&Array.isArray(look.item_ids)&&look.item_ids.length>=2&&look.item_ids.every((id:unknown)=>typeof id==='string'&&ids.has(id)))
+      .slice(0,3) as SuggestedLook[];
+     if(!looks.length){setRecommendationError('Bu etkinliğe uygun kombin oluşturulamadı. Gardırop parçalarını kontrol edip tekrar deneyebilirsin.');return;}
+     setSuggestions(looks);
+     const paths=new Set(looks.flatMap(look=>look.item_ids));
+     const needed=rows.filter(row=>paths.has(row.id)&&row.image_path);
+     void Promise.all(needed.map(async row=>{
+       try{
+         const {data:photo}=await supabase.storage.from('wardrobe').createSignedUrl(row.image_path!,3600);
+         return {id:row.id,url:photo?.signedUrl||null};
+       }catch{return {id:row.id,url:null};}
+     })).then(pictures=>{
+       setWardrobe(current=>current.map(item=>({...item,imageUrl:pictures.find(p=>p.id===item.id)?.url||item.imageUrl})));
+     });
+   }catch(error){setRecommendationError(error instanceof Error?error.message:'Kombin önerileri alınamadı.');}
+   finally{setGenerating(false);}
+ };
+ const attachSuggestion=async(look:SuggestedLook,index:number)=>{
+   if(savingLook!==null)return;
+   setSavingLook(index);setRecommendationError('');
+   try{
+     const {data:newOutfit,error}=await supabase.from('wardrobe_outfits').insert({
+       user_id:userId,name:look.name.slice(0,100),item_ids:look.item_ids,
+     }).select('id,name').single();
+     if(error||!newOutfit)throw error||new Error('Kombin kaydedilemedi.');
+     setOutfits(current=>[{id:newOutfit.id,name:newOutfit.name},...current]);
+     if(adding){
+       setOutfitId(newOutfit.id);
+       setFeedback('Kombin gardırobuna kaydedildi ve etkinlik için seçildi. Etkinliği Kaydet butonuna bas.');
+     }else{
+       const chosen=events.find(e=>e.date===selected);
+       if(chosen){
+         const next=events.map(e=>e.id===chosen.id?{...e,outfitId:newOutfit.id}:e);
+         await persist(next);
+       }
+     }
+     setSuggestions([]);
+   }catch(error){setRecommendationError(error instanceof Error?error.message:'Kombin etkinliğe bağlanamadı.');}
+   finally{setSavingLook(null);}
+ };
+ const suggestionPanel=()=>suggestions.length?<View style={s.suggestionPanel}>
+   <Text style={s.suggestionTitle}>Etkinliğine Özel Kombinler</Text>
+   <Text style={s.muted}>PRİZMA AI bunları gardırobundaki parçalardan önerdi. Beğendiğin kombini etkinliğine ekleyebilirsin.</Text>
+   {suggestions.map((look,index)=><View key={index} style={s.suggestionCard}>
+      <View style={s.suggestionPhotos}>{look.item_ids.slice(0,4).map(id=>{
+       const piece=wardrobe.find(row=>row.id===id);
+       return <View key={id} style={s.suggestionPiece}>{piece?.imageUrl?<Image style={s.suggestionImage} source={{uri:piece.imageUrl}} resizeMode="contain"/>:<Text style={s.suggestionFallback} numberOfLines={2}>{piece?.name||'Parça'}</Text>}</View>;
+      })}</View>
+      <Text style={s.suggestionName}>{look.name}</Text>
+      <Text style={s.muted}>{look.description}</Text>
+      <TouchableOpacity style={s.suggestionButton} disabled={savingLook!==null} onPress={()=>{void attachSuggestion(look,index);}}>
+       <Text style={s.suggestionButtonText}>{savingLook===index?'Ekleniyor…':'Bu Kombini Etkinliğe Ekle'}</Text>
+      </TouchableOpacity>
+    </View>)}
+  </View>:null;
  const changeMonth=(direction:number)=>{
   const next=new Date(month.getFullYear(),month.getMonth()+direction,1);
   setMonth(next);setSelected(dateKey(next));reset();
@@ -92,13 +173,13 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
     <TouchableOpacity style={s.addButton} onPress={startAdd}><Text style={s.addText}>+ Etkinlik</Text></TouchableOpacity>
    </View>
    {busy&&<ActivityIndicator color={PURPLE} style={{margin:12}}/>}
-   {!adding&&selectedEvents.map(event=><TouchableOpacity key={event.id} style={s.eventCard} onPress={()=>startEdit(event)} accessibilityRole="button">
+   {!adding&&selectedEvents.map(event=><View key={event.id}><TouchableOpacity style={s.eventCard} onPress={()=>startEdit(event)} accessibilityRole="button">
     <View style={[s.eventColor,{backgroundColor:categoryColors[event.category]||PURPLE}]}/>
     <View style={{flex:1}}><Text style={s.eventTime}>{event.time||'Tüm gün'} · {event.category}</Text><Text style={s.eventName}>{event.title}</Text>
       {!!event.notes&&<Text style={s.muted} numberOfLines={2}>{event.notes}</Text>}
       {!!event.outfitId&&<Text style={s.outfitName}>Kombin: {outfits.find(o=>o.id===event.outfitId)?.name||'Seçili kombin'}</Text>}
     </View><Text style={s.editArrow}>›</Text>
-   </TouchableOpacity>)}
+   </TouchableOpacity><TouchableOpacity disabled={generating} style={s.eventSuggestionLink} onPress={()=>{startEdit(event);void recommend(event);}}><Text style={s.eventSuggestionText}>PRİZMA AI ile bu etkinlik için kombin öner ›</Text></TouchableOpacity></View>)}
    {adding&&<View style={s.form}>
     <Text style={s.formTitle}>{editing?'Etkinliği Düzenle':'Yeni Etkinlik'}</Text>
     <Text style={s.fieldLabel}>Etkinlik adı</Text>
@@ -113,17 +194,25 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
       <TouchableOpacity style={[s.chip,!outfitId&&s.chipActive]} onPress={()=>setOutfitId(null)}><Text style={[s.chipText,!outfitId&&s.chipTextActive]}>Seçilmedi</Text></TouchableOpacity>
       {outfits.map(o=><TouchableOpacity key={o.id} style={[s.chip,outfitId===o.id&&s.chipActive]} onPress={()=>setOutfitId(o.id)}><Text style={[s.chipText,outfitId===o.id&&s.chipTextActive]}>{o.name}</Text></TouchableOpacity>)}
     </ScrollView>
+    <TouchableOpacity style={s.recommendButton} disabled={generating||busy} onPress={()=>{void recommend();}}><Text style={s.recommendText}>{generating?'Kombinlerin hazırlanıyor…':'PRİZMA AI ile Etkinliğime Kombin Öner'}</Text></TouchableOpacity>
+    {!!recommendationError&&<Text style={s.feedback}>{recommendationError}</Text>}
+    {suggestionPanel()}
     {!!onOpenStudio&&<TouchableOpacity onPress={onOpenStudio}><Text style={s.outfitName}>Kombin Editörüne Git ›</Text></TouchableOpacity>}
     {!!feedback&&<Text style={s.feedback}>{feedback}</Text>}
     <TouchableOpacity style={s.primary} disabled={busy} onPress={()=>{void save();}}><Text style={s.primaryText}>{busy?'Kaydediliyor…':'Etkinliği Kaydet'}</Text></TouchableOpacity>
     <View style={s.formFoot}>{!!editing&&<TouchableOpacity disabled={busy} onPress={()=>{void remove(editing);}}><Text style={s.deleteText}>Etkinliği Sil</Text></TouchableOpacity>}
     <TouchableOpacity onPress={reset}><Text style={s.cancelText}>Vazgeç</Text></TouchableOpacity></View>
    </View>}
+   {!adding&&!!recommendationError&&<Text style={s.feedback}>{recommendationError}</Text>}
+   {!adding&&suggestionPanel()}
    {!adding&&selectedEvents.length===0&&!busy&&<View style={s.empty}><Text style={s.emptyText}>Bugün için henüz planın yok. Bir etkinlik ekleyebilirsin.</Text></View>}
    <Text style={s.footer}>Etkinlikler bu cihazda hesabına özel saklanır. Farklı bir cihaza otomatik aktarılmaz.</Text>
  </View>;
 }
 const s=StyleSheet.create({
+ recommendButton:{borderWidth:1,borderColor:PURPLE,borderRadius:13,minHeight:52,justifyContent:'center',alignItems:'center',marginTop:7,backgroundColor:'#FFFFFF'},recommendText:{fontSize:13,color:PURPLE,fontWeight:'800'},eventSuggestionLink:{paddingHorizontal:12,paddingVertical:11,marginTop:-3,marginBottom:10,alignItems:'flex-end'},eventSuggestionText:{color:PURPLE,fontSize:12,fontWeight:'700'},
+ suggestionPanel:{paddingVertical:10,gap:10},suggestionTitle:{fontSize:17,color:INK,fontWeight:'800'},suggestionCard:{borderWidth:1,borderColor:BORDER,borderRadius:15,padding:12,backgroundColor:'#FFFFFF',gap:8},suggestionPhotos:{height:150,width:'100%',flexDirection:'row',gap:6},suggestionPiece:{flex:1,alignItems:'center',justifyContent:'center',backgroundColor:'#FCFBFD',borderRadius:11},suggestionImage:{width:'100%',height:'100%'},suggestionFallback:{fontSize:10,color:MUTED,textAlign:'center',padding:6},suggestionName:{fontSize:15,color:INK,fontWeight:'700'},suggestionButton:{backgroundColor:PURPLE,borderRadius:12,minHeight:44,alignItems:'center',justifyContent:'center'},suggestionButtonText:{color:'#FFFFFF',fontSize:12,fontWeight:'700'},
+
  page:{paddingBottom:45,backgroundColor:'#FFFFFF',gap:9},back:{minHeight:38,justifyContent:'center'},backText:{fontSize:13,color:PURPLE,fontWeight:'700'},
  title:{fontSize:25,color:INK,fontWeight:'800'},subtitle:{fontSize:12,color:MUTED,marginBottom:10},
  monthHead:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},monthLabel:{fontSize:19,fontWeight:'700',color:INK},
