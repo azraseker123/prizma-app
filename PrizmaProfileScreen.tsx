@@ -151,14 +151,56 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, e
             <Text style={s.signatureRowIcon}>▱</Text><View style={{flex:1}}><Text style={s.rowTitle}>Öğrenilen Tercihlerim</Text><Text style={s.rowDetail}>Beğendiğin stil, renk, ürün ve kombinleri yönet</Text></View><Text style={s.chevron}>›</Text>
           </TouchableOpacity>
         </>)}
-        {signatureTab === 'Stil' && (
-          <View style={s.infoBox}>
-            <Text style={s.sectionTitle}>Stil Kimliğim</Text>
-            <Text style={s.paragraph}>Stilim: {readable(answers.style)}</Text>
-            <Text style={s.paragraph}>Renk Paletim: {readable(answers.colors)}</Text>
-            <Text style={s.paragraph}>Giyimde Önceliğim: {readable(answers.clothing)}</Text>
+        {signatureTab === 'Stil' && (<View style={s.styleDashboard}>
+          <View style={s.styleHero}>
+            <View style={s.styleHeroCopy}>
+              <Text style={s.styleEyebrow}>PRİZMA / STİL KİMLİĞİM</Text>
+              <Text style={s.styleHeroTitle}>Benim Stil Dünyam</Text>
+              <Text style={s.styleHeroCaption}>Tarzını, renklerini ve kombin tercihlerini tek bir yerde keşfet.</Text>
+            </View>
+            <View style={s.styleHeroGraphic}>
+              <View style={[s.styleGraphicBand,{backgroundColor:'#D9C2D8',transform:[{rotate:'-18deg'}]}]}/>
+              <View style={[s.styleGraphicBand,{backgroundColor:'#9A6FAB',transform:[{rotate:'16deg'}],left:19,top:7}]}/>
+              <View style={s.styleGraphicCircle}><PrizmaLineIcon name="hanger" size={30}/></View>
+            </View>
           </View>
-        )}
+          <View style={s.styleFeatureCard}>
+            <View style={s.styleCardHead}><View style={s.styleIconBadge}><PrizmaLineIcon name="hanger" size={27}/></View>
+              <View style={{flex:1}}><Text style={s.styleCardTitle}>Stil Kimliğim</Text><Text style={s.styleCardCaption}>Kendimi nasıl ifade ediyorum?</Text></View>
+              <TouchableOpacity onPress={onEdit}><Text style={s.styleEdit}>Düzenle ›</Text></TouchableOpacity>
+            </View>
+            <Text style={s.styleValue}>{readable(answers.style)}</Text>
+            <View style={s.styleDivider}/>
+            <Text style={s.styleField}>Giyimde Önceliklerim</Text>
+            <Text style={s.styleDescription}>{readable(answers.clothing)}</Text>
+          </View>
+          <View style={s.stylePaletteCard}>
+            <View style={s.styleCardHead}><View style={[s.styleIconBadge,{backgroundColor:'#F9F0F3'}]}><PrizmaLineIcon name="palette" size={27}/></View>
+              <View style={{flex:1}}><Text style={s.styleCardTitle}>Renk Dünyam</Text><Text style={s.styleCardCaption}>Kişisel renk ve palet tercihlerim</Text></View>
+              <TouchableOpacity onPress={onEdit}><Text style={s.styleEdit}>Düzenle ›</Text></TouchableOpacity>
+            </View>
+            <Text style={s.styleValue}>{readable(answers.colors)}</Text>
+            <View style={s.styleColorBars}>
+              {(['#593C65','#8C6C8E','#C29CB0','#E8CED4','#F4E7DF'] as const).map((shade,i)=><View key={shade} style={[s.styleColorBar,{backgroundColor:shade,flex:i===0?1.3:1}]}/>)}
+            </View>
+            <Text style={s.stylePaletteNote}>Dekoratif renk örnekleri · Profilindeki renk tercihlerini temsil etmez.</Text>
+          </View>
+          <View style={s.styleLowerGrid}>
+            <TouchableOpacity style={[s.styleMiniCard,{backgroundColor:'#F8F3FA'}]} onPress={onEdit}>
+              <PrizmaLineIcon name="shirt" size={28}/>
+              <Text style={s.styleMiniTitle}>Stil Tercihlerim</Text>
+              <Text style={s.styleMiniText} numberOfLines={3}>{readable(answers.style)}</Text>
+              <Text style={s.styleMiniLink}>Profili Düzenle ›</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[s.styleMiniCard,{backgroundColor:'#FBF5F5'}]} onPress={onEdit}>
+              <PrizmaLineIcon name="layers" size={28}/>
+              <Text style={s.styleMiniTitle}>Kombin Önceliğim</Text>
+              <Text style={s.styleMiniText} numberOfLines={3}>{readable(answers.clothing)}</Text>
+              <Text style={s.styleMiniLink}>Tercihleri Düzenle ›</Text>
+            </TouchableOpacity>
+          </View>
+          <Text style={s.styleFooter}>Stil panon yalnızca profilinde belirttiğin tercihlerle hazırlanır; eksik bilgiler tahmin edilmez.</Text>
+        </View>)}
         {signatureTab === 'Güzellik' && (<View style={s.beautyDashboard}>
           <View style={s.beautyIntro}><Text style={s.beautyIntroTitle}>Benim Güzellik Kimliğim</Text>
             <Text style={s.beautyIntroSub}>Cildin, saçın ve makyaj tercihlerin — hepsi bir arada.</Text>
@@ -300,6 +342,27 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, e
   );
 }
 const s = StyleSheet.create({
+ styleDashboard:{gap:13,marginTop:9},
+ styleHero:{minHeight:164,borderRadius:21,backgroundColor:'#F8F2FA',padding:20,flexDirection:'row',overflow:'hidden',alignItems:'center'},
+ styleHeroCopy:{flex:1,zIndex:2},styleEyebrow:{fontSize:10,color:'#69318A',fontWeight:'800',letterSpacing:1.6,marginBottom:13},
+ styleHeroTitle:{fontSize:23,fontWeight:'800',color:'#242124',lineHeight:27},styleHeroCaption:{fontSize:12,color:'#6E6872',lineHeight:18,marginTop:8},
+ styleHeroGraphic:{width:90,height:130,position:'relative',marginLeft:7},styleGraphicBand:{height:120,width:43,borderRadius:24,position:'absolute',left:9,top:4,opacity:.85},
+ styleGraphicCircle:{position:'absolute',top:40,left:15,width:64,height:64,borderRadius:35,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#D8D6DC'},
+ styleFeatureCard:{backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#D8D6DC',borderRadius:18,padding:16},
+ stylePaletteCard:{backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#D8D6DC',borderRadius:18,padding:16},
+ styleCardHead:{flexDirection:'row',alignItems:'center',gap:11,marginBottom:15},
+ styleIconBadge:{width:51,height:51,borderRadius:15,backgroundColor:'#F3EAF8',alignItems:'center',justifyContent:'center'},
+ styleCardTitle:{fontSize:16,fontWeight:'800',color:'#242124'},styleCardCaption:{fontSize:11,color:'#6E6872',marginTop:4},
+ styleEdit:{fontSize:12,fontWeight:'700',color:'#69318A'},styleValue:{fontSize:15,color:'#242124',fontWeight:'700',lineHeight:22},
+ styleDivider:{height:1,backgroundColor:'#E9E5E9',marginVertical:15},styleField:{fontSize:11,color:'#6E6872',marginBottom:6,fontWeight:'600'},
+ styleDescription:{fontSize:13,color:'#242124',lineHeight:20},
+ styleColorBars:{flexDirection:'row',gap:5,height:54,marginTop:17},styleColorBar:{borderRadius:9},
+ stylePaletteNote:{fontSize:10,color:'#77727B',marginTop:9,lineHeight:15},
+ styleLowerGrid:{flexDirection:'row',gap:10},styleMiniCard:{flex:1,borderRadius:16,padding:14,minHeight:169},
+ styleMiniTitle:{fontSize:14,fontWeight:'800',color:'#242124',marginTop:12},
+ styleMiniText:{fontSize:12,lineHeight:18,color:'#6E6872',marginTop:6,flex:1},styleMiniLink:{fontSize:11,color:'#69318A',fontWeight:'700',marginTop:9},
+ styleFooter:{fontSize:11,color:'#77727B',lineHeight:17,marginTop:3},
+
  beautyDashboard:{gap:12,marginTop:9},beautyIntro:{backgroundColor:'#FBF8FC',borderRadius:19,padding:18,marginBottom:2},beautyIntroTitle:{fontSize:21,fontWeight:'800',color:'#242124'},beautyIntroSub:{fontSize:12,color:'#6E6872',marginTop:5,lineHeight:19},beautyHeaderDots:{flexDirection:'row',gap:7,marginTop:16},beautyColor:{width:24,height:8,borderRadius:5},
  beautyPanel:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:18,padding:15,backgroundColor:'#FFFFFF'},beautyPanelHeader:{flexDirection:'row',alignItems:'center',gap:11,marginBottom:16},beautyIconWrap:{width:51,height:51,borderRadius:15,alignItems:'center',justifyContent:'center'},beautySectionName:{fontSize:16,fontWeight:'800',color:'#242124'},beautySectionSub:{fontSize:11,color:'#6E6872',marginTop:4},beautyEdit:{fontSize:12,fontWeight:'700',color:'#69318A'},
  beautyInfoGrid:{flexDirection:'row',flexWrap:'wrap',gap:9},beautyInfoItem:{width:'48%',minHeight:67,backgroundColor:'#FAF9FA',borderRadius:12,padding:11},beautyInfoWide:{width:'100%',minHeight:66,backgroundColor:'#FAF9FA',borderRadius:12,padding:11},beautyField:{fontSize:11,color:'#79727C',marginBottom:6},beautyValue:{fontSize:13,fontWeight:'700',color:'#242124',lineHeight:18},beautyNote:{fontSize:11,color:'#77727B',lineHeight:17,marginTop:3},
