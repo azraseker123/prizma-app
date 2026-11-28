@@ -35,6 +35,7 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
  const [wardrobe,setWardrobe]=useState<Garment[]>([]);
  const [recommendationError,setRecommendationError]=useState('');
  const [savingLook,setSavingLook]=useState<number|null>(null);
+ const [recommendationTargetId,setRecommendationTargetId]=useState<string|null>(null);
  const reload=useCallback(async()=>{
    setBusy(true);
    try{
@@ -65,6 +66,7 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
    const newEvent:CalendarEvent={id:editing||Date.now()+'-'+Math.random().toString(36).slice(2,8),date:selected,time:time.trim(),title:title.trim().slice(0,90),category,notes:notes.trim().slice(0,350),outfitId};
    const next=editing?events.map(e=>e.id===editing?newEvent:e):[...events,newEvent];
    await persist(next);reset();
+   if(!newEvent.outfitId){void recommend(newEvent);}
   }catch{setFeedback('Etkinlik kaydedilemedi.');}finally{setBusy(false);}
  };
  const remove=async(id:string)=>{
@@ -74,6 +76,7 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
    if(generating||savingLook!==null)return;
    const chosen=event??{title:title.trim(),time:time.trim(),category,notes:notes.trim(),date:selected};
    if(!chosen.title.trim()){setRecommendationError('Önce etkinliğin adını yaz.');return;}
+   setRecommendationTargetId(event?.id||null);
    setGenerating(true);setRecommendationError('');setSuggestions([]);
    try{
      const {data:closet,error:closetError}=await supabase.from('wardrobe_items').select('id,name,image_path').eq('user_id',userId);
@@ -119,10 +122,12 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
        setOutfitId(newOutfit.id);
        setFeedback('Kombin gardırobuna kaydedildi ve etkinlik için seçildi. Etkinliği Kaydet butonuna bas.');
      }else{
-       const chosen=events.find(e=>e.date===selected);
+       const chosen=events.find(e=>e.id===recommendationTargetId);
        if(chosen){
          const next=events.map(e=>e.id===chosen.id?{...e,outfitId:newOutfit.id}:e);
          await persist(next);
+       }else{
+         setRecommendationError('Kombin gardırobuna kaydedildi ancak etkinlik bulunamadı; etkinlik içinden tekrar seçebilirsin.');
        }
      }
      setSuggestions([]);
