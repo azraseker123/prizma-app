@@ -1,3 +1,4 @@
+import PrizmaLineIcon from './PrizmaLineIcon';
 import PrizmaProductDetail from './PrizmaProductDetail';
 import LicensedProductImage from './LicensedProductImage';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -481,7 +482,7 @@ export default function BeautyCollectionScreen({ userId }: Props) {
         <ActivityIndicator color="#69318A" size="large" />
       ) : visible.length === 0 ? (
         <View style={styles.card}>
-          <Text style={styles.emptyIcon}>▢</Text>
+          <View style={{alignItems:"center",marginBottom:12}}><PrizmaLineIcon name="bag" size={42}/></View>
           <Text style={styles.cardTitle}>Koleksiyonun henüz boş</Text>
           <Text style={styles.description}>Beğendiğin ürünleri burada biriktirebilirsin.</Text>
         </View>
