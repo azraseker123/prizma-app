@@ -187,6 +187,26 @@ Deno.serve(async (req) => {
       }, 422);
     }
 
+    // Broad skin concerns should begin with a conversation, not an automatic product sale.
+    // The assistant may give useful low-risk advice while gathering specific context.
+    const currentConcern=body.concern.trim();
+    const allUserContext=[...history.filter(m=>m.role==="user").map(m=>m.text),currentConcern].join(" ").toLocaleLowerCase("tr-TR");
+    const reportedAcne=/(sivilce|akne|komedon|siyah nokta|gözenek|pütür)/i.test(allUserContext);
+    const userTurns=history.filter(m=>m.role==="user").length;
+    const genericConcern=/(sivilcelerim|sivilce|akne|cildim|cilt sorun|cildim düzelm|geçmiyor|napıcam|ne yapacağım|ne yapayım|yardım)/i.test(currentConcern)
+      && currentConcern.length<95;
+    const detailSignals=[
+      /(hafta|aydır|yıldır|gündür|uzun süredir|yeni başladı|ergenlikten)/i,
+      /(kullanıyorum|kullanmadım|kullanmıyorum|temizleyici|nemlendirici|retinol|adapalen|benzoil|asit|serum|tonik|spf|güneş krem)/i,
+      /(alın|çene|yanak|burun|sırt|göğüs|kızar|ağrılı|iltihap|kaşın|kurut|yakı|hassas)/i,
+    ].filter(re=>re.test(allUserContext)).length;
+    if(body.category==="skin"&&reportedAcne&&genericConcern&&userTurns===0&&detailSignals<2){
+      return reply({
+        introduction:"Sivilcelerinin geçmemesi can sıkıcı olabilir. Sana rastgele ürün sıralamak istemiyorum. Önce iki şeyi öğreneyim: Ne kadar zamandır devam ediyor, şu anda cildine hangi ürünleri veya ilaçları uyguluyorsun? İstersen sivilcelerin en çok nerede çıktığını da söyle. Şimdilik bakımını nazik tut; ağrılı, iz bırakan veya uzun süredir devam eden sivilceler için dermatolog değerlendirmesi yararlı olabilir.",
+        products:[],disclaimer:"Bu bilgiler tanı yerine geçmez.",
+      });
+    }
+
     const prompt = `
 Sen PRİZMA uygulamasında Türkçe güzellik ürünleri hakkında bilgi veren AI danışmanısın.
 Bu bir tıbbi değerlendirme değildir.
@@ -218,9 +238,9 @@ Kurallar:
 - Makyajda yalnızca seçilmiş ten rengi, cilt alt tonu ve makyaj tercihlerini dikkate al. Bunlardan kesin fondöten numarası çıkarma; kayıt yoksa fiziksel özellik varsayma.
 - Cilt ihtiyaçları öz bildirimdir, tıbbi teşhis değildir.
 - Saç derisi tipi ile saç telinin yapısını ayrı değerlendir; ikisini birbirinin yerine kullanma.
-- Kullanıcı yeterli bilgi vermediyse genel öneriler sun ve eksik bilgiyi belirt.
+- Öncelikle yardımcı bir danışman gibi sohbet et: Kullanıcının amacını anlamadan ürün listesi sıralama. Sivilce, cilt hassasiyeti, kızarıklık veya tedavi başarısızlığı gibi şikâyetlerde süresini, ciltteki yerini, mevcut rutin/ilaçları ve hassasiyet belirtilerini önce nazikçe sor.\n- Önemli bilgiler eksikse products dizisini BOŞ bırak; introduction içine en fazla iki doğal, öncelikli soru yaz. İlk yanıtında kesinlikle ürün pazarlamaya çalışma.\n- Önceki sohbet geçmişindeki cevapları kullan; kullanıcı daha önce söylediği şeyi yeniden anlatmak zorunda kalmasın. Gerektiğinde sadece henüz bilinmeyen tek noktayı sor.\n- Kullanıcı net ürün önerisi istediğinde ve yeterli bağlam olduğunda, ürünler üzerinden kısa, gerekçeli öneriler oluştur.\n- Kullanıcı yeterli bilgi vermediyse genel, düşük riskli önerilerle başla ve eksik bilgiyi sor; ürünleri durduk yere listeleme.
 - Görünüş kaygısı, kusursuzluk veya gerçek dışı güzellik standartlarını teşvik etme.
-- Alerji ve tahriş olasılığını hatırlat.
+- Önemli bireysel risk uyarısını yalnızca ilgili ürün için belirt, gereksiz tekrarlama. Ağrılı, şiddetli, iz bırakan veya kalıcı sivilcelerde dermatolog değerlendirmesini öner.
 - Teşhis, tedavi veya reçeteli ilaç önerisi verme.
 - Ürünlerin uygunluğu kesin değildir.
 - introduction kısa ve anlaşılır olsun.
