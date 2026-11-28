@@ -159,13 +159,46 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, e
             <Text style={s.paragraph}>Giyimde Önceliğim: {readable(answers.clothing)}</Text>
           </View>
         )}
-        {signatureTab === 'Güzellik' && (
-          <View style={s.infoBox}>
-            <Text style={s.sectionTitle}>Güzellik Profilim</Text>
-            <Text style={s.paragraph}>Cilt Tipim: {readable(answers.skin_type)}</Text>
-            <Text style={s.paragraph}>Saç Tipim: {readable(answers.hair_type)}</Text>
+        {signatureTab === 'Güzellik' && (<View style={s.beautyDashboard}>
+          <View style={s.beautyIntro}><Text style={s.beautyIntroTitle}>Benim Güzellik Kimliğim</Text>
+            <Text style={s.beautyIntroSub}>Cildin, saçın ve makyaj tercihlerin — hepsi bir arada.</Text>
+            <View style={s.beautyHeaderDots}><View style={[s.beautyColor,{backgroundColor:'#69318A'}]}/><View style={[s.beautyColor,{backgroundColor:'#C697B7'}]}/><View style={[s.beautyColor,{backgroundColor:'#EBD5C3'}]}/></View>
           </View>
-        )}
+          <View style={s.beautyPanel}>
+            <View style={s.beautyPanelHeader}><View style={[s.beautyIconWrap,{backgroundColor:'#F5EDF9'}]}><PrizmaLineIcon name="bottle" size={27}/></View>
+              <View style={{flex:1}}><Text style={s.beautySectionName}>Cilt Profilim</Text><Text style={s.beautySectionSub}>Cildimi tanıyorum</Text></View>
+              <TouchableOpacity onPress={onEdit}><Text style={s.beautyEdit}>Düzenle ›</Text></TouchableOpacity>
+            </View>
+            <View style={s.beautyInfoGrid}>
+              <View style={s.beautyInfoItem}><Text style={s.beautyField}>Cilt tipi</Text><Text style={s.beautyValue}>{readable(answers.skin_type)}</Text></View>
+              <View style={s.beautyInfoItem}><Text style={s.beautyField}>Hassasiyet</Text><Text style={s.beautyValue}>{readable(answers.skin_sensitivity)}</Text></View>
+              <View style={s.beautyInfoWide}><Text style={s.beautyField}>Cilt ihtiyaçları</Text><Text style={s.beautyValue}>{readable(answers.skin_concerns||answers.skin_goals)}</Text></View>
+            </View>
+          </View>
+          <View style={s.beautyPanel}>
+            <View style={s.beautyPanelHeader}><View style={[s.beautyIconWrap,{backgroundColor:'#F3EFFB'}]}><PrizmaLineIcon name="brush" size={27}/></View>
+              <View style={{flex:1}}><Text style={s.beautySectionName}>Saç Profilim</Text><Text style={s.beautySectionSub}>Saç yapım ve tercihlerim</Text></View>
+              <TouchableOpacity onPress={onEdit}><Text style={s.beautyEdit}>Düzenle ›</Text></TouchableOpacity>
+            </View>
+            <View style={s.beautyInfoGrid}>
+              <View style={s.beautyInfoItem}><Text style={s.beautyField}>Saç tipi ve yapısı</Text><Text style={s.beautyValue}>{readable(answers.hair_type)}</Text></View>
+              <View style={s.beautyInfoItem}><Text style={s.beautyField}>Saç derisi</Text><Text style={s.beautyValue}>{readable(answers.scalp_type)}</Text></View>
+              <View style={s.beautyInfoWide}><Text style={s.beautyField}>Saç durumu</Text><Text style={s.beautyValue}>{readable(answers.hair_condition)}</Text></View>
+            </View>
+          </View>
+          <View style={s.beautyPanel}>
+            <View style={s.beautyPanelHeader}><View style={[s.beautyIconWrap,{backgroundColor:'#FCF0F5'}]}><PrizmaLineIcon name="lipstick" size={27}/></View>
+              <View style={{flex:1}}><Text style={s.beautySectionName}>Makyaj Profilim</Text><Text style={s.beautySectionSub}>Kendi güzellik tercihlerim</Text></View>
+              <TouchableOpacity onPress={onEdit}><Text style={s.beautyEdit}>Düzenle ›</Text></TouchableOpacity>
+            </View>
+            <View style={s.beautyInfoGrid}>
+              <View style={s.beautyInfoItem}><Text style={s.beautyField}>Makyaj tercihleri</Text><Text style={s.beautyValue}>{readable(answers.makeup||answers.makeup_style||answers.makeup_preferences)}</Text></View>
+              <View style={s.beautyInfoItem}><Text style={s.beautyField}>Cilt alt tonu</Text><Text style={s.beautyValue}>{readable(answers.skin_undertone)}</Text></View>
+              <View style={s.beautyInfoWide}><Text style={s.beautyField}>Sevdiğim renkler</Text><Text style={s.beautyValue}>{readable(answers.colors)}</Text></View>
+            </View>
+          </View>
+          <Text style={s.beautyNote}>Bu alan yalnızca profilinde paylaştığın bilgilere dayanır. Belirtilmeyen özellikler tahmin edilmez.</Text>
+        </View>)}
         {signatureTab === 'AI Tercihlerim' && (
           <View style={s.infoBox}>
             <Text style={s.sectionTitle}>AI Öğrenme Tercihlerim</Text>
@@ -267,6 +300,10 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, e
   );
 }
 const s = StyleSheet.create({
+ beautyDashboard:{gap:12,marginTop:9},beautyIntro:{backgroundColor:'#FBF8FC',borderRadius:19,padding:18,marginBottom:2},beautyIntroTitle:{fontSize:21,fontWeight:'800',color:'#242124'},beautyIntroSub:{fontSize:12,color:'#6E6872',marginTop:5,lineHeight:19},beautyHeaderDots:{flexDirection:'row',gap:7,marginTop:16},beautyColor:{width:24,height:8,borderRadius:5},
+ beautyPanel:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:18,padding:15,backgroundColor:'#FFFFFF'},beautyPanelHeader:{flexDirection:'row',alignItems:'center',gap:11,marginBottom:16},beautyIconWrap:{width:51,height:51,borderRadius:15,alignItems:'center',justifyContent:'center'},beautySectionName:{fontSize:16,fontWeight:'800',color:'#242124'},beautySectionSub:{fontSize:11,color:'#6E6872',marginTop:4},beautyEdit:{fontSize:12,fontWeight:'700',color:'#69318A'},
+ beautyInfoGrid:{flexDirection:'row',flexWrap:'wrap',gap:9},beautyInfoItem:{width:'48%',minHeight:67,backgroundColor:'#FAF9FA',borderRadius:12,padding:11},beautyInfoWide:{width:'100%',minHeight:66,backgroundColor:'#FAF9FA',borderRadius:12,padding:11},beautyField:{fontSize:11,color:'#79727C',marginBottom:6},beautyValue:{fontSize:13,fontWeight:'700',color:'#242124',lineHeight:18},beautyNote:{fontSize:11,color:'#77727B',lineHeight:17,marginTop:3},
+
  swatchRow:{flexDirection:'row',gap:5,marginTop:8},
  swatch:{width:19,height:19,borderRadius:11,borderWidth:1,borderColor:'#D8D6DC'},
 
