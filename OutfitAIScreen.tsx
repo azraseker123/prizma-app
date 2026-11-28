@@ -74,28 +74,19 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
       } else {
         const wardrobeItems = (data || []) as WardrobeItem[];
 
-        const itemsWithImages = await Promise.all(
-          wardrobeItems.map(async (item) => {
-            if (!item.image_path) {
-              return { ...item, imageUrl: null };
-            }
-
-            const { data: imageData, error: imageError } =
-              await supabase.storage
-                .from('wardrobe')
-                .createSignedUrl(item.image_path, 3600);
-
-            return {
-              ...item,
-              imageUrl: imageError
-                ? null
-                : imageData?.signedUrl || null,
-            };
-          })
-        );
-
-        if (!active) return;
-        setItems(itemsWithImages);
+        // Make suggestions interactive without waiting for every thumbnail to sign.
+        setItems(wardrobeItems.map(item=>({...item,imageUrl:null})));
+        setLoading(false);
+        const withPaths=wardrobeItems.filter(item=>item.image_path);
+        for(let offset=0;offset<withPaths.length;offset+=12){
+          const batch=withPaths.slice(offset,offset+12);
+          const {data:signed,error:signError}=await supabase.storage.from('wardrobe').createSignedUrls(batch.map(item=>item.image_path!),3600);
+          if(!active)return;
+          if(!signError&&signed){
+            const urls=new Map(batch.map((item,i)=>[item.id,signed[i]?.signedUrl||null]));
+            setItems(current=>current.map(item=>urls.has(item.id)?{...item,imageUrl:urls.get(item.id)||null}:item));
+          }
+        }
       }
 
       setLoading(false);
