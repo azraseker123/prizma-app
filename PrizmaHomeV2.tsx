@@ -40,6 +40,9 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
   const [garments, setGarments] = useState<Garment[]>([]);
   const [outfitBusy, setOutfitBusy] = useState(false);
   const [outfitError, setOutfitError] = useState('');
+  const [outfitSaveBusy,setOutfitSaveBusy]=useState(false);
+  const [outfitSaveNotice,setOutfitSaveNotice]=useState<{kind:'success'|'error';text:string}|null>(null);
+  const [savedOutfitKeys,setSavedOutfitKeys]=useState<string[]>([]);
   const [routine, setRoutine] = useState<RoutineItem[]>([]);
   const [completed, setCompleted] = useState<string[]>([]);
   const greeting = new Date().getHours() < 11 ? 'Günaydın' : new Date().getHours() < 18 ? 'Merhaba' : 'İyi akşamlar';
@@ -214,10 +217,38 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
     finally{setOutfitBusy(false);}
   },[userId,agenda,weather,fetchOutfitImages]);
   useEffect(()=>{if(hydrated)void generateOutfits(false);},[hydrated,userId]); // wait for saved agenda/weather to load
+  const outfitSignature=(itemIds:string[])=>[...new Set(itemIds)].sort().join('|');
   const saveOutfit=async(outfit:Outfit)=>{
-    const {error}=await supabase.from('wardrobe_outfits').insert({user_id:userId,name:outfit.name.slice(0,100),item_ids:outfit.item_ids});
-    setOutfitError(error?'Kombin kaydedilemedi: '+error.message:'Kombin gardırobuna kaydedildi.');
+    if(outfitSaveBusy)return;
+    const signature=outfitSignature(outfit.item_ids);
+    setOutfitSaveBusy(true);setOutfitSaveNotice(null);
+    try{
+      if(outfit.item_ids.length<2)throw new Error('Bu kombin henüz kaydedilecek kadar parça içermiyor.');
+      if(savedOutfitKeys.includes(signature)){
+        setOutfitSaveNotice({kind:'success',text:'Bu kombin zaten Kombinlerim bölümünde kayıtlı.'});
+        return;
+      }
+      const {data:existing,error:lookupError}=await supabase.from('wardrobe_outfits')
+        .select('item_ids').eq('user_id',userId);
+      if(lookupError)throw lookupError;
+      const alreadyExists=(existing||[]).some((row:{item_ids:string[]})=>Array.isArray(row.item_ids)&&outfitSignature(row.item_ids)===signature);
+      if(!alreadyExists){
+        const {error}=await supabase.from('wardrobe_outfits').insert({
+          user_id:userId,name:outfit.name.slice(0,100),item_ids:outfit.item_ids
+        });
+        if(error)throw error;
+      }
+      setSavedOutfitKeys(old=>old.includes(signature)?old:[...old,signature]);
+      setOutfitSaveNotice({kind:'success',text:alreadyExists?'Bu kombin zaten Kombinlerim bölümünde kayıtlı.':'Kombin kaydedildi! Gardırop → Kombinlerim bölümüne eklendi.'});
+    }catch(error){
+      setOutfitSaveNotice({kind:'error',text:error instanceof Error?'Kombin kaydedilemedi: '+error.message:'Kombin kaydedilemedi. Tekrar dene.'});
+    }finally{setOutfitSaveBusy(false);}
   };
+  useEffect(()=>{
+    if(!outfitSaveNotice)return;
+    const timer=setTimeout(()=>setOutfitSaveNotice(null),4200);
+    return()=>clearTimeout(timer);
+  },[outfitSaveNotice]);
   const daily=useMemo(()=>routine.filter(x=>x.category===undefined||x.category==='skin'),[routine]);
   const filterPeriod=(period:'Sabah'|'Akşam')=>daily.filter(x=>x.period===period);
   const focus = outfits.length ? outfits[outfitIndex % outfits.length] : null;
@@ -254,12 +285,13 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
         <Text style={s.heroTitle}>Günün Kombini</Text>
         <View style={s.heroControls}>
           <Text style={s.heroCount}>{focus?(outfitIndex+1)+'/'+outfits.length:'0/0'}</Text>
-          <TouchableOpacity accessibilityRole="button" onPress={()=>focus?void saveOutfit(focus):onOpen('Gardırop')}>
-            <Text style={s.heroHeart}>♡</Text>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Kombini kaydet" disabled={outfitSaveBusy} onPress={()=>focus?void saveOutfit(focus):onOpen('Gardırop')}>
+            {outfitSaveBusy?<ActivityIndicator size="small" color={PRIZMA.purple}/>:<Text style={s.heroHeart}>{focus&&savedOutfitKeys.includes(outfitSignature(focus.item_ids))?'♥':'♡'}</Text>}
           </TouchableOpacity>
         </View>
       </View>
       <Text style={s.heroCaption}>Günlük planına uygun, senin için seçilen kombin.</Text>
+      {!!outfitSaveNotice&&<View accessibilityRole="alert" style={[s.saveFeedback,outfitSaveNotice.kind==='error'&&s.saveFeedbackError]}><Text style={[s.saveFeedbackText,outfitSaveNotice.kind==='error'&&s.saveFeedbackErrorText]}>{outfitSaveNotice.kind==='success'?'✓ ':''}{outfitSaveNotice.text}</Text></View>}
       {outfitBusy&&!outfits.length?<View style={s.heroPending}><ActivityIndicator color={PRIZMA.purple}/><Text style={s.muted}>Kombinlerin hazırlanıyor...</Text></View>:
         focus?<View style={s.heroLook}>
           {photoPieces.slice(0,6).map((item,i)=>{
@@ -314,6 +346,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
   </View>;
 }
 const s=StyleSheet.create({
+ saveFeedback:{backgroundColor:'#F3EAF8',borderRadius:11,padding:10,marginTop:9,borderWidth:1,borderColor:'#E6D8ED'},saveFeedbackText:{color:'#69318A',fontWeight:'700',fontSize:12,lineHeight:18},saveFeedbackError:{backgroundColor:'#FCECEF',borderColor:'#F0CED7'},saveFeedbackErrorText:{color:'#B33F54'},
  calendarHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},calendarLink:{fontSize:12,fontWeight:'700',color:PRIZMA.purple},calendarDot:{width:5,height:5,borderRadius:3,backgroundColor:PRIZMA.purple,marginTop:5},calendarDotSelected:{backgroundColor:'#FFFFFF'},weekAdd:{paddingTop:11,alignItems:'center'},
  photoLoadHint:{color:PRIZMA.muted,textAlign:'center',fontSize:11,marginBottom:8},
  briefBar:{flexDirection:'row',alignItems:'center',minHeight:55,borderColor:PRIZMA.border,borderWidth:1,borderRadius:20,backgroundColor:'#FFFFFF',paddingHorizontal:10,marginBottom:19},
