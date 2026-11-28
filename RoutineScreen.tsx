@@ -1,3 +1,4 @@
+import PrizmaLineIcon from './PrizmaLineIcon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -267,8 +268,8 @@ export default function RoutineScreen({ userId, onAIRequest }: Props) {
         <View style={s2.categoryRow}>{categories.map(c=><TouchableOpacity onPress={()=>setCategory(c.key)} style={[s2.categoryChip,category===c.key&&s2.categorySelected]} key={c.key}><Text style={[s2.categoryText,category===c.key&&s2.categoryActiveText]}>{c.label}</Text></TouchableOpacity>)}</View>
         {photo&&<Image source={{uri:photo.uri}} resizeMode="contain" style={s2.newPhoto}/>}
         <View style={s2.photoActions}>
-          <TouchableOpacity onPress={()=>{void choosePhoto('gallery');}} style={s2.photoAction}><Text style={s2.actionLabel}>▧ Galeri</Text></TouchableOpacity>
-          <TouchableOpacity onPress={()=>{void choosePhoto('camera');}} style={s2.photoAction}><Text style={s2.actionLabel}>◉ Kamera</Text></TouchableOpacity>
+          <TouchableOpacity onPress={()=>{void choosePhoto('gallery');}} style={s2.photoAction}><PrizmaLineIcon name="image" size={22}/><Text style={s2.actionLabel}>Galeri</Text></TouchableOpacity>
+          <TouchableOpacity onPress={()=>{void choosePhoto('camera');}} style={s2.photoAction}><PrizmaLineIcon name="camera" size={22}/><Text style={s2.actionLabel}>Kamera</Text></TouchableOpacity>
           {!!photo&&<TouchableOpacity onPress={()=>{void makeTransparent();}} style={s2.photoAction}><Text style={s2.actionLabel}>Arka Plan</Text></TouchableOpacity>}
         </View>
         <TouchableOpacity style={s2.secondary} disabled={!title.trim()||busy||photoBusy} onPress={()=>{void add();}}><Text style={s2.secondaryLabel}>{busy?'Ekleniyor...':'+ Ürünü Rutinime Ekle'}</Text></TouchableOpacity>
@@ -367,7 +368,7 @@ const s2=StyleSheet.create({
  editorBox:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:15,padding:14,gap:10},
  boxTitle:{fontSize:15,fontWeight:'700',color:'#242124'},input:{minHeight:45,borderWidth:1,borderColor:'#D8D6DC',borderRadius:11,paddingHorizontal:12,color:'#242124',fontSize:13},
  categoryRow:{flexDirection:'row',gap:8},categoryChip:{flex:1,minHeight:40,borderWidth:1,borderColor:'#D8D6DC',borderRadius:13,alignItems:'center',justifyContent:'center'},categorySelected:{borderColor:'#69318A'},categoryText:{fontSize:12,color:'#6E6872'},categoryActiveText:{color:'#69318A',fontWeight:'700'},
- photoActions:{flexDirection:'row',gap:7,flexWrap:'wrap'},photoAction:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:11,minHeight:44,paddingHorizontal:12,justifyContent:'center'},actionLabel:{fontSize:12,color:'#69318A',fontWeight:'700'},newPhoto:{height:88,width:'100%'},
+ photoActions:{flexDirection:'row',gap:10,flexWrap:'wrap',justifyContent:'center',alignItems:'center'},photoAction:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:12,minHeight:54,minWidth:124,paddingHorizontal:12,justifyContent:'center',alignItems:'center',flexDirection:'row',gap:8},actionLabel:{fontSize:12,color:'#69318A',fontWeight:'700'},newPhoto:{height:88,width:'100%'},
  secondary:{minHeight:45,backgroundColor:'#69318A',borderRadius:12,alignItems:'center',justifyContent:'center'},secondaryLabel:{fontSize:12,fontWeight:'700',color:'#FFFFFF'},
  outline:{minHeight:47,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#69318A',borderRadius:12,alignItems:'center',justifyContent:'center'},outlineText:{fontSize:12,color:'#69318A',fontWeight:'700'},
  cancel:{minHeight:40,justifyContent:'center',alignItems:'center'},aiSuggestion:{paddingVertical:10,borderTopWidth:1,borderColor:'#D8D6DC',gap:6},
