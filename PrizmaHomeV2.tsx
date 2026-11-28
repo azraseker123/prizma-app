@@ -49,6 +49,31 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
     d.setDate(d.getDate()-offset);
     return Array.from({length:7},(_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return x;});
   },[selectedDay]);
+  // Hydrate visible content from the last successful visit before hitting the network.
+  useEffect(()=>{
+    let alive=true;
+    void Promise.all([
+      AsyncStorage.getItem(getKey(userId,'outfits:last-success')),
+      AsyncStorage.getItem('prizma-wardrobe-cache:'+userId),
+      AsyncStorage.getItem('prizma-signed-photos:'+userId),
+    ]).then(([rawLooks,rawWardrobe,rawImages])=>{
+      if(!alive)return;
+      try{
+        const looks=rawLooks?JSON.parse(rawLooks):[];
+        if(Array.isArray(looks)&&looks.length)setOutfits(current=>current.length?current:looks);
+        const photos=rawImages?JSON.parse(rawImages) as Record<string,{url:string;time:number}>:{};
+        const rows=rawWardrobe?JSON.parse(rawWardrobe):[];
+        if(Array.isArray(rows))setGarments(current=>{
+          if(current.length)return current;
+          return rows.filter((x:any)=>typeof x?.id==='string'&&typeof x?.name==='string').map((x:any)=>{
+            const link=photos?.[x.image_path];
+            return {id:x.id,name:x.name,image_path:x.image_path??null,imageUrl:link&&Date.now()-link.time<45*60*1000?link.url:null};
+          });
+        });
+      }catch{}
+    }).catch(()=>{});
+    return()=>{alive=false;};
+  },[userId]);
   const fetchWeather = useCallback(async (place: string) => {
     if (!place.trim()) return;
     // Free Open-Meteo API is limited to noncommercial use.
@@ -84,7 +109,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
           AsyncStorage.getItem(getKey(userId,'agenda')),
         ]);
         if (!active) return;
-        if (savedCity) { setCity(savedCity); setCityDraft(savedCity); await fetchWeather(savedCity); }
+        if (savedCity) { setCity(savedCity); setCityDraft(savedCity); void fetchWeather(savedCity); }
         if (savedAgenda) {
           const raw = JSON.parse(savedAgenda);
           if(raw && typeof raw==='object' && !Array.isArray(raw))setAgenda(raw);
@@ -125,14 +150,29 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
   )=>{
     const ids=new Set(looks.flatMap(look=>look.item_ids));
     const needed=rows.filter(row=>ids.has(row.id)&&row.image_path);
-    const resolved=await Promise.all(needed.map(async row=>{
+    const raw=await AsyncStorage.getItem('prizma-signed-photos:'+userId).catch(()=>null);
+    let cache:Record<string,{url:string;time:number}>={};
+    try{cache=raw?JSON.parse(raw):{};}catch{}
+    const usable=needed.filter(row=>{
+      const saved=cache[row.image_path!];
+      return saved&&Date.now()-saved.time<45*60*1000;
+    });
+    if(usable.length)setGarments(current=>current.map(item=>{
+      const saved=cache[item.image_path||''];
+      return ids.has(item.id)&&saved&&Date.now()-saved.time<45*60*1000?{...item,imageUrl:saved.url}:item;
+    }));
+    const missing=needed.filter(row=>!usable.some(found=>found.id===row.id));
+    if(!missing.length)return;
+    const resolved=await Promise.all(missing.map(async row=>{
       try{const {data}=await supabase.storage.from('wardrobe').createSignedUrl(row.image_path!,3600);
-        return {id:row.id,url:data?.signedUrl||null};
-      }catch{return {id:row.id,url:null};}
+        return {id:row.id,path:row.image_path!,url:data?.signedUrl||null};
+      }catch{return {id:row.id,path:row.image_path!,url:null};}
     }));
     const urls=new Map(resolved.map(x=>[x.id,x.url]));
-    setGarments(current=>current.map(g=>urls.has(g.id)?{...g,imageUrl:urls.get(g.id)||null}:g));
-  },[]);
+    for(const image of resolved)if(image.url)cache[image.path]={url:image.url,time:Date.now()};
+    void AsyncStorage.setItem('prizma-signed-photos:'+userId,JSON.stringify(cache)).catch(()=>{});
+    setGarments(current=>current.map(g=>urls.has(g.id)?{...g,imageUrl:urls.get(g.id)||g.imageUrl}:g));
+  },[userId]);
 
   const generateOutfits=useCallback(async(force=false)=>{
     setOutfitBusy(true);setOutfitError('');
@@ -146,7 +186,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
       const {data,error}=await supabase.from('wardrobe_items').select('id,name,image_path').eq('user_id',userId);
       if(error)throw error;
       const rows=(data||[]) as {id:string;name:string;image_path:string|null}[];
-      setGarments(rows.map(g=>({...g,imageUrl:null})));
+      setGarments(current=>rows.map(g=>({...g,imageUrl:current.find(item=>item.id===g.id)?.imageUrl||null})));
       setBrokenPhotos({});
       setPreviewReady(true);
       if(rows.length<2){setOutfits([]);setOutfitError('Öneri için gardırobunda en az iki parça olmalı.');return;}
