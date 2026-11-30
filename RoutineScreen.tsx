@@ -4,13 +4,13 @@ import { supabase } from './supabase';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { addRoutineItem, getRoutineItems, removeRoutineItem, moveRoutineItem, renameRoutineItem, changeRoutinePhoto, type RoutineItem, type RoutinePeriod, type RoutineCategory } from './RoutineStore';
-import { selectBeautyPhoto, captureBeautyPhoto, removeBeautyBackground, uploadBeautyPhoto, getBeautyPhotoUrl, deleteBeautyPhoto, type BeautyPhoto } from './BeautyPhotoStore';
+import { selectBeautyPhoto, captureBeautyPhoto, removeBeautyBackground, uploadBeautyPhoto, getBeautyPhotoUrl, deleteBeautyPhoto, prepareBeautyPhotoFromUri, type BeautyPhoto } from './BeautyPhotoStore';
 
-type Props = { userId: string; onAIRequest: () => void };
+type Props = { userId: string; onAIRequest: () => void; recoveredCameraUri?:string|null; onRecoveredCameraHandled?:()=>void };
 const PURPLE = '#69318A';
 const categories: { key: RoutineCategory; label: string }[] = [{key:'skin',label:'Cilt'},{key:'hair',label:'Saç'},{key:'makeup',label:'Makyaj'}];
 
-export default function RoutineScreen({ userId, onAIRequest }: Props) {
+export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,onRecoveredCameraHandled }: Props) {
   const [items, setItems] = useState<RoutineItem[]>([]);
   const [period, setPeriod] = useState<RoutinePeriod>('Sabah');
   const [category, setCategory] = useState<RoutineCategory>('skin');
@@ -33,6 +33,15 @@ export default function RoutineScreen({ userId, onAIRequest }: Props) {
   const date = new Date();
   const todayKey = [date.getFullYear(), date.getMonth() + 1, date.getDate()].join('-');
   const progressKey = 'prizma-routine-progress:' + userId + ':' + todayKey;
+  useEffect(()=>{
+    if(!recoveredCameraUri)return;
+    let active=true;
+    void prepareBeautyPhotoFromUri(recoveredCameraUri).then(result=>{
+      if(active){setPhoto(result);setEditingSteps(true);setFeedback('Kamera fotoğrafın geri yüklendi.');}
+    }).catch(error=>{if(active)setFeedback(error instanceof Error?error.message:'Kamera fotoğrafı kurtarılamadı.');})
+      .finally(()=>{if(active)onRecoveredCameraHandled?.();});
+    return()=>{active=false;};
+  },[recoveredCameraUri]);
   useEffect(() => {
     let active = true;
     AsyncStorage.getItem(progressKey).then(saved => {
@@ -70,7 +79,7 @@ export default function RoutineScreen({ userId, onAIRequest }: Props) {
     setPhotoBusy(true);
     setFeedback('');
     try {
-      const selected = source === 'gallery' ? await selectBeautyPhoto() : await captureBeautyPhoto();
+      const selected = source === 'gallery' ? await selectBeautyPhoto() : await captureBeautyPhoto('routine');
       if (selected) setPhoto(selected);
     } catch (error) {
       setFeedback(error instanceof Error ? error.message : 'Fotoğraf alınamadı.');
