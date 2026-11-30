@@ -135,6 +135,7 @@ export default function App() {
   const [savingPassword, setSavingPassword] = useState(false);
 
   const [tab, setTab] = useState<Tab>('Ana Sayfa');
+  const [wardrobeAddTrigger,setWardrobeAddTrigger]=useState(0);
   const [recoveredCameraUri, setRecoveredCameraUri] = useState<string | null>(null);
   const [recoveredCameraPurpose, setRecoveredCameraPurpose] = useState<'person' | 'garment'>('garment');
   const tabHistoryRef = useRef<Tab[]>([]);
@@ -726,7 +727,7 @@ export default function App() {
 
         {/* GARDIROP */}
         {(tab === 'Gardırop' || tab === 'Kombin Oluştur') && (
-          <WardrobeScreen userId={session.user.id} initialTab={tab === 'Kombin Oluştur' ? 'ai' : 'clothes'} onSetupTryOnPhoto={() => open('Deneme Fotoğrafım')} onOpenTryOn={() => open('Sanal Deneme')} />
+          <WardrobeScreen userId={session.user.id} addTrigger={wardrobeAddTrigger} initialTab={tab === 'Kombin Oluştur' ? 'ai' : 'clothes'} onSetupTryOnPhoto={() => open('Deneme Fotoğrafım')} onOpenTryOn={() => open('Sanal Deneme')} />
         )}
 
         {/* CİLT ANALİZİ */}
@@ -761,6 +762,14 @@ export default function App() {
         )}
       </ScrollView>
       </KeyboardAvoidingView>
+      )}
+
+      {tab === 'Gardırop' && !keyboardVisible && (
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Gardıroba yeni parça ekle"
+          onPress={()=>setWardrobeAddTrigger(old=>old+1)}
+          style={styles.fixedWardrobeAdd}>
+          <Text style={styles.fixedWardrobeAddText}>＋</Text>
+        </TouchableOpacity>
       )}
 
       {/* ALT MENÜ: klavye açıkken sohbet yazma alanına yer bırak */}
@@ -805,6 +814,8 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+ fixedWardrobeAdd:{position:'absolute',right:18,bottom:103,width:62,height:62,borderRadius:32,backgroundColor:'#69318A',alignItems:'center',justifyContent:'center',zIndex:30,elevation:15},
+ fixedWardrobeAddText:{fontSize:35,color:'#FFFFFF',fontWeight:'300',marginTop:-4},
   compactHome: { paddingTop: 7, paddingBottom: 24 },
   compactHomeWelcome: { fontSize: 22, fontWeight: '800', color: C.navy, marginBottom: 3 },
   compactHomeSub: { fontSize: 13, color: '#5C5C78', marginBottom: 18 },
