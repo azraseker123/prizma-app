@@ -1,3 +1,4 @@
+import PrizmaLineIcon, {type PrizmaLineIconName} from './PrizmaLineIcon';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { supabase } from './supabase';
@@ -52,9 +53,9 @@ function IconTile({icon,label,onPress}:{icon:string;label:string;onPress:()=>voi
   <Text style={ui.tileIcon}>{icon}</Text><Text style={ui.tileLabel}>{label}</Text>
  </TouchableOpacity>;
 }
-function TextRow({symbol,title,description,onPress}:{symbol:string;title:string;description?:string;onPress:()=>void}) {
+function TextRow({symbol,icon,title,description,onPress}:{symbol?:string;icon?:PrizmaLineIconName;title:string;description?:string;onPress:()=>void}) {
  return <TouchableOpacity accessibilityRole="button" onPress={onPress} style={ui.textRow}>
-  <View style={ui.rowIcon}><Text style={ui.rowIconText}>{symbol}</Text></View>
+  <View style={ui.rowIcon}>{icon?<PrizmaLineIcon name={icon} size={29} color="#69318A" stroke={1.8}/>:<Text style={ui.rowIconText}>{symbol}</Text>}</View>
   <View style={{flex:1}}><Text style={ui.rowTitle}>{title}</Text>{description?<Text style={ui.rowDescription}>{description}</Text>:null}</View>
   <Text style={ui.chevron}>›</Text>
  </TouchableOpacity>;
@@ -133,14 +134,14 @@ export function PrizmaStudio({userId,onOpen,onSoon}:Common){
   {busy?<ActivityIndicator color={C.lavender}/>:items.length?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:9,paddingBottom:8}}>{items.map(x=><TouchableOpacity key={x.id} onPress={()=>onOpen('Gardırop')}><Garment item={x}/></TouchableOpacity>)}</ScrollView>:<TouchableOpacity onPress={()=>onOpen('Gardırop')}><EmptyGarment label="Gardırobun boş. İlk parçanı ekle →"/></TouchableOpacity>}
   <TouchableOpacity style={ui.primaryCTA} onPress={()=>onOpen('Kombin Oluştur')}><Text style={ui.primaryCTAText}>Kombin oluştur</Text><Text style={ui.primaryCTAText}>→</Text></TouchableOpacity>
   <TouchableOpacity style={ui.studioFeature} onPress={()=>onOpen('Sanal Deneme')}>
-   <View style={ui.studioFeatureIcon}><Text style={{fontSize:31,color:C.navy}}>▣</Text></View>
+   <View style={ui.studioFeatureIcon}><PrizmaLineIcon name="scan" size={33} color="#69318A" stroke={1.8}/></View>
    <View style={{flex:1}}><Text style={ui.rowTitle}>Sanal Deneme</Text><Text style={ui.rowDescription}>Kendi fotoğrafında kıyafetleri gör</Text></View>
    <Text style={ui.chevron}>›</Text>
   </TouchableOpacity>
   <Section title="Stil araçların"/>
-  <TextRow symbol="▤" title="Kombin önerileri" description="Gardırobundaki parçalarla yeni fikirler" onPress={()=>onOpen('Kombin Oluştur')}/>
-  <TextRow symbol="▢" title="Alışveriş kararı" description="Bir ürün almadan önce değerlendir" onPress={()=>onOpen('Alışveriş')}/>
-  <TextRow symbol="◉" title="PRİZMA AI sohbet" description="Moda ve güzellik üzerine konuş" onPress={()=>onOpen('PRİZMA AI')}/>
+  <TextRow icon="hanger" title="Kombin önerileri" description="Gardırobundaki parçalarla yeni fikirler" onPress={()=>onOpen('Kombin Oluştur')}/>
+  <TextRow icon="bag" title="Alışveriş kararı" description="Bir ürün almadan önce değerlendir" onPress={()=>onOpen('Alışveriş')}/>
+  <TextRow icon="chat" title="PRİZMA AI sohbet" description="Moda ve güzellik üzerine konuş" onPress={()=>onOpen('PRİZMA AI')}/>
   <View style={ui.plannedRow}><Text style={ui.plannedTitle}>Valiz AI ve Stil Takvimi</Text><Text style={ui.plannedTag}>YAKINDA</Text></View>
   <Text style={ui.footnote}>Yeni özellikler hazır olduğunda buradan ulaşabileceksin.</Text>
  </View>;
