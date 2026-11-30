@@ -20,6 +20,7 @@ import * as Linking from 'expo-linking';
 import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PENDING_TRYON_CAMERA_KEY } from './TryOnPhotoStore';
+import { PENDING_BEAUTY_CAMERA_KEY } from './BeautyPhotoStore';
 
 import {
   SafeAreaView,
@@ -137,31 +138,48 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('Ana Sayfa');
   const [wardrobeAddTrigger,setWardrobeAddTrigger]=useState(0);
   const [recoveredCameraUri, setRecoveredCameraUri] = useState<string | null>(null);
-  const [recoveredCameraPurpose, setRecoveredCameraPurpose] = useState<'person' | 'garment'>('garment');
+  const [recoveredCameraPurpose, setRecoveredCameraPurpose] = useState<'person' | 'garment' | 'collection' | 'routine' | 'chat'>('garment');
   const tabHistoryRef = useRef<Tab[]>([]);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   useEffect(() => {
     if (Platform.OS !== 'android') return;
     let active = true;
-    // Android may recreate MainActivity after camera capture; Expo stores the pending result.
+    // Expo can recreate the Android activity during capture. Route only to the
+    // screen that explicitly launched the camera; never assume "try-on".
     void (async () => {
-      const raw = await AsyncStorage.getItem(PENDING_TRYON_CAMERA_KEY);
-      const result = await ImagePicker.getPendingResultAsync();
-      if (!active || !result || !('assets' in result) || result.canceled || !result.assets?.[0]?.uri) return;
-      let purpose: 'person' | 'garment' = 'garment';
-      try {
-        const saved = raw ? JSON.parse(raw) : null;
-        if (saved && Date.now() - Number(saved.time) < 10 * 60 * 1000 && saved.purpose === 'person') purpose = 'person';
-      } catch { /* missing camera intent */ }
-      await AsyncStorage.removeItem(PENDING_TRYON_CAMERA_KEY);
-      if (active) { setRecoveredCameraPurpose(purpose); setRecoveredCameraUri(result.assets[0].uri); }
-    })().catch(error => console.warn('Camera recovery unavailable:', error));
+      const [beautyRaw,tryOnRaw]=await Promise.all([
+        AsyncStorage.getItem(PENDING_BEAUTY_CAMERA_KEY),
+        AsyncStorage.getItem(PENDING_TRYON_CAMERA_KEY),
+      ]);
+      const result=await ImagePicker.getPendingResultAsync();
+      if(!active)return;
+      if(!result||!('assets' in result)||result.canceled||!result.assets?.[0]?.uri)return;
+      let purpose:'person'|'garment'|'collection'|'routine'|'chat'|null=null;
+      try{
+        const beauty=beautyRaw?JSON.parse(beautyRaw):null;
+        if(beauty&&Date.now()-Number(beauty.time)<10*60*1000&&['collection','routine','chat'].includes(beauty.purpose))purpose=beauty.purpose;
+      }catch{}
+      if(!purpose){
+        try{
+          const tryOn=tryOnRaw?JSON.parse(tryOnRaw):null;
+          if(tryOn&&Date.now()-Number(tryOn.time)<10*60*1000&&['person','garment'].includes(tryOn.purpose))purpose=tryOn.purpose;
+        }catch{}
+      }
+      await Promise.all([
+        AsyncStorage.removeItem(PENDING_BEAUTY_CAMERA_KEY),
+        AsyncStorage.removeItem(PENDING_TRYON_CAMERA_KEY),
+      ]);
+      if(purpose&&active){setRecoveredCameraPurpose(purpose);setRecoveredCameraUri(result.assets[0].uri);}
+    })().catch(error=>console.warn('Camera recovery unavailable:',error));
     return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    if (recoveredCameraUri && session?.user.id && onboardingDone) setTab(recoveredCameraPurpose === 'person' ? 'Deneme Fotoğrafım' : 'Sanal Deneme');
+    if (recoveredCameraUri && session?.user.id && onboardingDone){
+      const target:Tab=recoveredCameraPurpose==='person'?'Deneme Fotoğrafım':recoveredCameraPurpose==='garment'?'Sanal Deneme':recoveredCameraPurpose==='collection'?'Bakım Koleksiyonum':recoveredCameraPurpose==='routine'?'Bakım Rutini':'PRİZMA AI';
+      setTab(target);
+    }
   }, [recoveredCameraUri, recoveredCameraPurpose, session?.user.id, onboardingDone]);
 
   useEffect(() => {
@@ -696,7 +714,7 @@ export default function App() {
 
       {tab === 'PRİZMA AI' ? (
         <KeyboardAvoidingView style={styles.chatPage} behavior="padding">
-          <PrizmaChatScreen userId={session.user.id} onOutfit={() => open('Gardırop')} />
+          <PrizmaChatScreen userId={session.user.id} recoveredCameraUri={recoveredCameraPurpose==='chat'?recoveredCameraUri:null} onRecoveredCameraHandled={()=>setRecoveredCameraUri(null)} onOutfit={() => open('Gardırop')} />
         </KeyboardAvoidingView>
       ) : tab === 'Deneme Fotoğrafım' ? (
         <TryOnProfileScreen userId={session.user.id} onBack={() => open('Sanal Deneme')} recoveredCameraUri={recoveredCameraPurpose === 'person' ? recoveredCameraUri : null} onRecoveredCameraHandled={() => setRecoveredCameraUri(null)} />
@@ -741,11 +759,11 @@ export default function App() {
         )}
 
         {tab === 'Bakım Koleksiyonum' && (
-          <BeautyCollectionScreen userId={session.user.id} />
+          <BeautyCollectionScreen userId={session.user.id} recoveredCameraUri={recoveredCameraPurpose==='collection'?recoveredCameraUri:null} onRecoveredCameraHandled={()=>setRecoveredCameraUri(null)}/>
         )}
 
         {tab === 'Bakım Rutini' && (
-          <RoutineScreen userId={session.user.id} onAIRequest={() => { setBeautyCategory('skin'); open('Cilt Danışmanı'); }} />
+          <RoutineScreen userId={session.user.id} recoveredCameraUri={recoveredCameraPurpose==='routine'?recoveredCameraUri:null} onRecoveredCameraHandled={()=>setRecoveredCameraUri(null)} onAIRequest={() => { setBeautyCategory('skin'); open('Cilt Danışmanı'); }} />
         )}
 
         {tab === 'Güzellik' && (
