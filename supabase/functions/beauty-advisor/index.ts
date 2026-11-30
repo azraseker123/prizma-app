@@ -14,7 +14,7 @@ const reply = (data: unknown, status = 200) =>
 
 const models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 
-async function askGemini(key: string, prompt: string) {
+async function askGemini(key: string, prompt: string, photo?:{mimeType:string;imageBase64:string}) {
   for (const model of models) {
     try {
       const response = await fetch(
@@ -26,7 +26,7 @@ async function askGemini(key: string, prompt: string) {
             "x-goog-api-key": key,
           },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
+            contents: [{ parts: photo ? [{ text: prompt }, { inline_data: { mime_type: photo.mimeType, data: photo.imageBase64 } }] : [{ text: prompt }] }],
             generationConfig: {
               temperature: 0.3,
               maxOutputTokens: 1300,
@@ -107,6 +107,27 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json();
+    // Photo messages are ephemeral: never put inline pixels into chat history or logs.
+    let photo: {mimeType:string;imageBase64:string}|undefined;
+    if(body?.photo!==undefined){
+      if(typeof body.photo!=='object'||body.photo===null||
+         body.photo.mimeType!=='image/jpeg'||typeof body.photo.imageBase64!=='string'||
+         body.photo.imageBase64.length<100||body.photo.imageBase64.length>2_200_000||
+         !/^[A-Za-z0-9+/=]+$/.test(body.photo.imageBase64)){
+        return reply({error:"Fotoğraf uygun formatta değil veya çok büyük. Daha küçük JPG seç."},413);
+      }
+      photo={mimeType:'image/jpeg',imageBase64:body.photo.imageBase64};
+      const adminKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      if(!adminKey)return reply({error:"Görsel analizi henüz yapılandırılmadı."},503);
+      const admin=createClient(url,adminKey,{auth:{persistSession:false}});
+      const midnight=new Date();midnight.setUTCHours(0,0,0,0);
+      const {count,error:usageError}=await admin.from('prizma_ai_image_usage')
+        .select('id',{head:true,count:'exact'}).eq('user_id',authData.user.id).gte('created_at',midnight.toISOString());
+      if(usageError)return reply({error:"Fotoğraf hakkı doğrulanamadı."},503);
+      if((count||0)>=3)return reply({error:"Bugünkü 3 fotoğraflı AI mesajı hakkın doldu. Yazışmaya devam edebilirsin."},429);
+      const {error:recordError}=await admin.from('prizma_ai_image_usage').insert({user_id:authData.user.id});
+      if(recordError)return reply({error:"Fotoğraf hakkı kaydedilemedi."},503);
+    }
     if (!["skin", "hair", "makeup"].includes(body?.category)) {
       return reply({ error: "Geçersiz güzellik kategorisi." }, 400);
     }
@@ -200,7 +221,7 @@ Deno.serve(async (req) => {
       /(kullanıyorum|kullanmadım|kullanmıyorum|temizleyici|nemlendirici|retinol|adapalen|benzoil|asit|serum|tonik|spf|güneş krem)/i,
       /(alın|çene|yanak|burun|sırt|göğüs|kızar|ağrılı|iltihap|kaşın|kurut|yakı|hassas)/i,
     ].filter(re=>re.test(allUserContext)).length;
-    if(body.category==="skin"&&reportedAcne&&genericConcern&&userTurns===0&&detailSignals<2){
+    if(!photo&&body.category==="skin"&&reportedAcne&&genericConcern&&userTurns===0&&detailSignals<2){
       return reply({
         introduction:"Sivilcelerinin geçmemesi can sıkıcı olabilir. Sana rastgele ürün sıralamak istemiyorum. Önce iki şeyi öğreneyim: Ne kadar zamandır devam ediyor, şu anda cildine hangi ürünleri veya ilaçları uyguluyorsun? İstersen sivilcelerin en çok nerede çıktığını da söyle. Şimdilik bakımını nazik tut; ağrılı, iz bırakan veya uzun süredir devam eden sivilceler için dermatolog değerlendirmesi yararlı olabilir.",
         products:[],disclaimer:"Bu bilgiler tanı yerine geçmez.",
@@ -221,6 +242,7 @@ Bu bilgileri ürün önerilerinde dikkatle kullan; kesin uyum ve tedavi sonucu �
 ${JSON.stringify(history)}
 
 Kullanıcının güncel ihtiyacı: ${JSON.stringify(body.concern.trim())}
+${photo?'Kullanıcı bu mesaja bir görsel ekledi. Yalnızca görünür ürün/giysi/kozmetik ambalaj özelliklerini tarif edebilirsin. Görseldeki kişileri tanımlama, fiziksel görünümü puanlama veya fotoğraftan tıbbi tanı/kişisel özellik çıkarma. Cilt şikâyetlerinde teşhis koymadan, gerekirse uzman önerisiyle ve doğal takip sorularıyla yanıtla.':'Görsel gönderilmedi.'}
 
 Kurallar:
 - Önceki mesajları sadece bağlam için kullan; son soruyu esas al ve devam sorularını önceki bağlama göre yanıtla.
@@ -248,7 +270,7 @@ Kurallar:
 - Yalnızca JSON şemasına uygun yanıt ver.
 `;
 
-    const result = await askGemini(geminiKey, prompt);
+    const result = await askGemini(geminiKey, prompt, photo);
 
     if (
       typeof result?.introduction !== "string" ||
