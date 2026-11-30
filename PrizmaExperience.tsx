@@ -7,7 +7,7 @@ import { PRIZMA_COLORS as C } from './theme';
 export type PrizmaPage =
   | 'Ana Sayfa' | 'Gardırop' | 'Stil Stüdyosu' | 'Kombin Oluştur' | 'PRİZMA AI' | 'Sanal Deneme'
   | 'Güzellik' | 'Cilt Danışmanı' | 'Bakım Rutini' | 'Bakım Koleksiyonum'
-  | 'Cilt Analizi' | 'Alışveriş' | 'Profil' | 'Deneme Fotoğrafım';
+  | 'Cilt Analizi' | 'Alışveriş' | 'Profil' | 'Deneme Fotoğrafım' | 'Stil Takvimi';
 
 type Go = (page: PrizmaPage) => void;
 type Item = { id:string; name:string; category:string; image_path:string; url:string|null };
@@ -142,8 +142,13 @@ export function PrizmaStudio({userId,onOpen,onSoon}:Common){
   <TextRow icon="hanger" title="Kombin önerileri" description="Gardırobundaki parçalarla yeni fikirler" onPress={()=>onOpen('Kombin Oluştur')}/>
   <TextRow icon="bag" title="Alışveriş kararı" description="Bir ürün almadan önce değerlendir" onPress={()=>onOpen('Alışveriş')}/>
   <TextRow icon="chat" title="PRİZMA AI sohbet" description="Moda ve güzellik üzerine konuş" onPress={()=>onOpen('PRİZMA AI')}/>
-  <View style={ui.plannedRow}><Text style={ui.plannedTitle}>Valiz AI ve Stil Takvimi</Text><Text style={ui.plannedTag}>YAKINDA</Text></View>
-  <Text style={ui.footnote}>Yeni özellikler hazır olduğunda buradan ulaşabileceksin.</Text>
+  <TouchableOpacity style={ui.studioCalendarEntry} accessibilityRole="button" onPress={()=>onOpen('Stil Takvimi')}>
+   <View style={ui.studioCalendarIcon}><PrizmaLineIcon name="calendar" size={29} color="#69318A" stroke={1.8}/></View>
+   <View style={{flex:1}}><Text style={ui.studioCalendarTitle}>Stil Takvimim</Text><Text style={ui.studioCalendarSub}>Etkinlik ekle, tarihleri planla ve kombin önerileri al</Text></View>
+   <Text style={ui.chevron}>›</Text>
+  </TouchableOpacity>
+  <View style={ui.plannedRow}><Text style={ui.plannedTitle}>Valiz AI</Text><Text style={ui.plannedTag}>YAKINDA</Text></View>
+  <Text style={ui.footnote}>Seyahatine özel valiz listesi ve gardırobuna uygun kombin planlama özelliği geliştirme aşamasında.</Text>
  </View>;
 }
 
@@ -222,6 +227,11 @@ export function PrizmaProfile({email,onOpen,onEdit,onLogout,onSoon}:{
 }
 
 const ui=StyleSheet.create({
+ studioCalendarEntry:{flexDirection:'row',alignItems:'center',gap:12,backgroundColor:'#F8F2FB',borderWidth:1,borderColor:'#EBDBF1',borderRadius:17,padding:14,marginTop:21},
+ studioCalendarIcon:{width:56,height:56,borderRadius:15,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center'},
+ studioCalendarTitle:{fontSize:16,color:'#242124',fontWeight:'800'},
+ studioCalendarSub:{fontSize:12,color:'#6E6872',lineHeight:18,marginTop:4},
+
  beautyV2:{paddingTop:5,paddingBottom:28},
  beautyV2Section:{fontSize:18,fontWeight:'700',color:C.ink,marginTop:21,marginBottom:12},
  beautyV2Categories:{flexDirection:'row',gap:9},
