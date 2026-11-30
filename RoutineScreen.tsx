@@ -222,8 +222,8 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
   };
 
   const preview = (item:RoutineItem)=>photoUrls[item.id]?
-    <Image source={{uri:photoUrls[item.id]}} resizeMode="contain" style={s2.itemPhoto}/>:
-    <View style={s2.photoPlaceholder}><Text style={s2.photoGlyph}>▢</Text></View>;
+    <View style={s2.photoFrame}><Image source={{uri:photoUrls[item.id]}} resizeMode="cover" style={s2.itemPhoto}/></View>:
+    <View style={s2.photoPlaceholder}><PrizmaLineIcon name="bottle" size={31} color="#69318A"/></View>;
   return <ScrollView style={{flex:1,backgroundColor:'#FFFFFF'}} contentContainerStyle={s2.page} keyboardShouldPersistTaps="handled">
     <Text style={s2.title}>{editingSteps?'Rutini Düzenle':'Bakım Rutinim'}</Text>
     <View style={s2.periodBar}>
@@ -366,14 +366,14 @@ const s2=StyleSheet.create({
  progressCard:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:17,padding:15,backgroundColor:'#FFFFFF'},
  progressLine:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:13},progressTitle:{color:'#242124',fontWeight:'700',fontSize:15},progressCount:{color:'#6E6872',fontSize:12},
  progressTrack:{height:9,backgroundColor:'#E7E7E7',borderRadius:5},progressFill:{height:9,borderRadius:5,backgroundColor:'#69318A'},
- stepList:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:17,overflow:'hidden'},stepRow:{minHeight:122,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:11,paddingVertical:9,borderBottomWidth:1,borderColor:'#D8D6DC',backgroundColor:'#FFFFFF'},
+ stepList:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:17,overflow:'hidden'},stepRow:{minHeight:152,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:11,paddingVertical:9,borderBottomWidth:1,borderColor:'#D8D6DC',backgroundColor:'#FFFFFF'},
  check:{height:27,width:27,borderWidth:2,borderColor:'#9C92A5',borderRadius:14,alignItems:'center',justifyContent:'center'},checked:{borderColor:'#69318A',backgroundColor:'#69318A'},checkMark:{color:'#FFFFFF',fontSize:16,fontWeight:'700'},
- itemPhoto:{height:55,width:55},photoPlaceholder:{width:94,height:104,borderRadius:9,borderWidth:1,borderColor:'#D8D6DC',alignItems:'center',justifyContent:'center'},photoGlyph:{fontSize:24,color:'#69318A'},
+ photoFrame:{height:132,width:118,borderRadius:13,overflow:'hidden',backgroundColor:'#F8F6FA',borderWidth:1,borderColor:'#EAE4ED'},itemPhoto:{height:'100%',width:'100%'},photoPlaceholder:{width:118,height:132,borderRadius:9,borderWidth:1,borderColor:'#D8D6DC',alignItems:'center',justifyContent:'center'},photoGlyph:{fontSize:24,color:'#69318A'},
  stepName:{fontWeight:'700',fontSize:14,color:'#242124'},stepDetail:{fontSize:11,color:'#6E6872',marginTop:5,lineHeight:16},stepMenu:{fontWeight:'800',fontSize:22,color:'#242124'},
  empty:{minHeight:112,alignItems:'center',justifyContent:'center',gap:9,padding:15},emptyTitle:{color:'#242124',fontSize:14,fontWeight:'700'},muted:{fontSize:12,color:'#6E6872',lineHeight:18},primary:{minHeight:50,backgroundColor:'#69318A',borderRadius:14,alignItems:'center',justifyContent:'center'},primaryLabel:{fontSize:14,fontWeight:'700',color:'#FFFFFF'},
  disclaimer:{fontSize:11,color:'#6E6872',lineHeight:17,paddingVertical:5},
  editDescription:{textAlign:'center',fontSize:12,color:'#6E6872',marginBottom:10},
- editRow:{minHeight:82,flexDirection:'row',alignItems:'center',gap:9,padding:10,borderBottomWidth:1,borderColor:'#D8D6DC'},
+ editRow:{minHeight:143,flexDirection:'row',alignItems:'center',gap:9,padding:10,borderBottomWidth:1,borderColor:'#D8D6DC'},
  sortButtons:{gap:3},sortArrow:{fontSize:18,color:'#69318A',fontWeight:'700',minWidth:26,textAlign:'center'},removeIcon:{fontSize:28,color:'#B33F54',paddingHorizontal:7},
  editorBox:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:15,padding:14,gap:10},
  boxTitle:{fontSize:15,fontWeight:'700',color:'#242124'},input:{minHeight:45,borderWidth:1,borderColor:'#D8D6DC',borderRadius:11,paddingHorizontal:12,color:'#242124',fontSize:13},
