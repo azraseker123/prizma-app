@@ -1,4 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as ImageManipulator from 'expo-image-manipulator';
+import * as ImagePicker from 'expo-image-picker';
+import {captureBeautyPhoto,prepareBeautyPhotoFromUri} from './BeautyPhotoStore';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
@@ -10,13 +13,16 @@ import { createChat, deleteChat, renameChat, listChatHistory, saveChatMessages, 
 type Category = 'skin' | 'hair' | 'makeup';
 type Product = { name: string; brand: string; reason: string; caution: string };
 type Message = ChatMessage;
-type Props = { userId: string; onOutfit: () => void };
+type Props = { userId: string; onOutfit: () => void; recoveredCameraUri?:string|null;onRecoveredCameraHandled?:()=>void };
 const labels: Record<Category, string> = { skin: 'Cilt', hair: 'Saç', makeup: 'Makyaj' };
 
-export default function PrizmaChatScreen({ userId, onOutfit }: Props) {
+export default function PrizmaChatScreen({ userId, onOutfit,recoveredCameraUri,onRecoveredCameraHandled }: Props) {
   const historyRef = useRef<ScrollViewInstance>(null);
   const [category, setCategory] = useState<Category>('skin');
   const [draft, setDraft] = useState('');
+  const [photoMenu,setPhotoMenu]=useState(false);
+  const [pendingPhoto,setPendingPhoto]=useState<{uri:string;base64:string}|null>(null);
+  const [photoLoading,setPhotoLoading]=useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [busyAction, setBusyAction] = useState<string | null>(null);
@@ -35,6 +41,38 @@ export default function PrizmaChatScreen({ userId, onOutfit }: Props) {
   const [lookDraftNames, setLookDraftNames] = useState<Record<number,string>>({});
   const [savedLookIndices, setSavedLookIndices] = useState<number[]>([]);
   const [lookBusy, setLookBusy] = useState(false);
+
+  const prepareChatImage=async(uri:string)=>{
+    const photo=await ImageManipulator.manipulateAsync(uri,[{resize:{width:640}}],{
+      compress:0.55,format:ImageManipulator.SaveFormat.JPEG,base64:true
+    });
+    if(!photo.base64||photo.base64.length>2_200_000)throw new Error('Fotoğraf çok büyük. Daha küçük bir görsel seç.');
+    return {uri:photo.uri,base64:photo.base64};
+  };
+  const chooseChatImage=async(source:'gallery'|'camera')=>{
+    if(photoLoading||loading)return;
+    setPhotoMenu(false);setPhotoLoading(true);setFeedback('');
+    try{
+      if(source==='gallery'){
+        const picked=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:false,quality:0.75});
+        if(picked.canceled||!picked.assets?.[0]?.uri)return;
+        setPendingPhoto(await prepareChatImage(picked.assets[0].uri));
+      }else{
+        const captured=await captureBeautyPhoto('chat');
+        if(captured)setPendingPhoto(await prepareChatImage(captured.uri));
+      }
+    }catch(error){setFeedback(error instanceof Error?error.message:'Fotoğraf alınamadı.');}
+    finally{setPhotoLoading(false);}
+  };
+  useEffect(()=>{
+    if(!recoveredCameraUri)return;
+    let active=true;
+    setPhotoLoading(true);
+    void prepareChatImage(recoveredCameraUri).then(image=>{if(active){setPendingPhoto(image);setFeedback('Kamera fotoğrafı geri yüklendi. Mesajınla gönderebilirsin.');}})
+     .catch(error=>{if(active)setFeedback(error instanceof Error?error.message:'Fotoğraf geri yüklenemedi.');})
+     .finally(()=>{if(active){setPhotoLoading(false);onRecoveredCameraHandled?.();}});
+    return()=>{active=false;};
+  },[recoveredCameraUri]);
 
   const [pinnedIds, setPinnedIds] = useState<string[]>([]);
   const [renameId, setRenameId] = useState<string | null>(null);
@@ -113,8 +151,9 @@ export default function PrizmaChatScreen({ userId, onOutfit }: Props) {
   };
 
   const send = async () => {
-    const question = draft.trim();
-    if (loading || historyLoading || busyAction || !question) return;
+    const photoToSend=pendingPhoto;
+    const question = draft.trim() || (photoToSend?'Bu fotoğraf hakkında ne söyleyebilirsin?':'');
+    if (loading || historyLoading || busyAction || !question||photoLoading) return;
     if (messages.filter(m => m.role === 'user').length >= 10) {
       setFeedback('Bu sohbet için 10 mesaj sınırına ulaştın. Yeni sohbet açabilirsin.');
       return;
@@ -123,7 +162,7 @@ export default function PrizmaChatScreen({ userId, onOutfit }: Props) {
     const requestCategory = category;
     const history = messages.filter(m => m.category === requestCategory)
       .slice(-6).map(m => ({ role: m.role, text: m.text.slice(0, 800) }));
-    const sent: Message = { id, role: 'user', text: question, category: requestCategory };
+    const sent: Message = { id, role: 'user', text: photoToSend?'📷 Fotoğraflı mesaj · '+question:question, category: requestCategory };
     const nextMessages = [...messages, sent];
     setMessages(nextMessages);
     setDraft('');
@@ -148,7 +187,8 @@ export default function PrizmaChatScreen({ userId, onOutfit }: Props) {
     let answer: Message;
     try {
       const { data, error } = await supabase.functions.invoke('beauty-advisor', {
-        body: { category: requestCategory, concern: question.slice(0, 300), history },
+        body: { category: requestCategory, concern: question.slice(0, 300), history,
+          ...(photoToSend?{photo:{mimeType:'image/jpeg',imageBase64:photoToSend.base64}}:{}) },
       });
       if (error) throw new Error('AI servisine şu an ulaşılamıyor. Biraz sonra tekrar dene.');
       if (!data || typeof data.introduction !== 'string' || !Array.isArray(data.products)) {
@@ -168,6 +208,7 @@ export default function PrizmaChatScreen({ userId, onOutfit }: Props) {
         text: error instanceof Error ? error.message : 'Yanıt alınamadı. Tekrar deneyebilirsin.',
         category: requestCategory };
     }
+    if(photoToSend)setPendingPhoto(null);
     const completed = [...nextMessages, answer];
     setMessages(completed);
     try {
@@ -352,14 +393,25 @@ export default function PrizmaChatScreen({ userId, onOutfit }: Props) {
         <Text style={s.aiSmallDisclaimer}>ⓘ AI hata yapabilir. Ürün içeriğini ve kullanım talimatlarını kontrol et.</Text>
       </ScrollView>
 
+      {!!pendingPhoto&&<View style={s.photoPreviewStrip}><Image source={{uri:pendingPhoto.uri}} resizeMode="contain" style={s.photoPreviewImage}/><View style={{flex:1}}><Text style={s.photoPreviewTitle}>Fotoğraf eklendi</Text><Text style={s.photoPreviewHint}>Yalnızca mesajı gönderince AI analiz eder.</Text></View><TouchableOpacity onPress={()=>setPendingPhoto(null)} accessibilityLabel="Fotoğrafı kaldır"><Text style={s.photoDismiss}>×</Text></TouchableOpacity></View>}
+      {photoLoading&&<View style={s.photoPreviewStrip}><ActivityIndicator color={C.lavender}/><Text style={s.photoPreviewHint}>Fotoğraf hazırlanıyor...</Text></View>}
       <View style={s.composer}>
-        <TouchableOpacity style={s.aiComposerPlus} onPress={()=>setShowChats(true)} accessibilityRole="button" accessibilityLabel="Sohbet arşivi"><Text style={s.aiComposerPlusText}>＋</Text></TouchableOpacity>
+        <TouchableOpacity style={s.aiComposerPlus} onPress={()=>setPhotoMenu(true)} accessibilityRole="button" accessibilityLabel="Fotoğraf ekle"><Text style={s.aiComposerPlusText}>＋</Text></TouchableOpacity>
         <TextInput style={s.input} multiline maxLength={300} placeholder="PRİZMA'ya yaz..." placeholderTextColor="#87839A" value={draft} onChangeText={setDraft} editable={!loading} />
-        <TouchableOpacity style={[s.send, (!draft.trim() || loading || historyLoading || !!busyAction) && s.sendDisabled]} onPress={() => { void send(); }} disabled={!draft.trim() || loading || historyLoading || !!busyAction}>
+        <TouchableOpacity style={[s.send, (!draft.trim() && !pendingPhoto || loading || historyLoading || !!busyAction || photoLoading) && s.sendDisabled]} onPress={() => { void send(); }} disabled={(!draft.trim()&&!pendingPhoto)||loading||historyLoading||!!busyAction||photoLoading}>
           <Text style={s.sendText}>➤</Text>
         </TouchableOpacity>
       </View>
 
+      <Modal visible={photoMenu} transparent animationType="slide" onRequestClose={()=>setPhotoMenu(false)}>
+        <View style={s.photoSheetScrim}><View style={s.photoSheet}>
+          <Text style={s.photoSheetTitle}>Sohbete Fotoğraf Ekle</Text>
+          <Text style={s.photoSheetInfo}>Fotoğrafı yalnızca mesajı gönderdiğinde AI inceler. Görsel sohbet geçmişine kaydedilmez. Fotoğraflı mesaj hakkı günde 3'tür.</Text>
+          <TouchableOpacity style={s.photoSheetOption} onPress={()=>{void chooseChatImage('gallery');}}><Text style={s.photoSheetOptionText}>Galeriden Seç</Text></TouchableOpacity>
+          <TouchableOpacity style={s.photoSheetOption} onPress={()=>{void chooseChatImage('camera');}}><Text style={s.photoSheetOptionText}>Kamera</Text></TouchableOpacity>
+          <TouchableOpacity style={s.photoSheetCancel} onPress={()=>setPhotoMenu(false)}><Text style={s.photoSheetCancelText}>Vazgeç</Text></TouchableOpacity>
+        </View></View>
+      </Modal>
       <Modal transparent animationType="slide" visible={routinePicker!==null} onRequestClose={()=>setRoutinePicker(null)}>
         <View style={s.lookOverlay}><View style={s.routinePickerSheet}>
           <Text style={s.routinePickerTitle}>Hangi bakım rutinine ekleyelim?</Text>
@@ -454,6 +506,18 @@ export default function PrizmaChatScreen({ userId, onOutfit }: Props) {
 }
 
 const s = StyleSheet.create({
+ photoPreviewStrip:{borderWidth:1,borderColor:C.border,borderRadius:13,minHeight:66,padding:7,flexDirection:'row',alignItems:'center',gap:9,marginTop:7},
+ photoPreviewImage:{width:54,height:54,borderRadius:9},photoPreviewTitle:{fontSize:12,fontWeight:'700',color:C.navy},
+ photoPreviewHint:{fontSize:10,color:C.muted,marginTop:4},photoDismiss:{fontSize:25,color:C.muted,paddingHorizontal:9},
+ photoSheetScrim:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(20,16,25,.4)'},
+ photoSheet:{backgroundColor:'#FFFFFF',borderTopLeftRadius:23,borderTopRightRadius:23,padding:20,paddingBottom:35,gap:11},
+ photoSheetTitle:{fontSize:18,fontWeight:'800',color:C.navy},
+ photoSheetInfo:{fontSize:12,color:C.muted,lineHeight:19,marginBottom:6},
+ photoSheetOption:{minHeight:52,borderRadius:13,borderWidth:1,borderColor:C.border,paddingHorizontal:17,justifyContent:'center'},
+ photoSheetOptionText:{fontSize:14,fontWeight:'700',color:C.lavender},
+ photoSheetCancel:{minHeight:42,alignItems:'center',justifyContent:'center'},
+ photoSheetCancelText:{color:C.muted,fontSize:13,fontWeight:'700'},
+
  routinePickerSheet:{backgroundColor:'#FFFFFF',paddingHorizontal:20,paddingTop:21,paddingBottom:33,borderTopLeftRadius:23,borderTopRightRadius:23},
  routinePickerTitle:{fontSize:18,fontWeight:'700',color:C.ink},
  routinePickerHint:{fontSize:12,color:C.muted,marginTop:9},
