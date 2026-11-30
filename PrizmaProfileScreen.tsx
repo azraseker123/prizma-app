@@ -319,29 +319,76 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, e
     );
   }
 
+  const openSignatureTab=(tab:'Genel Bakış'|'Stil'|'Güzellik'|'AI Tercihlerim')=>{
+    setSignatureTab(tab);setPage('signature');void reload();
+  };
   return (
     <View style={s.page}>
+      <Text style={s.profileEyebrow}>PRİZMA / KİŞİSEL ALANIM</Text>
       <Text style={s.heading}>Profilim</Text>
-      <View style={s.identity}>
-        <View style={s.avatar}><Text style={s.avatarText}>◯</Text></View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.name}>Hesabım</Text>
-          <Text style={s.email} numberOfLines={2}>{email}</Text>
+      <View style={s.profileHero}>
+        <View style={s.profileHeroTop}>
+          <View style={s.profileAvatar}><PrizmaLineIcon name="profile" size={34} color="#69318A"/></View>
+          <View style={{flex:1}}><Text style={s.profileHeroTitle}>Benim PRİZMA'm</Text><Text style={s.profileHeroEmail} numberOfLines={1}>{email}</Text></View>
         </View>
+        <Text style={s.profileHeroSub}>Stilini, güzelliğini ve AI tercihlerini buradan yönet.</Text>
+        <TouchableOpacity style={s.profileHeroAction} accessibilityRole="button" onPress={()=>openSignatureTab('Genel Bakış')}>
+          <Text style={s.profileHeroActionText}>PRİZMA İmzamı Gör</Text><Text style={s.profileHeroActionText}>›</Text>
+        </TouchableOpacity>
       </View>
-      {row('PRİZMA İmzam', 'Stil, renk, cilt ve saç profilim', () => { void reload(); setPage('signature'); }, '›')}
+      <Text style={s.profileSection}>Bana Özel</Text>
+      <View style={s.profileTiles}>
+        <TouchableOpacity style={[s.profileTile,{backgroundColor:'#F7F0F9'}]} accessibilityRole="button" onPress={()=>openSignatureTab('Stil')}>
+          <View style={s.profileTileIcon}><PrizmaLineIcon name="hanger" size={28}/></View>
+          <Text style={s.profileTileTitle}>Stil Profilim</Text>
+          <Text style={s.profileTileValue} numberOfLines={2}>{readable(answers.style)}</Text>
+          <Text style={s.profileTileLink}>Keşfet ›</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[s.profileTile,{backgroundColor:'#FBF0F4'}]} accessibilityRole="button" onPress={()=>openSignatureTab('Güzellik')}>
+          <View style={s.profileTileIcon}><PrizmaLineIcon name="bottle" size={28}/></View>
+          <Text style={s.profileTileTitle}>Güzellik Profilim</Text>
+          <Text style={s.profileTileValue} numberOfLines={2}>{readable(answers.skin_type)} · {readable(answers.hair_type)}</Text>
+          <Text style={s.profileTileLink}>Keşfet ›</Text>
+        </TouchableOpacity>
+      </View>
+      <TouchableOpacity style={s.profileAiEntry} onPress={()=>openSignatureTab('AI Tercihlerim')} accessibilityRole="button">
+        <View style={s.profileAiIcon}><PrizmaLineIcon name="chat" size={27}/></View>
+        <View style={{flex:1}}><Text style={s.profileAiTitle}>PRİZMA AI Tercihlerim</Text><Text style={s.profileAiText}>{learnPreferences?'İzin verdiğin stil tercihlerini kullanabilir':'Kişiselleştirme izinlerin kontrolünde'}</Text></View>
+        <Text style={s.chevron}>›</Text>
+      </TouchableOpacity>
       <Text style={s.groupLabel}>HESAP VE AYARLAR</Text>
-      {row('Hesap Bilgilerim', 'Profil tercihlerini düzenle', onEdit)}
-      {row('Gizlilik ve Veri Yönetimi', 'AI öğrenme ve kişisel bilgiler', () => setPage('privacy'))}
-      {row('Bildirimler', 'Bildirim tercihleri', () => setPage('notifications'))}
-      {row('Uygulama Ayarları', 'Erişilebilirlik ve görünüm', () => setPage('settings'))}
-      {row('Premium Üyelik', 'Üyelik durumum ve seçenekler', () => setPage('premium'))}
+      {row('Hesap Bilgilerim', 'Kişisel tercihlerini güncelle', onEdit)}
+      {row('Gizlilik ve Veri Yönetimi', 'AI öğrenme izinlerini ve kişisel verilerini yönet', () => setPage('privacy'))}
+      {row('Premium Üyelik', 'Planlar ve üyelik seçenekleri hazırlanıyor', () => setPage('premium'))}
+      {row('Bildirimler', 'Bildirim ayarları henüz aktif değil', () => setPage('notifications'))}
+      {row('Uygulama Ayarları', 'Görünüm ve uygulama tercihleri', () => setPage('settings'))}
       <TouchableOpacity style={s.logout} onPress={onLogout} accessibilityRole="button"><Text style={s.logoutText}>Çıkış Yap</Text></TouchableOpacity>
       {loading && <ActivityIndicator color={P.purple}/>}
     </View>
   );
 }
 const s = StyleSheet.create({
+ profileEyebrow:{fontSize:10,fontWeight:'800',letterSpacing:1.7,color:'#69318A',marginTop:5},
+ profileHero:{backgroundColor:'#F5ECF8',borderRadius:21,padding:18,marginTop:4,gap:13},
+ profileHeroTop:{flexDirection:'row',alignItems:'center',gap:14},
+ profileAvatar:{width:65,height:65,borderRadius:19,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#E7D8EC'},
+ profileHeroTitle:{fontSize:20,fontWeight:'800',color:'#242124'},
+ profileHeroEmail:{fontSize:12,color:'#77727B',marginTop:5},
+ profileHeroSub:{fontSize:12,color:'#62576A',lineHeight:18},
+ profileHeroAction:{backgroundColor:'#69318A',borderRadius:12,minHeight:48,paddingHorizontal:15,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
+ profileHeroActionText:{fontSize:13,color:'#FFFFFF',fontWeight:'700'},
+ profileSection:{fontSize:17,fontWeight:'800',color:'#242124',marginTop:15},
+ profileTiles:{flexDirection:'row',gap:11},
+ profileTile:{flex:1,minHeight:172,borderRadius:17,padding:14},
+ profileTileIcon:{width:44,height:44,borderRadius:13,backgroundColor:'#FFFFFF',alignItems:'center',justifyContent:'center'},
+ profileTileTitle:{fontSize:14,fontWeight:'800',color:'#242124',marginTop:13},
+ profileTileValue:{fontSize:11,color:'#6E6872',lineHeight:17,marginTop:5,flex:1},
+ profileTileLink:{fontSize:11,fontWeight:'800',color:'#69318A',marginTop:8},
+ profileAiEntry:{flexDirection:'row',gap:12,alignItems:'center',borderRadius:17,borderWidth:1,borderColor:'#E6D8EC',padding:14,backgroundColor:'#FFFFFF',marginTop:3},
+ profileAiIcon:{height:51,width:51,borderRadius:15,backgroundColor:'#F5EDF9',alignItems:'center',justifyContent:'center'},
+ profileAiTitle:{fontSize:14,fontWeight:'800',color:'#242124'},
+ profileAiText:{fontSize:11,color:'#6E6872',marginTop:5,lineHeight:16},
+
  styleDashboard:{gap:13,marginTop:9},
  styleHero:{minHeight:164,borderRadius:21,backgroundColor:'#F8F2FA',padding:20,flexDirection:'row',overflow:'hidden',alignItems:'center'},
  styleHeroCopy:{flex:1,zIndex:2},styleEyebrow:{fontSize:10,color:'#69318A',fontWeight:'800',letterSpacing:1.6,marginBottom:13},
