@@ -1,6 +1,7 @@
 import PrizmaBeautyV2 from './PrizmaBeautyV2';
 import PrizmaNavIcon from './PrizmaNavIcon';
 import PrizmaHomeV2 from './PrizmaHomeV2';
+import PrizmaCalendar from './PrizmaCalendar';
 import PrizmaProfileScreen from './PrizmaProfileScreen';
 import RoutineScreen from './RoutineScreen';
 import { PrizmaHome, PrizmaStudio, PrizmaBeauty, PrizmaProfile, type PrizmaPage } from './PrizmaExperience';
@@ -52,7 +53,7 @@ type Tab =
   | 'Gardırop'
   | 'PRİZMA AI'
   | 'Güzellik'
-  | 'Profil' | 'Deneme Fotoğrafım' | 'Sanal Deneme' | 'Alışveriş' | 'Cilt Analizi' | 'Bakım Koleksiyonum' | 'Cilt Danışmanı' | 'Bakım Rutini';
+  | 'Profil' | 'Deneme Fotoğrafım' | 'Sanal Deneme' | 'Alışveriş' | 'Cilt Analizi' | 'Bakım Koleksiyonum' | 'Cilt Danışmanı' | 'Bakım Rutini' | 'Stil Takvimi';
 
 
 
@@ -734,6 +735,10 @@ export default function App() {
 
         {tab === 'Stil Stüdyosu' && (
           <PrizmaStudio userId={session.user.id} onOpen={(page:PrizmaPage)=>open(page)} onSoon={comingSoon}/>
+        )}
+        {tab === 'Stil Takvimi' && (
+          <PrizmaCalendar userId={session.user.id} onBack={()=>open('Stil Stüdyosu')}
+            onOpenStudio={()=>open('Stil Stüdyosu')}/>
         )}
 
         {tab === 'Alışveriş' && (
