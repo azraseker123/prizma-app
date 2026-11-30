@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { decode } from 'base64-arraybuffer';
@@ -5,6 +6,8 @@ import { supabase } from './supabase';
 
 export type BeautyPhoto = { uri: string; base64: string; mimeType: 'image/jpeg' | 'image/png' | 'image/webp' };
 const BUCKET = 'beauty-products';
+export const PENDING_BEAUTY_CAMERA_KEY='prizma-beauty-camera-intent-v1';
+export type BeautyCameraPurpose='collection'|'routine'|'chat';
 
 export async function selectBeautyPhoto(): Promise<BeautyPhoto | null> {
   const selection = await ImagePicker.launchImageLibraryAsync({
@@ -21,23 +24,37 @@ export async function selectBeautyPhoto(): Promise<BeautyPhoto | null> {
   return { uri: compressed.uri, base64: compressed.base64, mimeType: 'image/jpeg' };
 }
 
-export async function captureBeautyPhoto(): Promise<BeautyPhoto | null> {
-  const permission = await ImagePicker.requestCameraPermissionsAsync();
-  if (!permission.granted) {
-    throw new Error('Fotoğraf çekmek için kamera izni vermelisin. Ayarlardan izin verebilirsin.');
-  }
-  const capture = await ImagePicker.launchCameraAsync({
-    mediaTypes: ['images'], allowsEditing: false, quality: 0.85,
-  });
-  if (capture.canceled || !capture.assets?.[0]?.uri) return null;
-  const compressed = await ImageManipulator.manipulateAsync(
-    capture.assets[0].uri,
-    [{ resize: { width: 1200 } }],
-    { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG, base64: true },
+/** Compact an Android camera result only after returning to our app. */
+export async function prepareBeautyPhotoFromUri(uri:string):Promise<BeautyPhoto>{
+  const compressed=await ImageManipulator.manipulateAsync(
+    uri,[{resize:{width:900}}],
+    {compress:0.70,format:ImageManipulator.SaveFormat.JPEG,base64:true},
   );
-  if (!compressed.base64) throw new Error('Çekilen fotoğraf okunamadı.');
-  if (compressed.base64.length > 13_000_000) throw new Error('Fotoğraf çok büyük.');
-  return { uri: compressed.uri, base64: compressed.base64, mimeType: 'image/jpeg' };
+  if(!compressed.base64)throw new Error('Çekilen fotoğraf okunamadı.');
+  if(compressed.base64.length>5_000_000)throw new Error('Fotoğraf çok büyük, daha küçük bir görsel dene.');
+  return {uri:compressed.uri,base64:compressed.base64,mimeType:'image/jpeg'};
+}
+
+export async function captureBeautyPhoto(purpose?:BeautyCameraPurpose):Promise<BeautyPhoto|null>{
+  const permission=await ImagePicker.requestCameraPermissionsAsync();
+  if(!permission.granted)throw new Error('Fotoğraf çekmek için kamera izni vermelisin.');
+  if(purpose)await AsyncStorage.setItem(PENDING_BEAUTY_CAMERA_KEY,JSON.stringify({purpose,time:Date.now()}));
+  let capture:ImagePicker.ImagePickerResult;
+  try{
+    capture=await ImagePicker.launchCameraAsync({mediaTypes:['images'],allowsEditing:false,quality:0.72});
+  }catch(error){
+    if(purpose)await AsyncStorage.removeItem(PENDING_BEAUTY_CAMERA_KEY).catch(()=>{});
+    throw error;
+  }
+  if(!capture||capture.canceled||!capture.assets?.[0]?.uri){
+    if(purpose)await AsyncStorage.removeItem(PENDING_BEAUTY_CAMERA_KEY).catch(()=>{});
+    return null;
+  }
+  try{
+    return await prepareBeautyPhotoFromUri(capture.assets[0].uri);
+  }finally{
+    if(purpose)await AsyncStorage.removeItem(PENDING_BEAUTY_CAMERA_KEY).catch(()=>{});
+  }
 }
 
 export async function removeBeautyBackground(photo: BeautyPhoto | string): Promise<BeautyPhoto> {
