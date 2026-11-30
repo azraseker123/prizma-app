@@ -14,7 +14,7 @@ const reply = (data: unknown, status = 200) =>
 
 const models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 
-async function askGemini(key: string, prompt: string) {
+async function askGemini(key: string, prompt: string, photo?:{mimeType:string;imageBase64:string}) {
   for (const model of models) {
     try {
       const response = await fetch(
@@ -26,7 +26,7 @@ async function askGemini(key: string, prompt: string) {
             "x-goog-api-key": key,
           },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
+            contents: [{ parts: photo ? [{ text: prompt }, { inline_data: { mime_type: photo.mimeType, data: photo.imageBase64 } }] : [{ text: prompt }] }],
             generationConfig: {
               temperature: 0.3,
               maxOutputTokens: 1300,
@@ -107,6 +107,27 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json();
+    // Photo messages are ephemeral: never put inline pixels into chat history or logs.
+    let photo: {mimeType:string;imageBase64:string}|undefined;
+    if(body?.photo!==undefined){
+      if(typeof body.photo!=='object'||body.photo===null||
+         body.photo.mimeType!=='image/jpeg'||typeof body.photo.imageBase64!=='string'||
+         body.photo.imageBase64.length<100||body.photo.imageBase64.length>2_200_000||
+         !/^[A-Za-z0-9+/=]+$/.test(body.photo.imageBase64)){
+        return reply({error:"Fotoğraf uygun formatta değil veya çok büyük. Daha küçük JPG seç."},413);
+      }
+      photo={mimeType:'image/jpeg',imageBase64:body.photo.imageBase64};
+      const adminKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      if(!adminKey)return reply({error:"Görsel analizi henüz yapılandırılmadı."},503);
+      const admin=createClient(url,adminKey,{auth:{persistSession:false}});
+      const midnight=new Date();midnight.setUTCHours(0,0,0,0);
+      const {count,error:usageError}=await admin.from('prizma_ai_image_usage')
+        .select('id',{head:true,count:'exact'}).eq('user_id',authData.user.id).gte('created_at',midnight.toISOString());
+      if(usageError)return reply({error:"Fotoğraf hakkı doğrulanamadı."},503);
+      if((count||0)>=3)return reply({error:"Bugünkü 3 fotoğraflı AI mesajı hakkın doldu. Yazışmaya devam edebilirsin."},429);
+      const {error:recordError}=await admin.from('prizma_ai_image_usage').insert({user_id:authData.user.id});
+      if(recordError)return reply({error:"Fotoğraf hakkı kaydedilemedi."},503);
+    }
     if (!["skin", "hair", "makeup"].includes(body?.category)) {
       return reply({ error: "Geçersiz güzellik kategorisi." }, 400);
     }
@@ -187,6 +208,26 @@ Deno.serve(async (req) => {
       }, 422);
     }
 
+    // Broad skin concerns should begin with a conversation, not an automatic product sale.
+    // The assistant may give useful low-risk advice while gathering specific context.
+    const currentConcern=body.concern.trim();
+    const allUserContext=[...history.filter(m=>m.role==="user").map(m=>m.text),currentConcern].join(" ").toLocaleLowerCase("tr-TR");
+    const reportedAcne=/(sivilce|akne|komedon|siyah nokta|gözenek|pütür)/i.test(allUserContext);
+    const userTurns=history.filter(m=>m.role==="user").length;
+    const genericConcern=/(sivilcelerim|sivilce|akne|cildim|cilt sorun|cildim düzelm|geçmiyor|napıcam|ne yapacağım|ne yapayım|yardım)/i.test(currentConcern)
+      && currentConcern.length<95;
+    const detailSignals=[
+      /(hafta|aydır|yıldır|gündür|uzun süredir|yeni başladı|ergenlikten)/i,
+      /(kullanıyorum|kullanmadım|kullanmıyorum|temizleyici|nemlendirici|retinol|adapalen|benzoil|asit|serum|tonik|spf|güneş krem)/i,
+      /(alın|çene|yanak|burun|sırt|göğüs|kızar|ağrılı|iltihap|kaşın|kurut|yakı|hassas)/i,
+    ].filter(re=>re.test(allUserContext)).length;
+    if(!photo&&body.category==="skin"&&reportedAcne&&genericConcern&&userTurns===0&&detailSignals<2){
+      return reply({
+        introduction:"Sivilcelerinin geçmemesi can sıkıcı olabilir. Sana rastgele ürün sıralamak istemiyorum. Önce iki şeyi öğreneyim: Ne kadar zamandır devam ediyor, şu anda cildine hangi ürünleri veya ilaçları uyguluyorsun? İstersen sivilcelerin en çok nerede çıktığını da söyle. Şimdilik bakımını nazik tut; ağrılı, iz bırakan veya uzun süredir devam eden sivilceler için dermatolog değerlendirmesi yararlı olabilir.",
+        products:[],disclaimer:"Bu bilgiler tanı yerine geçmez.",
+      });
+    }
+
     const prompt = `
 Sen PRİZMA uygulamasında Türkçe güzellik ürünleri hakkında bilgi veren AI danışmanısın.
 Bu bir tıbbi değerlendirme değildir.
@@ -201,6 +242,7 @@ Bu bilgileri ürün önerilerinde dikkatle kullan; kesin uyum ve tedavi sonucu �
 ${JSON.stringify(history)}
 
 Kullanıcının güncel ihtiyacı: ${JSON.stringify(body.concern.trim())}
+${photo?'Kullanıcı bu mesaja bir görsel ekledi. Yalnızca görünür ürün/giysi/kozmetik ambalaj özelliklerini tarif edebilirsin. Görseldeki kişileri tanımlama, fiziksel görünümü puanlama veya fotoğraftan tıbbi tanı/kişisel özellik çıkarma. Cilt şikâyetlerinde teşhis koymadan, gerekirse uzman önerisiyle ve doğal takip sorularıyla yanıtla.':'Görsel gönderilmedi.'}
 
 Kurallar:
 - Önceki mesajları sadece bağlam için kullan; son soruyu esas al ve devam sorularını önceki bağlama göre yanıtla.
@@ -218,9 +260,9 @@ Kurallar:
 - Makyajda yalnızca seçilmiş ten rengi, cilt alt tonu ve makyaj tercihlerini dikkate al. Bunlardan kesin fondöten numarası çıkarma; kayıt yoksa fiziksel özellik varsayma.
 - Cilt ihtiyaçları öz bildirimdir, tıbbi teşhis değildir.
 - Saç derisi tipi ile saç telinin yapısını ayrı değerlendir; ikisini birbirinin yerine kullanma.
-- Kullanıcı yeterli bilgi vermediyse genel öneriler sun ve eksik bilgiyi belirt.
+- Öncelikle yardımcı bir danışman gibi sohbet et: Kullanıcının amacını anlamadan ürün listesi sıralama. Sivilce, cilt hassasiyeti, kızarıklık veya tedavi başarısızlığı gibi şikâyetlerde süresini, ciltteki yerini, mevcut rutin/ilaçları ve hassasiyet belirtilerini önce nazikçe sor.\n- Önemli bilgiler eksikse products dizisini BOŞ bırak; introduction içine en fazla iki doğal, öncelikli soru yaz. İlk yanıtında kesinlikle ürün pazarlamaya çalışma.\n- Önceki sohbet geçmişindeki cevapları kullan; kullanıcı daha önce söylediği şeyi yeniden anlatmak zorunda kalmasın. Gerektiğinde sadece henüz bilinmeyen tek noktayı sor.\n- Kullanıcı net ürün önerisi istediğinde ve yeterli bağlam olduğunda, ürünler üzerinden kısa, gerekçeli öneriler oluştur.\n- Kullanıcı yeterli bilgi vermediyse genel, düşük riskli önerilerle başla ve eksik bilgiyi sor; ürünleri durduk yere listeleme.
 - Görünüş kaygısı, kusursuzluk veya gerçek dışı güzellik standartlarını teşvik etme.
-- Alerji ve tahriş olasılığını hatırlat.
+- Önemli bireysel risk uyarısını yalnızca ilgili ürün için belirt, gereksiz tekrarlama. Ağrılı, şiddetli, iz bırakan veya kalıcı sivilcelerde dermatolog değerlendirmesini öner.
 - Teşhis, tedavi veya reçeteli ilaç önerisi verme.
 - Ürünlerin uygunluğu kesin değildir.
 - introduction kısa ve anlaşılır olsun.
@@ -228,7 +270,7 @@ Kurallar:
 - Yalnızca JSON şemasına uygun yanıt ver.
 `;
 
-    const result = await askGemini(geminiKey, prompt);
+    const result = await askGemini(geminiKey, prompt, photo);
 
     if (
       typeof result?.introduction !== "string" ||

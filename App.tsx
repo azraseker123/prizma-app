@@ -1,3 +1,8 @@
+import PrizmaBeautyV2 from './PrizmaBeautyV2';
+import PrizmaNavIcon from './PrizmaNavIcon';
+import PrizmaHomeV2 from './PrizmaHomeV2';
+import PrizmaCalendar from './PrizmaCalendar';
+import PrizmaProfileScreen from './PrizmaProfileScreen';
 import RoutineScreen from './RoutineScreen';
 import { PrizmaHome, PrizmaStudio, PrizmaBeauty, PrizmaProfile, type PrizmaPage } from './PrizmaExperience';
 import PrizmaChatScreen from './PrizmaChatScreen';
@@ -16,6 +21,7 @@ import * as Linking from 'expo-linking';
 import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PENDING_TRYON_CAMERA_KEY } from './TryOnPhotoStore';
+import { PENDING_BEAUTY_CAMERA_KEY } from './BeautyPhotoStore';
 
 import {
   SafeAreaView,
@@ -47,14 +53,14 @@ type Tab =
   | 'Gardırop'
   | 'PRİZMA AI'
   | 'Güzellik'
-  | 'Profil' | 'Deneme Fotoğrafım' | 'Sanal Deneme' | 'Alışveriş' | 'Cilt Analizi' | 'Bakım Koleksiyonum' | 'Cilt Danışmanı' | 'Bakım Rutini';
+  | 'Profil' | 'Deneme Fotoğrafım' | 'Sanal Deneme' | 'Alışveriş' | 'Cilt Analizi' | 'Bakım Koleksiyonum' | 'Cilt Danışmanı' | 'Bakım Rutini' | 'Stil Takvimi';
 
 
 
 const tabs: { name: Tab; icon: string }[] = [
   { name: 'Ana Sayfa', icon: '⌂' },
   { name: 'Gardırop', icon: '♧' },
-  { name: 'Stil Stüdyosu', icon: '▦' },
+  { name: 'PRİZMA AI', icon: '◎' },
   { name: 'Güzellik', icon: '◉' },
   { name: 'Profil', icon: '○' },
 ];
@@ -131,32 +137,50 @@ export default function App() {
   const [savingPassword, setSavingPassword] = useState(false);
 
   const [tab, setTab] = useState<Tab>('Ana Sayfa');
+  const [wardrobeAddTrigger,setWardrobeAddTrigger]=useState(0);
   const [recoveredCameraUri, setRecoveredCameraUri] = useState<string | null>(null);
-  const [recoveredCameraPurpose, setRecoveredCameraPurpose] = useState<'person' | 'garment'>('garment');
+  const [recoveredCameraPurpose, setRecoveredCameraPurpose] = useState<'person' | 'garment' | 'collection' | 'routine' | 'chat'>('garment');
   const tabHistoryRef = useRef<Tab[]>([]);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   useEffect(() => {
     if (Platform.OS !== 'android') return;
     let active = true;
-    // Android may recreate MainActivity after camera capture; Expo stores the pending result.
+    // Expo can recreate the Android activity during capture. Route only to the
+    // screen that explicitly launched the camera; never assume "try-on".
     void (async () => {
-      const raw = await AsyncStorage.getItem(PENDING_TRYON_CAMERA_KEY);
-      const result = await ImagePicker.getPendingResultAsync();
-      if (!active || !result || !('assets' in result) || result.canceled || !result.assets?.[0]?.uri) return;
-      let purpose: 'person' | 'garment' = 'garment';
-      try {
-        const saved = raw ? JSON.parse(raw) : null;
-        if (saved && Date.now() - Number(saved.time) < 10 * 60 * 1000 && saved.purpose === 'person') purpose = 'person';
-      } catch { /* missing camera intent */ }
-      await AsyncStorage.removeItem(PENDING_TRYON_CAMERA_KEY);
-      if (active) { setRecoveredCameraPurpose(purpose); setRecoveredCameraUri(result.assets[0].uri); }
-    })().catch(error => console.warn('Camera recovery unavailable:', error));
+      const [beautyRaw,tryOnRaw]=await Promise.all([
+        AsyncStorage.getItem(PENDING_BEAUTY_CAMERA_KEY),
+        AsyncStorage.getItem(PENDING_TRYON_CAMERA_KEY),
+      ]);
+      const result=await ImagePicker.getPendingResultAsync();
+      if(!active)return;
+      if(!result||!('assets' in result)||result.canceled||!result.assets?.[0]?.uri)return;
+      let purpose:'person'|'garment'|'collection'|'routine'|'chat'|null=null;
+      try{
+        const beauty=beautyRaw?JSON.parse(beautyRaw):null;
+        if(beauty&&Date.now()-Number(beauty.time)<10*60*1000&&['collection','routine','chat'].includes(beauty.purpose))purpose=beauty.purpose;
+      }catch{}
+      if(!purpose){
+        try{
+          const tryOn=tryOnRaw?JSON.parse(tryOnRaw):null;
+          if(tryOn&&Date.now()-Number(tryOn.time)<10*60*1000&&['person','garment'].includes(tryOn.purpose))purpose=tryOn.purpose;
+        }catch{}
+      }
+      await Promise.all([
+        AsyncStorage.removeItem(PENDING_BEAUTY_CAMERA_KEY),
+        AsyncStorage.removeItem(PENDING_TRYON_CAMERA_KEY),
+      ]);
+      if(purpose&&active){setRecoveredCameraPurpose(purpose);setRecoveredCameraUri(result.assets[0].uri);}
+    })().catch(error=>console.warn('Camera recovery unavailable:',error));
     return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    if (recoveredCameraUri && session?.user.id && onboardingDone) setTab(recoveredCameraPurpose === 'person' ? 'Deneme Fotoğrafım' : 'Sanal Deneme');
+    if (recoveredCameraUri && session?.user.id && onboardingDone){
+      const target:Tab=recoveredCameraPurpose==='person'?'Deneme Fotoğrafım':recoveredCameraPurpose==='garment'?'Sanal Deneme':recoveredCameraPurpose==='collection'?'Bakım Koleksiyonum':recoveredCameraPurpose==='routine'?'Bakım Rutini':'PRİZMA AI';
+      setTab(target);
+    }
   }, [recoveredCameraUri, recoveredCameraPurpose, session?.user.id, onboardingDone]);
 
   useEffect(() => {
@@ -428,7 +452,7 @@ export default function App() {
       const { error: signOutError } =
         await supabase.auth.signOut();
 
-      showNotice('success', 'Şifren yenilendi ✦',
+      showNotice('success', 'Şifren yenilendi ',
         signOutError
           ? 'Şifren değiştirildi. Çıkış yapıp yeni şifrenle giriş yap.'
           : 'Yeni şifrenle giriş yapabilirsin.');
@@ -448,7 +472,7 @@ export default function App() {
   };
 
   const comingSoon = () => {
-    showNotice('info', 'PRİZMA hazırlanıyor ✦',
+    showNotice('info', 'PRİZMA hazırlanıyor ',
       'Bu özelliği sonraki geliştirme adımlarında aktif edeceğiz.');
   };
 
@@ -492,6 +516,7 @@ export default function App() {
     return (
       <SafeAreaView style={styles.loadingScreen}>
       <PrizmaNotice
+        bottomOffset={82}
         visible={Boolean(notice)}
         type={notice?.type || 'info'}
         title={notice?.title || ''}
@@ -501,7 +526,7 @@ export default function App() {
 
         <ActivityIndicator size="large" color={C.lavender} />
         <Text style={styles.loadingText}>
-          PRİZMA hazırlanıyor ✦
+          PRİZMA hazırlanıyor 
         </Text>
       </SafeAreaView>
     );
@@ -511,6 +536,7 @@ export default function App() {
     return (
       <SafeAreaView style={styles.safe}>
       <PrizmaNotice
+        bottomOffset={82}
         visible={Boolean(notice)}
         type={notice?.type || 'info'}
         title={notice?.title || ''}
@@ -522,7 +548,7 @@ export default function App() {
           contentContainerStyle={styles.resetContent}
           keyboardShouldPersistTaps="handled"
         >
-          <Text style={styles.resetBrand}>PRİZMA ✦</Text>
+          <Text style={styles.resetBrand}>PRİZMA </Text>
 
           <Text style={styles.pageTitle}>
             Yeni şifreni oluştur
@@ -579,7 +605,7 @@ export default function App() {
       <SafeAreaView style={styles.loadingScreen}>
         <ActivityIndicator size="large" color={C.lavender} />
         <Text style={styles.loadingText}>
-          PRİZMA profilin hazırlanıyor ✦
+          PRİZMA profilin hazırlanıyor 
         </Text>
       </SafeAreaView>
     );
@@ -599,7 +625,7 @@ export default function App() {
           onPress={() => setProfileRetry(value => value + 1)}
         >
           <Text style={styles.primaryButtonText}>
-            Tekrar Dene ✦
+            Tekrar Dene 
           </Text>
         </TouchableOpacity>
       </SafeAreaView>
@@ -663,6 +689,7 @@ export default function App() {
         onConfirm={() => { void confirmLogout(); }}
       />
       <PrizmaNotice
+        bottomOffset={82}
         visible={Boolean(notice)}
         type={notice?.type || 'info'}
         title={notice?.title || ''}
@@ -684,23 +711,18 @@ export default function App() {
 
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.profileCircle}
-          onPress={() => open('Profil')}
-        >
-          <Text style={styles.profileCircleText}>○</Text>
-        </TouchableOpacity>
       </View>
 
       {tab === 'PRİZMA AI' ? (
         <KeyboardAvoidingView style={styles.chatPage} behavior="padding">
-          <PrizmaChatScreen userId={session.user.id} onOutfit={() => open('Gardırop')} />
+          <PrizmaChatScreen userId={session.user.id} recoveredCameraUri={recoveredCameraPurpose==='chat'?recoveredCameraUri:null} onRecoveredCameraHandled={()=>setRecoveredCameraUri(null)} onOutfit={() => open('Gardırop')} />
         </KeyboardAvoidingView>
       ) : tab === 'Deneme Fotoğrafım' ? (
         <TryOnProfileScreen userId={session.user.id} onBack={() => open('Sanal Deneme')} recoveredCameraUri={recoveredCameraPurpose === 'person' ? recoveredCameraUri : null} onRecoveredCameraHandled={() => setRecoveredCameraUri(null)} />
       ) : tab === 'Sanal Deneme' ? (
         <HomeTryOnScreen userId={session.user.id} onBack={() => open('Ana Sayfa')} onManagePhoto={() => open('Deneme Fotoğrafım')} recoveredCameraUri={recoveredCameraPurpose === 'garment' ? recoveredCameraUri : null} onRecoveredCameraHandled={() => setRecoveredCameraUri(null)} />
       ) : (
+      <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':'height'}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
@@ -708,11 +730,15 @@ export default function App() {
         keyboardShouldPersistTaps="handled"
       >
         {tab === 'Ana Sayfa' && (
-          <PrizmaHome userId={session.user.id} displayName={typeof session.user.user_metadata?.full_name==='string'?session.user.user_metadata.full_name.split(' ')[0]:''} onOpen={(page:PrizmaPage)=>open(page)} onSoon={comingSoon}/>
+          <PrizmaHomeV2 userId={session.user.id} displayName={typeof session.user.user_metadata?.full_name==='string'?session.user.user_metadata.full_name.split(' ')[0]:''} onOpen={(page)=>open(page)}/>
         )}
 
         {tab === 'Stil Stüdyosu' && (
           <PrizmaStudio userId={session.user.id} onOpen={(page:PrizmaPage)=>open(page)} onSoon={comingSoon}/>
+        )}
+        {tab === 'Stil Takvimi' && (
+          <PrizmaCalendar userId={session.user.id} onBack={()=>open('Stil Stüdyosu')}
+            onOpenStudio={()=>open('Stil Stüdyosu')}/>
         )}
 
         {tab === 'Alışveriş' && (
@@ -724,7 +750,7 @@ export default function App() {
 
         {/* GARDIROP */}
         {(tab === 'Gardırop' || tab === 'Kombin Oluştur') && (
-          <WardrobeScreen userId={session.user.id} initialTab={tab === 'Kombin Oluştur' ? 'ai' : 'clothes'} onSetupTryOnPhoto={() => open('Deneme Fotoğrafım')} />
+          <WardrobeScreen userId={session.user.id} addTrigger={wardrobeAddTrigger} initialTab={tab === 'Kombin Oluştur' ? 'ai' : 'clothes'} onSetupTryOnPhoto={() => open('Deneme Fotoğrafım')} onOpenTryOn={() => open('Sanal Deneme')} />
         )}
 
         {/* CİLT ANALİZİ */}
@@ -738,28 +764,42 @@ export default function App() {
         )}
 
         {tab === 'Bakım Koleksiyonum' && (
-          <BeautyCollectionScreen userId={session.user.id} />
+          <BeautyCollectionScreen userId={session.user.id} recoveredCameraUri={recoveredCameraPurpose==='collection'?recoveredCameraUri:null} onRecoveredCameraHandled={()=>setRecoveredCameraUri(null)}/>
         )}
 
         {tab === 'Bakım Rutini' && (
-          <RoutineScreen userId={session.user.id} onAIRequest={() => { setBeautyCategory('skin'); open('Cilt Danışmanı'); }} />
+          <RoutineScreen userId={session.user.id} recoveredCameraUri={recoveredCameraPurpose==='routine'?recoveredCameraUri:null} onRecoveredCameraHandled={()=>setRecoveredCameraUri(null)} onAIRequest={() => { setBeautyCategory('skin'); open('Cilt Danışmanı'); }} />
         )}
 
         {tab === 'Güzellik' && (
-          <PrizmaBeauty onOpen={(page:PrizmaPage)=>open(page)} onBeautyCategory={setBeautyCategory}/>
+          <PrizmaBeautyV2 userId={session.user.id} onOpen={(page:PrizmaPage)=>open(page)} onBeautyCategory={setBeautyCategory}/>
         )}
         {tab === 'Profil' && (
-          <PrizmaProfile email={session.user.email||emailName} onOpen={(page:PrizmaPage)=>open(page)}
-            onEdit={()=>{void openProfileEditor();}} onLogout={handleLogout} onSoon={comingSoon}/>
+          <PrizmaProfileScreen
+            userId={session.user.id}
+            email={session.user.email || emailName}
+            onEdit={() => { void openProfileEditor(); }}
+            onLogout={handleLogout}
+            editing={loadingEditProfile}
+          />
         )}
       </ScrollView>
+      </KeyboardAvoidingView>
+      )}
+
+      {tab === 'Gardırop' && !keyboardVisible && (
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Gardıroba yeni parça ekle"
+          onPress={()=>setWardrobeAddTrigger(old=>old+1)}
+          style={styles.fixedWardrobeAdd}>
+          <Text style={styles.fixedWardrobeAddText}>＋</Text>
+        </TouchableOpacity>
       )}
 
       {/* ALT MENÜ: klavye açıkken sohbet yazma alanına yer bırak */}
-      {!(tab === 'PRİZMA AI' && keyboardVisible) && <View style={styles.tabBar}>
+      {!keyboardVisible && <View style={styles.tabBar}>
         {tabs.map((item) => {
-          const active = tab === item.name || (tab === 'Kombin Oluştur' && item.name === 'Stil Stüdyosu');
-          const isAI = item.name === 'Stil Stüdyosu';
+          const active = tab === item.name || (tab === 'Kombin Oluştur' && item.name === 'Gardırop');
+          const isAI = item.name === 'PRİZMA AI';
 
           return (
             <TouchableOpacity
@@ -773,18 +813,10 @@ export default function App() {
                 style={[
                   styles.tabIconWrap,
                   active && !isAI && styles.tabIconWrapActive,
-                  isAI && active && styles.aiTabIconWrap,
+                  isAI && styles.aiTabIconWrap,
                 ]}
               >
-                <Text
-                  style={[
-                    styles.tabIcon,
-                    active && styles.tabIconActive,
-                    isAI && active && styles.aiTabIcon,
-                  ]}
-                >
-                  {item.icon}
-                </Text>
+                <PrizmaNavIcon name={item.name as 'Ana Sayfa'|'Gardırop'|'PRİZMA AI'|'Güzellik'|'Profil'} color={active ? C.lavender : C.navy}/>
               </View>
 
               <Text
@@ -794,7 +826,7 @@ export default function App() {
                   active && styles.tabLabelActive,
                 ]}
               >
-                {item.name === 'Stil Stüdyosu' ? 'Stüdyo' : item.name}
+                {item.name}
               </Text>
             </TouchableOpacity>
           );
@@ -805,6 +837,8 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+ fixedWardrobeAdd:{position:'absolute',right:18,bottom:103,width:62,height:62,borderRadius:32,backgroundColor:'#69318A',alignItems:'center',justifyContent:'center',zIndex:30,elevation:15},
+ fixedWardrobeAddText:{fontSize:35,color:'#FFFFFF',fontWeight:'300',marginTop:-4},
   compactHome: { paddingTop: 7, paddingBottom: 24 },
   compactHomeWelcome: { fontSize: 22, fontWeight: '800', color: C.navy, marginBottom: 3 },
   compactHomeSub: { fontSize: 13, color: '#5C5C78', marginBottom: 18 },
@@ -957,7 +991,7 @@ const styles = StyleSheet.create({
 
   safe: {
     flex: 1,
-    backgroundColor: '#FDFBFE',
+    backgroundColor: '#FFFFFF',
     paddingTop: Platform.OS === 'android' ? 4 : 0,
   },
 
@@ -967,8 +1001,8 @@ const styles = StyleSheet.create({
   chatPage: {
     flex: 1,
     minHeight: 0,
-    paddingHorizontal: 23,
-    paddingTop: 18,
+    paddingHorizontal: 15,
+    paddingTop: 10,
   },
 
   loadingScreen: {
@@ -985,25 +1019,28 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    backgroundColor: C.background,
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 15,
+    paddingTop: Platform.OS === 'android' ? 20 : 17,
+    paddingBottom: 11,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    borderBottomWidth: 0,
+    justifyContent: 'center',
+    borderBottomWidth: 1,
     borderBottomColor: C.border,
   },
 
   headerBrand: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    flex: 1,
+    minHeight: 44,
   },
 
   brandText: {
-    color: C.navy,
-    fontSize: 25,
+    color: C.lavender,
+    fontSize: 24,
     fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif',
     letterSpacing: 4,
     fontWeight: '600',
@@ -1030,8 +1067,8 @@ const styles = StyleSheet.create({
   },
 
   content: {
-    paddingHorizontal: 23,
-    paddingTop: 14,
+    paddingHorizontal: 15,
+    paddingTop: 12,
     paddingBottom: 45,
   },
 
@@ -1550,8 +1587,16 @@ const styles = StyleSheet.create({
   },
 
   aiTabIconWrap: {
-    backgroundColor: '#6F2A88',
-    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    borderColor: 'transparent',
+    borderWidth: 0,
+    width: 45,
+    height: 45,
+    borderRadius: 24,
+    shadowColor: '#69318A',
+    shadowOpacity: 0.36,
+    shadowRadius: 8,
+    elevation: 7,
   },
 
   tabIcon: {
@@ -1560,12 +1605,13 @@ const styles = StyleSheet.create({
   },
 
   tabIconActive: {
-    color: C.navy,
+    color: C.lavender,
   },
 
   aiTabIcon: {
-    color: '#FFFFFF',
-    fontSize: 22,
+    color: C.lavender,
+    fontSize: 27,
+    fontWeight: '700',
   },
 
   tabLabel: {
@@ -1575,7 +1621,7 @@ const styles = StyleSheet.create({
   },
 
   tabLabelActive: {
-    color: C.navy,
+    color: C.lavender,
     fontWeight: '700',
   },
 
