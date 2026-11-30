@@ -19,6 +19,7 @@ export default function RoutineScreen({ userId, onAIRequest }: Props) {
   const [feedback, setFeedback] = useState('');
   const [photo, setPhoto] = useState<BeautyPhoto | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [backgroundRemoving,setBackgroundRemoving]=useState(false);
   const [editingImageId,setEditingImageId]=useState<string|null>(null);
   const [editingPhoto,setEditingPhoto]=useState<BeautyPhoto|null>(null);
   const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
@@ -83,14 +84,14 @@ export default function RoutineScreen({ userId, onAIRequest }: Props) {
   const makeTransparent = async () => {
     if (!photo || busy || photoBusy) return;
     setPhotoBusy(true);
-    setFeedback('');
+    setBackgroundRemoving(true);setFeedback('Arka plan kaldırılıyor...');
     try {
       const result = await removeBeautyBackground(photo);
       setPhoto(result);
       setFeedback('✓ Arka plan kaldırıldı. Kaydet ile saklayabilirsin.');
     } catch (error) {
       setFeedback(error instanceof Error ? error.message : 'Arka plan kaldırılamadı.');
-    } finally { setPhotoBusy(false); }
+    } finally { setPhotoBusy(false);setBackgroundRemoving(false); }
   };
 
   const selectEditedPhoto=async(source:'gallery'|'camera')=>{
@@ -127,10 +128,10 @@ export default function RoutineScreen({ userId, onAIRequest }: Props) {
   };
   const removeEditedBackground=async()=>{
     if(!editingPhoto||photoBusy||busy)return;
-    setPhotoBusy(true);
-    try{const result=await removeBeautyBackground(editingPhoto);setEditingPhoto(result);}
+    setPhotoBusy(true);setBackgroundRemoving(true);setFeedback('Arka plan kaldırılıyor...');
+    try{const result=await removeBeautyBackground(editingPhoto);setEditingPhoto(result);setFeedback('✓ Arka plan kaldırıldı.');}
     catch(error){setFeedback(error instanceof Error?error.message:'Arka plan kaldırma başarısız.');}
-    finally{setPhotoBusy(false);}
+    finally{setPhotoBusy(false);setBackgroundRemoving(false);}
   };
 
   const add = async () => {
@@ -255,7 +256,7 @@ export default function RoutineScreen({ userId, onAIRequest }: Props) {
         {(editingPhoto?.uri||photoUrls[editingImageId])?<Image source={{uri:editingPhoto?.uri||photoUrls[editingImageId]}} resizeMode="contain" style={s2.editImagePreview}/>:<Text style={s2.muted}>Bu ürün için henüz fotoğraf yok.</Text>}
         <View style={s2.photoActions}><TouchableOpacity style={s2.photoAction} onPress={()=>{void selectEditedPhoto('gallery');}}><Text style={s2.actionLabel}>Galeriden Seç</Text></TouchableOpacity>
           <TouchableOpacity style={s2.photoAction} onPress={()=>{void selectEditedPhoto('camera');}}><Text style={s2.actionLabel}>Kamera</Text></TouchableOpacity>
-          {!!editingPhoto&&<TouchableOpacity style={s2.photoAction} disabled={photoBusy} onPress={()=>{void removeEditedBackground();}}><Text style={s2.actionLabel}>Arka Planı Kaldır</Text></TouchableOpacity>}
+          {!!editingPhoto&&<TouchableOpacity style={s2.photoAction} disabled={photoBusy} onPress={()=>{void removeEditedBackground();}}><Text style={s2.actionLabel}>{backgroundRemoving?'Arka plan kaldırılıyor...':'Arka Planı Kaldır'}</Text></TouchableOpacity>}
         </View>
         {!!editingPhoto&&<TouchableOpacity style={s2.secondary} disabled={busy||photoBusy} onPress={()=>{void saveEditedImage();}}><Text style={s2.secondaryLabel}>Fotoğrafı Kaydet</Text></TouchableOpacity>}
         {!!items.find(x=>x.id===editingImageId)?.imagePath&&<TouchableOpacity style={s2.outline} disabled={busy||photoBusy} onPress={()=>{void clearEditedImage();}}><Text style={s2.outlineText}>Fotoğrafı Kaldır</Text></TouchableOpacity>}
@@ -270,7 +271,7 @@ export default function RoutineScreen({ userId, onAIRequest }: Props) {
         <View style={s2.photoActions}>
           <TouchableOpacity onPress={()=>{void choosePhoto('gallery');}} style={s2.photoAction}><PrizmaLineIcon name="image" size={22}/><Text style={s2.actionLabel}>Galeri</Text></TouchableOpacity>
           <TouchableOpacity onPress={()=>{void choosePhoto('camera');}} style={s2.photoAction}><PrizmaLineIcon name="camera" size={22}/><Text style={s2.actionLabel}>Kamera</Text></TouchableOpacity>
-          {!!photo&&<TouchableOpacity onPress={()=>{void makeTransparent();}} style={s2.photoAction}><Text style={s2.actionLabel}>Arka Plan</Text></TouchableOpacity>}
+          {!!photo&&<TouchableOpacity onPress={()=>{void makeTransparent();}} style={s2.photoAction}><Text style={s2.actionLabel}>{backgroundRemoving?'Arka plan kaldırılıyor...':'Arka Planı Kaldır'}</Text></TouchableOpacity>}
         </View>
         <TouchableOpacity style={s2.secondary} disabled={!title.trim()||busy||photoBusy} onPress={()=>{void add();}}><Text style={s2.secondaryLabel}>{busy?'Ekleniyor...':'+ Ürünü Rutinime Ekle'}</Text></TouchableOpacity>
       </View>
@@ -356,9 +357,9 @@ const s2=StyleSheet.create({
  progressCard:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:17,padding:15,backgroundColor:'#FFFFFF'},
  progressLine:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:13},progressTitle:{color:'#242124',fontWeight:'700',fontSize:15},progressCount:{color:'#6E6872',fontSize:12},
  progressTrack:{height:9,backgroundColor:'#E7E7E7',borderRadius:5},progressFill:{height:9,borderRadius:5,backgroundColor:'#69318A'},
- stepList:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:17,overflow:'hidden'},stepRow:{minHeight:83,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:11,paddingVertical:9,borderBottomWidth:1,borderColor:'#D8D6DC',backgroundColor:'#FFFFFF'},
+ stepList:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:17,overflow:'hidden'},stepRow:{minHeight:122,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:11,paddingVertical:9,borderBottomWidth:1,borderColor:'#D8D6DC',backgroundColor:'#FFFFFF'},
  check:{height:27,width:27,borderWidth:2,borderColor:'#9C92A5',borderRadius:14,alignItems:'center',justifyContent:'center'},checked:{borderColor:'#69318A',backgroundColor:'#69318A'},checkMark:{color:'#FFFFFF',fontSize:16,fontWeight:'700'},
- itemPhoto:{height:55,width:55},photoPlaceholder:{width:55,height:55,borderRadius:9,borderWidth:1,borderColor:'#D8D6DC',alignItems:'center',justifyContent:'center'},photoGlyph:{fontSize:24,color:'#69318A'},
+ itemPhoto:{height:55,width:55},photoPlaceholder:{width:94,height:104,borderRadius:9,borderWidth:1,borderColor:'#D8D6DC',alignItems:'center',justifyContent:'center'},photoGlyph:{fontSize:24,color:'#69318A'},
  stepName:{fontWeight:'700',fontSize:14,color:'#242124'},stepDetail:{fontSize:11,color:'#6E6872',marginTop:5,lineHeight:16},stepMenu:{fontWeight:'800',fontSize:22,color:'#242124'},
  empty:{minHeight:112,alignItems:'center',justifyContent:'center',gap:9,padding:15},emptyTitle:{color:'#242124',fontSize:14,fontWeight:'700'},muted:{fontSize:12,color:'#6E6872',lineHeight:18},primary:{minHeight:50,backgroundColor:'#69318A',borderRadius:14,alignItems:'center',justifyContent:'center'},primaryLabel:{fontSize:14,fontWeight:'700',color:'#FFFFFF'},
  disclaimer:{fontSize:11,color:'#6E6872',lineHeight:17,paddingVertical:5},
@@ -368,7 +369,7 @@ const s2=StyleSheet.create({
  editorBox:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:15,padding:14,gap:10},
  boxTitle:{fontSize:15,fontWeight:'700',color:'#242124'},input:{minHeight:45,borderWidth:1,borderColor:'#D8D6DC',borderRadius:11,paddingHorizontal:12,color:'#242124',fontSize:13},
  categoryRow:{flexDirection:'row',gap:8},categoryChip:{flex:1,minHeight:40,borderWidth:1,borderColor:'#D8D6DC',borderRadius:13,alignItems:'center',justifyContent:'center'},categorySelected:{borderColor:'#69318A'},categoryText:{fontSize:12,color:'#6E6872'},categoryActiveText:{color:'#69318A',fontWeight:'700'},
- photoActions:{flexDirection:'row',gap:10,flexWrap:'wrap',justifyContent:'center',alignItems:'center'},photoAction:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:12,minHeight:54,minWidth:124,paddingHorizontal:12,justifyContent:'center',alignItems:'center',flexDirection:'row',gap:8},actionLabel:{fontSize:12,color:'#69318A',fontWeight:'700'},newPhoto:{height:88,width:'100%'},
+ photoActions:{flexDirection:'row',gap:10,flexWrap:'wrap',justifyContent:'center',alignItems:'center'},photoAction:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:12,minHeight:54,minWidth:124,paddingHorizontal:12,justifyContent:'center',alignItems:'center',flexDirection:'row',gap:8},actionLabel:{fontSize:12,color:'#69318A',fontWeight:'700'},newPhoto:{height:164,width:'100%'},
  secondary:{minHeight:45,backgroundColor:'#69318A',borderRadius:12,alignItems:'center',justifyContent:'center'},secondaryLabel:{fontSize:12,fontWeight:'700',color:'#FFFFFF'},
  outline:{minHeight:47,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#69318A',borderRadius:12,alignItems:'center',justifyContent:'center'},outlineText:{fontSize:12,color:'#69318A',fontWeight:'700'},
  cancel:{minHeight:40,justifyContent:'center',alignItems:'center'},aiSuggestion:{paddingVertical:10,borderTopWidth:1,borderColor:'#D8D6DC',gap:6},
