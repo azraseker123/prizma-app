@@ -958,6 +958,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
     }
 
     setRemovingBackground(true);
+    showNotice('info','Arka plan kaldırılıyor...','Fotoğraf işleniyor. İşlem tamamlanana kadar bekleyebilirsin.');
 
     try {
       // Fotoğrafı arka plan kaldırmadan önce küçült.
@@ -1395,7 +1396,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
                   onPress={() => void removeBackground()}
                 >
                   {removingBackground ? (
-                    <ActivityIndicator color={C.navy} />
+                    <View style={{flexDirection:'row',alignItems:'center',gap:9}}><ActivityIndicator color={C.lavender}/><Text style={styles.outlineText}>Arka plan kaldırılıyor...</Text></View>
                   ) : (
                     <Text style={styles.outlineText}>
                        Arka Planı Kaldır
