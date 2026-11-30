@@ -50,6 +50,7 @@ type Props = {
   onSetupTryOnPhoto?: () => void;
   onOpenTryOn?: () => void;
   initialTab?: 'clothes' | 'outfits' | 'ai';
+  addTrigger?:number;
 };
 
 type Outfit = {
@@ -60,6 +61,17 @@ type Outfit = {
 };
 
 
+
+const FOUR_SEASONS=['İlkbahar','Yaz','Sonbahar','Kış'];
+const parseSeasons=(value:string|null|undefined):string[]=>{
+ if(!value||value==='Dört Mevsim')return [...FOUR_SEASONS];
+ return FOUR_SEASONS.filter(x=>value.split(',').map(v=>v.trim()).includes(x));
+};
+const serializeSeasons=(choices:string[])=>choices.length===4?'Dört Mevsim':choices.join(', ');
+const matchesSeason=(value:string|null|undefined,filter:string)=>
+ filter==='Tüm Mevsimler'||filter==='Dört Mevsim'
+  ? filter==='Tüm Mevsimler'||parseSeasons(value).length===4
+  : parseSeasons(value).includes(filter);
 
 const SEASONS = [
   'Tüm Mevsimler',
@@ -82,7 +94,7 @@ const CATEGORIES = [
   'Diğer',
 ];
 
-export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn, initialTab = 'clothes' }: Props) {
+export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn, initialTab = 'clothes',addTrigger=0 }: Props) {
 
   const [notice, setNotice] = useState<{
     type: NoticeType;
@@ -126,6 +138,12 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
   const [color, setColor] = useState('');
   const [notes, setNotes] = useState('');
   const [season, setSeason] = useState('Dört Mevsim');
+  const selectedSeasons=parseSeasons(season);
+  const toggleSeason=(value:string)=>{
+    if(value==='Dört Mevsim'){setSeason('Dört Mevsim');return;}
+    const next=selectedSeasons.includes(value)?selectedSeasons.filter(x=>x!==value):FOUR_SEASONS.filter(x=>selectedSeasons.includes(x)||x===value);
+    setSeason(serializeSeasons(next));
+  };
 
   const [activeFilter, setActiveFilter] = useState('Tümü');
   const [search, setSearch] = useState('');
@@ -288,6 +306,11 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
     resetForm();
     choosePhoto();
   };
+
+  const lastExternalAdd=useRef(addTrigger);
+  useEffect(()=>{
+    if(addTrigger>0&&addTrigger!==lastExternalAdd.current){lastExternalAdd.current=addTrigger;startAdding();}
+  },[addTrigger]);
 
   const startEditing = (item: WardrobeItemWithImage) => {
     setEditingItem(item);
@@ -1026,9 +1049,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       (activeFilter === 'Tümü' ||
         item.category === activeFilter) &&
       (!favoriteOnly || item.favorite) &&
-      (seasonFilter === 'Tüm Mevsimler' ||
-        item.season === seasonFilter ||
-        item.season === 'Dört Mevsim') &&
+      matchesSeason(item.season,seasonFilter) &&
       (!colorFilter.trim() ||
         (item.color || '')
           .toLocaleLowerCase('tr-TR')
@@ -1161,7 +1182,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
         <View style={styles.catalogSearch}><Text style={styles.catalogSearchSymbol}>⌕</Text><TextInput style={styles.catalogSearchInput} value={search} onChangeText={setSearch} placeholder="Gardırobunda ara..." placeholderTextColor={C.muted}/></View>
         <TouchableOpacity style={styles.catalogFilterButton} onPress={()=>setFilterSheetVisible(true)}><Text style={styles.catalogFilterText}>☷  Filtrele</Text></TouchableOpacity>
       </View>}
-      <TouchableOpacity style={styles.floatingAdd} onPress={startAdding} accessibilityRole="button" accessibilityLabel="Yeni parça ekle"><Text style={styles.floatingAddText}>＋</Text></TouchableOpacity>
+
       {/* ============================================= */}
       {/* KIYAFET EKLEME / DÜZENLEME TAM EKRAN MODALI */}
       {/* ============================================= */}
@@ -1465,17 +1486,17 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
                 ).map((item) => (
                   <TouchableOpacity
                     key={item}
-                    onPress={() => setSeason(item)}
+                    onPress={() => toggleSeason(item)}
                     style={[
                       styles.categoryChip,
-                      season === item &&
+                      (item==='Dört Mevsim'?selectedSeasons.length===4:selectedSeasons.includes(item)) &&
                         styles.categoryChipActive,
                     ]}
                   >
                     <Text
                       style={[
                         styles.categoryText,
-                        season === item &&
+                        (item==='Dört Mevsim'?selectedSeasons.length===4:selectedSeasons.includes(item)) &&
                           styles.categoryTextActive,
                       ]}
                     >
