@@ -1,7 +1,7 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
 
-export type PrizmaLineIconName='scan'|'calendar'|'lipstick'|'bag'|'camera'|'image'|'images'|'profile'|'hanger'|'layers'|'palette'|'brush'|'shirt'|'bottle'|'mirror';
+export type PrizmaLineIconName='scan'|'calendar'|'lipstick'|'bag'|'camera'|'image'|'images'|'profile'|'hanger'|'layers'|'palette'|'brush'|'shirt'|'bottle'|'mirror'|'chat';
 type Props={name:PrizmaLineIconName;size?:number;color?:string;stroke?:number};
 export default function PrizmaLineIcon({name,size=28,color='#69318A',stroke=2}:Props){
  const k=size/28;
@@ -68,6 +68,11 @@ export default function PrizmaLineIcon({name,size=28,color='#69318A',stroke=2}:P
   </>;break;
   case 'bottle':parts=<>
     <View style={rounded(8,11,12,16,3)}/><View style={rounded(10,2,8,9,2)}/><View style={line(8,18,12)}/>
+  </>;break;
+  case 'chat':parts=<>
+    <View style={{...box(2,3,24,19),...border(),borderRadius:7*k}}/>
+    <View style={{...box(7,19,7,6),borderLeftWidth:stroke*k,borderBottomWidth:stroke*k,borderColor:color,transform:[{rotate:'-21deg'}]}}/>
+    <View style={c(8,11,0.8)}/><View style={c(13,11,0.8)}/><View style={c(18,11,0.8)}/>
   </>;break;
   case 'mirror':parts=<><View style={rounded(6,2,16,17,8)}/><View style={line(13,20,2,6)}/><View style={line(7,26,14)}/></>;break;
  }
