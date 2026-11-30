@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import PrizmaProductDetail from './PrizmaProductDetail';
 import LicensedProductImage from './LicensedProductImage';
@@ -8,7 +9,7 @@ import {
 } from 'react-native';
 import { supabase } from './supabase';
 import { addRoutineItem, getRoutineItems, type RoutinePeriod } from './RoutineStore';
-import { selectBeautyPhoto, captureBeautyPhoto, removeBeautyBackground, uploadBeautyPhoto, getBeautyPhotoUrl, deleteBeautyPhoto, type BeautyPhoto } from './BeautyPhotoStore';
+import { selectBeautyPhoto, captureBeautyPhoto, removeBeautyBackground, uploadBeautyPhoto, getBeautyPhotoUrl, deleteBeautyPhoto, prepareBeautyPhotoFromUri, type BeautyPhoto } from './BeautyPhotoStore';
 
 type Category = 'skin' | 'hair' | 'makeup';
 type Status = 'want' | 'considering' | 'owned';
@@ -38,6 +39,8 @@ type Product = {
 
 type Props = {
   userId: string;
+  recoveredCameraUri?:string|null;
+  onRecoveredCameraHandled?:()=>void;
 };
 
 const categories: { key: Category; label: string }[] = [
@@ -46,7 +49,7 @@ const categories: { key: Category; label: string }[] = [
   { key: 'makeup', label: 'Makyaj' },
 ];
 
-export default function BeautyCollectionScreen({ userId }: Props) {
+export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRecoveredCameraHandled }: Props) {
   const [category, setCategory] = useState<Category>('skin');
   const [categoryFilter,setCategoryFilter] = useState<Category|'all'>('all');
   const [detailProduct,setDetailProduct]=useState<Product|null>(null);
@@ -72,9 +75,47 @@ export default function BeautyCollectionScreen({ userId }: Props) {
   const [removePhoto, setRemovePhoto] = useState(false);
   const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [backgroundRemoving,setBackgroundRemoving]=useState(false);
   const [routinePeriod, setRoutinePeriod] = useState<RoutinePeriod>('Sabah');
   const [routineBusy, setRoutineBusy] = useState<string | null>(null);
   const [routineSaved, setRoutineSaved] = useState<string[]>([]);
+
+  // Android may terminate our Activity while the native camera is open.
+  // Restore the exact collection draft rather than opening an unrelated screen.
+  useEffect(()=>{
+    if(!recoveredCameraUri)return;
+    let alive=true;
+    const restore=async()=>{
+      setPhotoBusy(true);
+      try{
+        const raw=await AsyncStorage.getItem('prizma-collection-camera-draft:'+userId);
+        if(!alive)return;
+        if(raw){
+          const saved=JSON.parse(raw) as {name?:string;brand?:string;notes?:string;category?:Category;status?:Status;shelf?:'owned'|'wishlist';editingId?:string};
+          if(saved.shelf==='owned'||saved.shelf==='wishlist')setShelf(saved.shelf);
+          if(saved.category&&['skin','hair','makeup'].includes(saved.category))setCategory(saved.category);
+          if(saved.status&&['want','considering','owned'].includes(saved.status))setStatus(saved.status);
+          if(typeof saved.name==='string')setName(saved.name);
+          if(typeof saved.brand==='string')setBrand(saved.brand);
+          if(typeof saved.notes==='string')setNotes(saved.notes);
+          if(saved.editingId){
+            const {data}=await supabase.from('beauty_collection').select('*').eq('id',saved.editingId).eq('user_id',userId).maybeSingle();
+            if(alive&&data)setEditing(data as Product);
+          }
+        }
+        const photo=await prepareBeautyPhotoFromUri(recoveredCameraUri);
+        if(!alive)return;
+        setSelectedPhoto(photo);setRemovePhoto(false);setFormOpen(true);
+        setMessage('Kamera fotoğrafın geri yüklendi. Ürünü kaydedebilirsin.');
+      }catch(error){if(alive)setMessage(error instanceof Error?error.message:'Kamera fotoğrafı geri yüklenemedi.');}
+      finally{
+        await AsyncStorage.removeItem('prizma-collection-camera-draft:'+userId).catch(()=>{});
+        if(alive){setPhotoBusy(false);onRecoveredCameraHandled?.();}
+      }
+    };
+    void restore();
+    return()=>{alive=false;};
+  },[recoveredCameraUri,userId]);
 
   const loadProducts = useCallback(async () => {
     setLoading(true);
@@ -147,9 +188,12 @@ export default function BeautyCollectionScreen({ userId }: Props) {
     setPhotoBusy(true);
     setMessage('');
     try {
-      const photo = await captureBeautyPhoto();
+      await AsyncStorage.setItem('prizma-collection-camera-draft:'+userId,JSON.stringify({name,brand,notes,status,shelf,category,editingId:editing?.id}));
+      const photo = await captureBeautyPhoto('collection');
+      await AsyncStorage.removeItem('prizma-collection-camera-draft:'+userId).catch(()=>{});
       if (photo) { setSelectedPhoto(photo); setRemovePhoto(false); }
     } catch (error) {
+      void AsyncStorage.removeItem('prizma-collection-camera-draft:'+userId).catch(()=>{});
       setMessage(error instanceof Error ? error.message : 'Fotoğraf çekilemedi.');
     } finally { setPhotoBusy(false); }
   };
@@ -158,8 +202,8 @@ export default function BeautyCollectionScreen({ userId }: Props) {
     if (photoBusy || saving) return;
     const source = selectedPhoto || (editing && !removePhoto ? photoUrls[editing.id] : null);
     if (!source) return;
-    setPhotoBusy(true);
-    setMessage('');
+    setPhotoBusy(true);setBackgroundRemoving(true);
+    setMessage('Arka plan kaldırılıyor...');
     try {
       const photo = await removeBeautyBackground(source);
       setSelectedPhoto(photo);
@@ -167,7 +211,7 @@ export default function BeautyCollectionScreen({ userId }: Props) {
       setMessage('✓ Arka plan kaldırıldı. Kaydet ile saklayabilirsin.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Arka plan kaldırılamadı.');
-    } finally { setPhotoBusy(false); }
+    } finally { setPhotoBusy(false);setBackgroundRemoving(false); }
   };
 
   const saveProduct = async () => {
@@ -425,7 +469,7 @@ export default function BeautyCollectionScreen({ userId }: Props) {
           {(selectedPhoto || (editing && editing.image_path && !removePhoto)) && (
             <View style={styles.photoActionRow}>
               <TouchableOpacity style={styles.backgroundButton} disabled={photoBusy || saving} onPress={() => void applyBackgroundRemoval()}>
-                <Text style={styles.backgroundButtonText}> Arka Planı Kaldır</Text>
+                <Text style={styles.backgroundButtonText}>{backgroundRemoving?'Arka plan kaldırılıyor...':'Arka Planı Kaldır'}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.removePhotoButton} disabled={photoBusy || saving} onPress={() => { setSelectedPhoto(null); setRemovePhoto(true); }}>
                 <Text style={styles.removePhotoText}>Fotoğrafı Kaldır</Text>
@@ -433,6 +477,7 @@ export default function BeautyCollectionScreen({ userId }: Props) {
             </View>
           )}
 
+          {backgroundRemoving&&<View style={{flexDirection:'row',gap:8,alignItems:'center',justifyContent:'center',padding:9}}><ActivityIndicator color="#69318A" size="small"/><Text style={{fontSize:12,color:'#69318A'}}>Arka plan kaldırılıyor...</Text></View>}
           <Text style={styles.label}>Alışveriş durumun</Text>
           <View style={styles.statusRow}>
             {([
