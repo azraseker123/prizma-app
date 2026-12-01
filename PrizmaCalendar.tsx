@@ -84,7 +84,7 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
      const rows=(closet||[]) as {id:string;name:string;image_path:string|null}[];
      if(rows.length<2){setRecommendationError('AI kombin önermek için gardırobuna en az iki parça eklemelisin.');return;}
      setWardrobe(rows.map(row=>({...row,imageUrl:null})));
-     const occasion=[chosen.title,chosen.category,chosen.date,chosen.time,chosen.notes].filter(Boolean).join(' · ').slice(0,320);
+     const occasion=[chosen.title,chosen.category,chosen.date,chosen.time,chosen.notes].filter(Boolean).join(' · ').slice(0,300);
      const {data,error}=await supabase.functions.invoke('generate-outfits',{
        body:{occasion,style:'Bu takvim etkinliğine uygun; gardıroptaki gerçek parçalarla üç farklı kullanılabilir kombin. Hava veya kıyafet kodu bilinmiyorsa varsayma.'},
      });
@@ -154,7 +154,7 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
   setMonth(next);setSelected(dateKey(next));reset();
  };
  return <View style={s.page}>
-   <TouchableOpacity onPress={onBack} style={s.back}><Text style={s.backText}>‹ Ana Sayfa</Text></TouchableOpacity>
+   <TouchableOpacity onPress={onBack} style={s.back}><Text style={s.backText}>‹ Geri</Text></TouchableOpacity>
    <Text style={s.title}>Takvimim</Text>
    <Text style={s.subtitle}>Planların, etkinliklerin ve kombinlerin bir arada.</Text>
    <View style={s.monthHead}>
@@ -202,7 +202,7 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
     <TouchableOpacity style={s.recommendButton} disabled={generating||busy} onPress={()=>{void recommend();}}><Text style={s.recommendText}>{generating?'Kombinlerin hazırlanıyor…':'PRİZMA AI ile Etkinliğime Kombin Öner'}</Text></TouchableOpacity>
     {!!recommendationError&&<Text style={s.feedback}>{recommendationError}</Text>}
     {suggestionPanel()}
-    {!!onOpenStudio&&<TouchableOpacity onPress={onOpenStudio}><Text style={s.outfitName}>Kombin Editörüne Git ›</Text></TouchableOpacity>}
+    {!!onOpenStudio&&<TouchableOpacity onPress={onOpenStudio}><Text style={s.outfitName}>Stil ve Kombin Araçlarını Aç ›</Text></TouchableOpacity>}
     {!!feedback&&<Text style={s.feedback}>{feedback}</Text>}
     <TouchableOpacity style={s.primary} disabled={busy} onPress={()=>{void save();}}><Text style={s.primaryText}>{busy?'Kaydediliyor…':'Etkinliği Kaydet'}</Text></TouchableOpacity>
     <View style={s.formFoot}>{!!editing&&<TouchableOpacity disabled={busy} onPress={()=>{void remove(editing);}}><Text style={s.deleteText}>Etkinliği Sil</Text></TouchableOpacity>}

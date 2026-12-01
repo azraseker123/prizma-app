@@ -50,9 +50,9 @@ export default function PrizmaBeautyV2({userId,onOpen,onBeautyCategory}:Props){
    <Text style={s.heading}>Güzellik Danışmanı</Text>
    <Text style={s.sub}>Cilt, saç ve makyajda kişisel asistanın.</Text>
    <View style={s.categories}>
-      {([['skin','▤','Cilt Bakımı'],['hair','〰','Saç Bakımı'],['makeup','▰','Makyaj']] as const).map(([category,icon,label])=>
+      {([['skin','bottle','Cilt Bakımı'],['hair','comb','Saç Bakımı'],['makeup','lipstick','Makyaj']] as const).map(([category,icon,label])=>
         <TouchableOpacity key={category} style={s.categoryCard} onPress={()=>choose(category)} accessibilityRole="button">
-          <PrizmaLineIcon name={category==='skin'?'bottle':category==='hair'?'brush':'lipstick'} size={33}/><Text style={s.categoryLabel}>{label}</Text>
+          <PrizmaLineIcon name={icon} size={33}/><Text style={s.categoryLabel}>{label}</Text>
         </TouchableOpacity>)}
    </View>
    <TouchableOpacity style={s.profileCard} onPress={()=>setShowBeautyProfile(true)} accessibilityRole="button">

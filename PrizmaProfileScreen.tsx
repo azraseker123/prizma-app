@@ -1,15 +1,19 @@
 import PrizmaLineIcon from './PrizmaLineIcon';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 import { PRIZMA as P } from './prizmaTheme';
 
-type ViewName = 'main' | 'signature' | 'privacy' | 'notifications' | 'settings' | 'premium' | 'learned';
+export const launchPageKey = (userId: string) => 'prizma:' + userId + ':launch-page';
+
+type ViewName = 'account' | 'main' | 'signature' | 'privacy' | 'notifications' | 'settings' | 'premium' | 'learned';
 type Props = {
   userId: string;
   email: string;
   onEdit: () => void;
   onLogout: () => void;
+  onOpenChat: () => void;
   editing: boolean;
 };
 
@@ -27,10 +31,13 @@ const sections = [
   { key: 'hair_type', icon: '〰', title: 'Saç Profilim' },
 ] as const;
 
-export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, editing }: Props) {
+export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, onOpenChat, editing }: Props) {
   const [page, setPage] = useState<ViewName>('main');
   const [signatureTab, setSignatureTab] = useState<'Genel Bakış' | 'Stil' | 'Güzellik' | 'AI Tercihlerim'>('Genel Bakış');
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [launchPage, setLaunchPage] = useState<'Ana Sayfa' | 'Gardırop'>('Ana Sayfa');
+  const [settingsFeedback, setSettingsFeedback] = useState('');
+  const [savingLaunchPage, setSavingLaunchPage] = useState(false);
   const [loading, setLoading] = useState(false);
   const [learnPreferences, setLearnPreferences] = useState(false);
   const [useChats, setUseChats] = useState(false);
@@ -103,6 +110,39 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, e
   }, [userId]);
 
   useEffect(() => { void reload(); }, [reload, editing]);
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(launchPageKey(userId)).then(value => {
+      if (active) setLaunchPage(value === 'Gardırop' ? 'Gardırop' : 'Ana Sayfa');
+    }).catch(() => {
+      if (active) setSettingsFeedback('Açılış tercihi yüklenemedi.');
+    });
+    return () => { active = false; };
+  }, [userId]);
+
+  async function saveLaunchPage(value: typeof launchPage) {
+    if (savingLaunchPage || value === launchPage) return;
+    setSavingLaunchPage(true);
+    setSettingsFeedback('');
+    try {
+      await AsyncStorage.setItem(launchPageKey(userId), value);
+      setLaunchPage(value);
+    } catch {
+      setSettingsFeedback('Açılış tercihi kaydedilemedi.');
+    } finally {
+      setSavingLaunchPage(false);
+    }
+  }
+
+  async function openSystemPage(action: () => Promise<unknown>) {
+    setSettingsFeedback('');
+    try {
+      await action();
+    } catch {
+      setSettingsFeedback('Bu ekran açılamadı. Cihazının ayarlarından tekrar dene.');
+    }
+  }
+
   const row = (title: string, detail: string, action: () => void, icon = '›') => (
     <TouchableOpacity key={title} style={s.menuRow} onPress={action} accessibilityRole="button">
       <View style={s.menuCopy}>
@@ -256,13 +296,46 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, e
     );
   }
 
-  if (page === 'notifications' || page === 'settings' || page === 'premium') {
-    const heading = page === 'notifications' ? 'Bildirimler' : page === 'settings' ? 'Uygulama Ayarları' : 'Premium Üyelik';
+  if (page === 'account' || page === 'notifications' || page === 'settings' || page === 'premium') {
+    const headings = { account: 'Hesap Bilgilerim', notifications: 'Bildirimler', settings: 'Uygulama Ayarları', premium: 'Premium Üyelik' };
     return (
       <View style={s.page}>
-        <TouchableOpacity accessibilityRole="button" onPress={() => setPage('main')} style={s.back}><Text style={s.backText}>‹ Profil</Text></TouchableOpacity>
-        <Text style={s.heading}>{heading}</Text>
-        <View style={s.infoBox}><Text style={s.paragraph}>Bu bölümün ayarları henüz etkin değil. Hazır olduğunda burada yönetilebilecek.</Text></View>
+        <TouchableOpacity accessibilityRole="button" onPress={() => { setSettingsFeedback(''); setPage('main'); }} style={s.back}>
+          <Text style={s.backText}>‹ Profil</Text>
+        </TouchableOpacity>
+        <Text style={s.heading}>{headings[page]}</Text>
+        {page === 'account' && <>
+          <View style={s.infoBox}>
+            <Text style={s.sectionTitle}>E-posta</Text>
+            <Text style={s.paragraph} selectable>{email}</Text>
+          </View>
+          {row('Profil tercihlerini düzenle', 'Stil, renk, cilt ve saç bilgilerin', onEdit)}
+        </>}
+        {page === 'notifications' && <>
+          <Text style={s.paragraph}>Bildirim izinlerini ve cihaz tercihlerini sistem ayarlarından yönetebilirsin.</Text>
+          {row('Bildirim ayarlarını aç', 'Cihaz ayarları', () => void openSystemPage(() => Linking.openSettings()))}
+        </>}
+        {page === 'settings' && <>
+          <View style={s.infoBox}>
+            <Text style={s.sectionTitle}>Açılış ekranı</Text>
+            <Text style={s.paragraph}>PRİZMA açıldığında ilk göreceğin ekranı seç.</Text>
+            <View style={s.signatureTabs}>
+              {(['Ana Sayfa', 'Gardırop'] as const).map(value => (
+                <TouchableOpacity key={value} accessibilityRole="radio" accessibilityState={{ checked: launchPage === value }}
+                  disabled={savingLaunchPage} onPress={() => void saveLaunchPage(value)}
+                  style={[s.signatureTab, launchPage === value && s.signatureTabActive]}>
+                  <Text style={[s.signatureTabLabel, launchPage === value && s.signatureTabLabelActive]}>{value}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+          {Platform.OS === 'android' && row('Erişilebilirlik', 'Cihazın erişilebilirlik ayarları', () => void openSystemPage(() => Linking.sendIntent('android.settings.ACCESSIBILITY_SETTINGS')))}
+        </>}
+        {page === 'premium' && <>
+          <Text style={s.paragraph}>Google Play üzerinden aldığın aboneliğin durumunu, yenileme tarihini ve iptal seçeneklerini Google Play’de görebilirsin.</Text>
+          {row('Google Play aboneliklerini aç', 'Üyelik yönetimi', () => void openSystemPage(() => Linking.openURL('https://play.google.com/store/account/subscriptions')))}
+        </>}
+        {!!settingsFeedback && <Text accessibilityRole="alert" style={s.feedback}>{settingsFeedback}</Text>}
       </View>
     );
   }
@@ -308,8 +381,9 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, e
           <TouchableOpacity style={s.outlineButton} disabled={savingPrivacy} onPress={()=>{void resetPreferences();}}>
             <Text style={s.outlineText}>Öğrenme İzinlerimi Sıfırla</Text>
           </TouchableOpacity>
-          <Text style={[s.paragraph,{marginTop:9}]}>Bu ayarlar kaydedilir. AI'ın geçmiş sohbetleri öğrenme kaynağı olarak kullanması için sunucu tarafındaki izin denetimi de zorunludur.</Text>
+          <Text style={[s.paragraph,{marginTop:9}]}>Kombin önerileri yalnızca izin verdiğinde kombin geri bildirimlerini kullanır. Geçmiş sohbetlerden kalıcı kişiselleştirme bu sürümde etkin değildir.</Text>
         </View>
+        {row('Sohbetlerimi yönet', 'PRİZMA AI üzerinden kayıtlı sohbetlerini görüntüle veya sil', onOpenChat)}
         <View style={s.infoBox}>
           <Text style={s.sectionTitle}>Kayıtlı Stil Tercihleri</Text>
           <Text style={s.paragraph}>Profil bilgilerini görmek ve değiştirmek için PRİZMA İmzam bölümünü kullan.</Text>
@@ -357,11 +431,11 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, e
         <Text style={s.chevron}>›</Text>
       </TouchableOpacity>
       <Text style={s.groupLabel}>HESAP VE AYARLAR</Text>
-      {row('Hesap Bilgilerim', 'Kişisel tercihlerini güncelle', onEdit)}
+      {row('Hesap Bilgilerim', 'E-posta ve profil tercihlerin', () => setPage('account'))}
       {row('Gizlilik ve Veri Yönetimi', 'AI öğrenme izinlerini ve kişisel verilerini yönet', () => setPage('privacy'))}
-      {row('Premium Üyelik', 'Planlar ve üyelik seçenekleri hazırlanıyor', () => setPage('premium'))}
-      {row('Bildirimler', 'Bildirim ayarları henüz aktif değil', () => setPage('notifications'))}
-      {row('Uygulama Ayarları', 'Görünüm ve uygulama tercihleri', () => setPage('settings'))}
+      {row('Premium Üyelik', 'Google Play abonelik yönetimi', () => setPage('premium'))}
+      {row('Bildirimler', 'Cihaz bildirim izinleri', () => setPage('notifications'))}
+      {row('Uygulama Ayarları', 'Açılış ekranı ve erişilebilirlik', () => setPage('settings'))}
       <TouchableOpacity style={s.logout} onPress={onLogout} accessibilityRole="button"><Text style={s.logoutText}>Çıkış Yap</Text></TouchableOpacity>
       {loading && <ActivityIndicator color={P.purple}/>}
     </View>

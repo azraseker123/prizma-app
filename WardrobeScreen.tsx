@@ -1136,9 +1136,9 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
 
       <View style={styles.catalogHeading}><Text style={styles.catalogTitle}>Gardırop</Text><Text style={styles.catalogSubtitle}>Tüm kıyafetlerin, kombinlerin ve stilin tek yerde.</Text></View>
       <View style={styles.catalogStats}>
-        <Text style={styles.catalogStat}>♧  {items.length} Parça</Text>
+        <View style={styles.catalogStatRow}><PrizmaLineIcon name="shirt" size={19}/><Text style={styles.catalogStat}>{items.length} Parça</Text></View>
         <View style={styles.catalogDivider}/>
-        <Text style={styles.catalogStat}>▱  {outfits.length} Kombin</Text>
+        <View style={styles.catalogStatRow}><PrizmaLineIcon name="layers" size={19}/><Text style={styles.catalogStat}>{outfits.length} Kombin</Text></View>
       </View>
       {onOpenTryOn&&<TouchableOpacity accessibilityRole="button" style={styles.tryOnEntry} onPress={onOpenTryOn}>
         <Text style={styles.tryOnEntryTitle}>Sanal Deneme</Text><Text style={styles.tryOnEntryDescription}>Kıyafetleri kendi fotoğrafında dene ›</Text>
@@ -2014,6 +2014,7 @@ const styles = StyleSheet.create({
   catalogTitle:{fontFamily:Platform.OS==='ios'?'Georgia':'serif',fontSize:30,fontWeight:'600',color:C.navy},
   catalogSubtitle:{fontSize:12,color:C.muted,textAlign:'center',marginTop:5},
   catalogStats:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:22,marginBottom:19},
+  catalogStatRow:{flexDirection:'row',alignItems:'center',gap:6},
   catalogStat:{fontSize:15,color:C.navy,fontWeight:'700'},
   catalogDivider:{height:25,width:1,backgroundColor:C.border},
   catalogSearchRow:{flexDirection:'row',gap:9,marginBottom:15},

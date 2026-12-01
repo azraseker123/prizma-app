@@ -1,3 +1,4 @@
+import PrizmaLineIcon from './PrizmaLineIcon';
 import LicensedProductImage from './LicensedProductImage';
 import { addRoutineItem, removeRoutineItem, type RoutinePeriod } from './RoutineStore';
 import React, { useEffect, useRef, useState } from 'react';
@@ -170,13 +171,13 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
     <Text style={v.title}>Güzellik Danışmanı</Text>
     <Text style={v.subtitle}>Cilt, saç ve makyaj ihtiyaçların için sana özel öneriler.</Text>
     <View style={v.categoryGrid}>
-      {([['skin','▤','Cilt Bakımı'],['hair','〰','Saç Bakımı'],['makeup','▰','Makyaj']] as const).map(([key,icon,label])=>
+      {([['skin','bottle','Cilt Bakımı'],['hair','comb','Saç Bakımı'],['makeup','lipstick','Makyaj']] as const).map(([key,icon,label])=>
       <TouchableOpacity key={key} style={[v.categoryTile,category===key&&v.categoryTileActive]} onPress={()=>{setCategory(key);setConcern('');setAdvice(null);}} accessibilityRole="tab" accessibilityState={{selected:category===key}}>
-       <Text style={v.categoryIcon}>{icon}</Text><Text style={[v.categoryLabel,category===key&&v.categoryLabelActive]}>{label}</Text>
+       <PrizmaLineIcon name={icon} size={29}/><Text style={[v.categoryLabel,category===key&&v.categoryLabelActive]}>{label}</Text>
       </TouchableOpacity>)}
     </View>
     <View style={v.profileCard}>
-      <Text style={v.profileIcon}>◯</Text>
+      <PrizmaLineIcon name="profile" size={27}/>
       <View style={{flex:1}}><Text style={v.profileTitle}>Güzellik Profilin</Text><Text style={v.profileDescription}>İhtiyaçlarına göre rehberli öneriler keşfet.</Text></View>
     </View>
     {!advice&&<>
@@ -328,9 +329,9 @@ const v=StyleSheet.create({
  categoryGrid:{flexDirection:'row',gap:9},
  categoryTile:{flex:1,borderWidth:1,borderColor:'#D8D6DC',borderRadius:16,minHeight:105,justifyContent:'center',alignItems:'center',gap:8,backgroundColor:'#FFFFFF'},
  categoryTileActive:{borderColor:'#69318A'},
- categoryIcon:{fontSize:31,color:'#69318A'},categoryLabel:{fontSize:12,color:'#242124'},categoryLabelActive:{fontWeight:'700',color:'#69318A'},
+ categoryLabel:{fontSize:12,color:'#242124'},categoryLabelActive:{fontWeight:'700',color:'#69318A'},
  profileCard:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:16,padding:14,flexDirection:'row',alignItems:'center',gap:11,marginTop:16,minHeight:87},
- profileIcon:{fontSize:30,color:'#69318A'},profileTitle:{color:'#242124',fontWeight:'700',fontSize:15},profileDescription:{fontSize:12,color:'#6E6872',marginTop:6},
+ profileTitle:{color:'#242124',fontWeight:'700',fontSize:15},profileDescription:{fontSize:12,color:'#6E6872',marginTop:6},
  sectionTitle:{fontSize:17,fontWeight:'700',color:'#242124',marginTop:20,marginBottom:9},smallCaption:{fontSize:12,color:'#6E6872',marginBottom:10,lineHeight:18},
  needWrap:{flexDirection:'row',flexWrap:'wrap',gap:7,marginBottom:14},needChip:{borderRadius:19,borderWidth:1,borderColor:'#D8D6DC',paddingHorizontal:13,minHeight:40,justifyContent:'center'},needChipSelected:{backgroundColor:'#69318A',borderColor:'#69318A'},
  needText:{fontSize:12,color:'#69318A'},needTextSelected:{fontWeight:'700',color:'#FFFFFF'},input:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:14,padding:12,minHeight:68,marginTop:6,fontSize:13,color:'#242124'},

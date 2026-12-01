@@ -1,3 +1,4 @@
+import PrizmaLineIcon from './PrizmaLineIcon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
@@ -13,10 +14,10 @@ import { createChat, deleteChat, renameChat, listChatHistory, saveChatMessages, 
 type Category = 'skin' | 'hair' | 'makeup';
 type Product = { name: string; brand: string; reason: string; caution: string };
 type Message = ChatMessage;
-type Props = { userId: string; onOutfit: () => void; recoveredCameraUri?:string|null;onRecoveredCameraHandled?:()=>void };
+type Props = { onOpenPacking: () => void; userId: string; onOutfit: () => void; recoveredCameraUri?:string|null;onRecoveredCameraHandled?:()=>void };
 const labels: Record<Category, string> = { skin: 'Cilt', hair: 'Saç', makeup: 'Makyaj' };
 
-export default function PrizmaChatScreen({ userId, onOutfit,recoveredCameraUri,onRecoveredCameraHandled }: Props) {
+export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, recoveredCameraUri,onRecoveredCameraHandled }: Props) {
   const historyRef = useRef<ScrollViewInstance>(null);
   const [category, setCategory] = useState<Category>('skin');
   const [draft, setDraft] = useState('');
@@ -343,22 +344,22 @@ export default function PrizmaChatScreen({ userId, onOutfit,recoveredCameraUri,o
           </View>
           <View style={s.aiActionGrid}>
             <TouchableOpacity style={[s.aiActionCard,s.aiActionPrimary]} accessibilityRole="button" onPress={()=>{void suggestChatLooks();}}>
-              <Text style={[s.aiActionGlyph,s.aiActionGlyphActive]}>♧</Text><Text style={s.aiActionActiveText}>Kombin Oluştur</Text>
+              <PrizmaLineIcon name="hanger" size={28} color="#FFFFFF"/><Text style={s.aiActionActiveText}>Kombin Oluştur</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={()=>{setCategory('skin');setDraft('Cilt tipime uygun ürün önerir misin?');}}>
-              <Text style={s.aiActionGlyph}>▢</Text><Text style={s.aiActionLabel}>Ürün Önerisi</Text>
+              <PrizmaLineIcon name="bag" size={28}/><Text style={s.aiActionLabel}>Ürün Önerisi</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={()=>setDraft('Üç günlük seyahatim için valiz planı hazırlar mısın?')}>
-              <Text style={s.aiActionGlyph}>▣</Text><Text style={s.aiActionLabel}>Valiz Planla</Text>
+            <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={onOpenPacking}>
+              <PrizmaLineIcon name="suitcase" size={28}/><Text style={s.aiActionLabel}>Valiz Planla</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={()=>{setCategory('skin');setDraft('Cilt bakım rutinimi iyileştirmek için önerilerin neler?');}}>
-              <Text style={s.aiActionGlyph}>▱</Text><Text style={s.aiActionLabel}>Cilt Bakım Rutini</Text>
+              <PrizmaLineIcon name="bottle" size={28}/><Text style={s.aiActionLabel}>Cilt Bakım Rutini</Text>
             </TouchableOpacity>
           </View>
           <Text style={s.aiDiscoverTitle}>Senin İçin Öneriler</Text>
           <View style={s.aiDiscoverRow}>
-            <TouchableOpacity style={s.aiDiscoverCard} onPress={()=>{void suggestChatLooks();}}><Text style={s.aiDiscoverSymbol}>♧</Text><Text style={s.aiDiscoverLabel}>Günlük kombin önerileri</Text></TouchableOpacity>
-            <TouchableOpacity style={s.aiDiscoverCard} onPress={()=>{setCategory('skin');setDraft('Cilt tipime göre bakım rutini önerir misin?');}}><Text style={s.aiDiscoverSymbol}>▤</Text><Text style={s.aiDiscoverLabel}>Cilt tipine göre rutin</Text></TouchableOpacity>
+            <TouchableOpacity style={s.aiDiscoverCard} onPress={()=>{void suggestChatLooks();}}><PrizmaLineIcon name="calendar" size={24}/><Text style={s.aiDiscoverLabel}>Günlük kombin önerileri</Text></TouchableOpacity>
+            <TouchableOpacity style={s.aiDiscoverCard} onPress={()=>{setCategory('skin');setDraft('Cilt tipime göre bakım rutini önerir misin?');}}><PrizmaLineIcon name="checklist" size={24}/><Text style={s.aiDiscoverLabel}>Cilt tipine göre rutin</Text></TouchableOpacity>
           </View>
           <Text style={s.aiSmallDisclaimer}>AI hata yapabilir. Ürün içeriklerini ve önerileri kontrol et.</Text>
         </View>}
@@ -537,10 +538,10 @@ const s = StyleSheet.create({
   aiHelloBubble:{flex:1,borderWidth:1,borderColor:C.border,borderRadius:17,padding:15,backgroundColor:'#FFFFFF'},
   aiHelloText:{fontSize:13,color:C.ink,lineHeight:20},
   aiActionGrid:{flexDirection:'row',flexWrap:'wrap',gap:10},aiActionCard:{width:'48%',minHeight:112,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:C.border,borderRadius:17,alignItems:'center',justifyContent:'center',padding:12,gap:5},
-  aiActionPrimary:{backgroundColor:C.lavender,borderColor:C.lavender},aiActionGlyph:{fontSize:27,color:C.lavender},aiActionGlyphActive:{color:'#FFFFFF'},
+  aiActionPrimary:{backgroundColor:C.lavender,borderColor:C.lavender},
   aiActionLabel:{fontSize:13,color:C.ink,textAlign:'center'},aiActionActiveText:{fontSize:13,color:'#FFFFFF',fontWeight:'700',textAlign:'center'},
   aiDiscoverTitle:{fontSize:16,fontWeight:'700',color:C.ink,marginTop:8},
-  aiDiscoverRow:{flexDirection:'row',gap:9},aiDiscoverCard:{flex:1,borderWidth:1,borderColor:C.border,borderRadius:15,padding:11,minHeight:77,flexDirection:'row',gap:8,alignItems:'center'},aiDiscoverSymbol:{fontSize:25,color:C.lavender},aiDiscoverLabel:{fontSize:11,color:C.ink,flex:1,fontWeight:'600'},
+  aiDiscoverRow:{flexDirection:'row',gap:9},aiDiscoverCard:{flex:1,borderWidth:1,borderColor:C.border,borderRadius:15,padding:11,minHeight:77,flexDirection:'row',gap:8,alignItems:'center'},aiDiscoverLabel:{fontSize:11,color:C.ink,flex:1,fontWeight:'600'},
   aiSmallDisclaimer:{fontSize:10,color:C.muted,textAlign:'center'},
   aiComposerPlus:{width:41,height:43,borderRadius:22,borderWidth:1,borderColor:C.border,alignItems:'center',justifyContent:'center'},
   aiComposerPlusText:{fontSize:22,color:C.lavender},

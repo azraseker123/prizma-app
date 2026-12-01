@@ -7,7 +7,7 @@ import { PRIZMA_COLORS as C } from './theme';
 export type PrizmaPage =
   | 'Ana Sayfa' | 'Gardırop' | 'Stil Stüdyosu' | 'Kombin Oluştur' | 'PRİZMA AI' | 'Sanal Deneme'
   | 'Güzellik' | 'Cilt Danışmanı' | 'Bakım Rutini' | 'Bakım Koleksiyonum'
-  | 'Cilt Analizi' | 'Alışveriş' | 'Profil' | 'Deneme Fotoğrafım' | 'Stil Takvimi';
+  | 'Cilt Analizi' | 'Alışveriş' | 'Profil' | 'Deneme Fotoğrafım' | 'Stil Takvimi' | 'Valiz AI';
 
 type Go = (page: PrizmaPage) => void;
 type Item = { id:string; name:string; category:string; image_path:string; url:string|null };
@@ -147,8 +147,7 @@ export function PrizmaStudio({userId,onOpen,onSoon}:Common){
    <View style={{flex:1}}><Text style={ui.studioCalendarTitle}>Stil Takvimim</Text><Text style={ui.studioCalendarSub}>Etkinlik ekle, tarihleri planla ve kombin önerileri al</Text></View>
    <Text style={ui.chevron}>›</Text>
   </TouchableOpacity>
-  <View style={ui.plannedRow}><Text style={ui.plannedTitle}>Valiz AI</Text><Text style={ui.plannedTag}>YAKINDA</Text></View>
-  <Text style={ui.footnote}>Seyahatine özel valiz listesi ve gardırobuna uygun kombin planlama özelliği geliştirme aşamasında.</Text>
+  <TextRow icon="suitcase" title="Valiz AI" description="Seyahatine uygun kombinler ve valiz listesi hazırla" onPress={()=>onOpen('Valiz AI')}/>
  </View>;
 }
 
@@ -355,9 +354,6 @@ const ui=StyleSheet.create({
  rowTitle:{fontSize:14,fontWeight:'800',color:C.navy},
  rowDescription:{fontSize:11,color:'#786A84',marginTop:4,lineHeight:16},
  chevron:{color:'#3F2B55',fontSize:25},
- plannedRow:{marginTop:24,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
- plannedTitle:{fontWeight:'700',color:C.navy,fontSize:13},
- plannedTag:{fontSize:10,color:'#74598D',backgroundColor:'#F3EDF8',overflow:'hidden',padding:7,borderRadius:8},
  footnote:{fontSize:11,color:'#85788E',lineHeight:17,marginTop:12},
  beautyFeature:{borderRadius:22,padding:18,backgroundColor:'#FFFFFF',overflow:'hidden'},
  beautyBottles:{height:115,flexDirection:'row',justifyContent:'center',alignItems:'flex-end',gap:15,marginBottom:14},

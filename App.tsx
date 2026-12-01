@@ -1,8 +1,9 @@
 import PrizmaBeautyV2 from './PrizmaBeautyV2';
 import PrizmaNavIcon from './PrizmaNavIcon';
 import PrizmaHomeV2 from './PrizmaHomeV2';
+import PrizmaPackingScreen from './PrizmaPackingScreen';
 import PrizmaCalendar from './PrizmaCalendar';
-import PrizmaProfileScreen from './PrizmaProfileScreen';
+import PrizmaProfileScreen, { launchPageKey } from './PrizmaProfileScreen';
 import RoutineScreen from './RoutineScreen';
 import { PrizmaHome, PrizmaStudio, PrizmaBeauty, PrizmaProfile, type PrizmaPage } from './PrizmaExperience';
 import PrizmaChatScreen from './PrizmaChatScreen';
@@ -53,7 +54,7 @@ type Tab =
   | 'Gardırop'
   | 'PRİZMA AI'
   | 'Güzellik'
-  | 'Profil' | 'Deneme Fotoğrafım' | 'Sanal Deneme' | 'Alışveriş' | 'Cilt Analizi' | 'Bakım Koleksiyonum' | 'Cilt Danışmanı' | 'Bakım Rutini' | 'Stil Takvimi';
+  | 'Profil' | 'Deneme Fotoğrafım' | 'Sanal Deneme' | 'Alışveriş' | 'Cilt Analizi' | 'Bakım Koleksiyonum' | 'Cilt Danışmanı' | 'Bakım Rutini' | 'Stil Takvimi' | 'Valiz AI';
 
 
 
@@ -287,12 +288,11 @@ export default function App() {
     setProfileLoading(true);
     setProfileLoadError(false);
 
-    supabase
-      .from('user_profiles')
-      .select('onboarding_completed')
-      .eq('user_id', session.user.id)
-      .maybeSingle()
-      .then(({ data, error }) => {
+    const userId = session.user.id;
+    Promise.all([
+      supabase.from('user_profiles').select('onboarding_completed').eq('user_id', userId).maybeSingle(),
+      AsyncStorage.getItem(launchPageKey(userId)).catch(() => null),
+    ]).then(([{ data, error }, launchPage]) => {
         if (cancelled) return;
 
         if (error) {
@@ -300,7 +300,11 @@ export default function App() {
             'İnternet bağlantını kontrol edip tekrar dene.');
           setProfileLoadError(true);
         } else {
-          setOnboardingDone(data?.onboarding_completed === true);
+          const completed = data?.onboarding_completed === true;
+          if (completed && launchPage === 'Gardırop') {
+            setTab(current => current === 'Ana Sayfa' ? 'Gardırop' : current);
+          }
+          setOnboardingDone(completed);
         }
 
         setProfileLoading(false);
@@ -463,6 +467,8 @@ export default function App() {
       setSavingPassword(false);
     }
   };
+
+  const goBack = () => setTab(tabHistoryRef.current.pop() ?? 'Ana Sayfa');
 
   const open = (target: Tab) => {
     if (target === tab) return;
@@ -715,7 +721,7 @@ export default function App() {
 
       {tab === 'PRİZMA AI' ? (
         <KeyboardAvoidingView style={styles.chatPage} behavior="padding">
-          <PrizmaChatScreen userId={session.user.id} recoveredCameraUri={recoveredCameraPurpose==='chat'?recoveredCameraUri:null} onRecoveredCameraHandled={()=>setRecoveredCameraUri(null)} onOutfit={() => open('Gardırop')} />
+          <PrizmaChatScreen userId={session.user.id} recoveredCameraUri={recoveredCameraPurpose==='chat'?recoveredCameraUri:null} onRecoveredCameraHandled={()=>setRecoveredCameraUri(null)} onOutfit={() => open('Gardırop')} onOpenPacking={() => open('Valiz AI')} />
         </KeyboardAvoidingView>
       ) : tab === 'Deneme Fotoğrafım' ? (
         <TryOnProfileScreen userId={session.user.id} onBack={() => open('Sanal Deneme')} recoveredCameraUri={recoveredCameraPurpose === 'person' ? recoveredCameraUri : null} onRecoveredCameraHandled={() => setRecoveredCameraUri(null)} />
@@ -736,9 +742,10 @@ export default function App() {
         {tab === 'Stil Stüdyosu' && (
           <PrizmaStudio userId={session.user.id} onOpen={(page:PrizmaPage)=>open(page)} onSoon={comingSoon}/>
         )}
+        {tab === 'Valiz AI' && <PrizmaPackingScreen userId={session.user.id} onBack={goBack} onOpenWardrobe={() => open('Gardırop')}/>}
         {tab === 'Stil Takvimi' && (
-          <PrizmaCalendar userId={session.user.id} onBack={()=>open('Stil Stüdyosu')}
-            onOpenStudio={()=>open('Stil Stüdyosu')}/>
+          <PrizmaCalendar userId={session.user.id} onBack={goBack}
+            onOpenStudio={()=>open('Kombin Oluştur')}/>
         )}
 
         {tab === 'Alışveriş' && (
@@ -780,6 +787,7 @@ export default function App() {
             email={session.user.email || emailName}
             onEdit={() => { void openProfileEditor(); }}
             onLogout={handleLogout}
+            onOpenChat={() => open('PRİZMA AI')}
             editing={loadingEditProfile}
           />
         )}

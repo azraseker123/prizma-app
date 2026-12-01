@@ -1,7 +1,7 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
 
-export type PrizmaLineIconName='scan'|'calendar'|'lipstick'|'bag'|'camera'|'image'|'images'|'profile'|'hanger'|'layers'|'palette'|'brush'|'shirt'|'bottle'|'mirror'|'chat';
+export type PrizmaLineIconName='scan'|'calendar'|'lipstick'|'bag'|'camera'|'image'|'images'|'profile'|'hanger'|'layers'|'palette'|'brush'|'shirt'|'bottle'|'mirror'|'chat'|'suitcase'|'comb'|'checklist';
 type Props={name:PrizmaLineIconName;size?:number;color?:string;stroke?:number};
 export default function PrizmaLineIcon({name,size=28,color='#69318A',stroke=2}:Props){
  const k=size/28;
@@ -32,6 +32,18 @@ export default function PrizmaLineIcon({name,size=28,color='#69318A',stroke=2}:P
   case 'bag':parts=<>
     <View style={rounded(5,10,18,16,3)}/>
     <View style={{...box(9,3,10,12),borderLeftWidth:stroke*k,borderRightWidth:stroke*k,borderTopWidth:stroke*k,borderColor:color,borderTopLeftRadius:7*k,borderTopRightRadius:7*k}}/>
+  </>;break;
+  case 'suitcase':parts=<>
+    <View style={rounded(3,8,22,17,4)}/><View style={rounded(10,3,8,5,2)}/>
+    <View style={line(9,9,2,15)}/><View style={line(17,9,2,15)}/>
+  </>;break;
+  case 'comb':parts=<>
+    <View style={rounded(3,6,22,6,3)}/>
+    {[5,9,13,17,21].map(left=><View key={left} style={line(left,12,2,9)}/>)}
+  </>;break;
+  case 'checklist':parts=<>
+    <View style={rounded(4,3,20,23,3)}/>
+    {[9,14,19].map(top=><React.Fragment key={top}><View style={line(8,top,2)}/><View style={line(13,top,7)}/></React.Fragment>)}
   </>;break;
   case 'camera':parts=<>
     <View style={rounded(3,8,22,17,4)}/><View style={c(10,12,4)}/><View style={line(7,5,9,4)}/>
