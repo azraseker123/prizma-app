@@ -1,11 +1,12 @@
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import { PRIZMA as P } from './prizmaTheme';
 import { supabase } from './supabase';
 
 type Props = { userId: string; onBack: () => void; onOpenWardrobe: () => void };
-type Look = { name: string; description: string; itemIds: string[]; pieces: string[] };
+type Piece = { id: string; name: string; imageUrl?: string };
+type Look = { name: string; description: string; pieces: Piece[] };
 type Plan = { destination: string; days: number; looks: Look[]; packingList: string[] };
 
 export default function PrizmaPackingScreen({ userId, onBack, onOpenWardrobe }: Props) {
@@ -37,11 +38,11 @@ export default function PrizmaPackingScreen({ userId, onBack, onOpenWardrobe }: 
     try {
       const { data: wardrobe, error: wardrobeError } = await supabase
         .from('wardrobe_items')
-        .select('id,name')
+        .select('id,name,image_path')
         .eq('user_id', userId);
       if (wardrobeError) throw wardrobeError;
-      const names = new Map((wardrobe ?? []).map(item => [String(item.id), String(item.name)]));
-      if (names.size < 2) {
+      const items = new Map((wardrobe ?? []).map(item => [String(item.id), item]));
+      if (items.size < 2) {
         setNeedsClothes(true);
         setError('Kombin önerebilmem için gardırobuna en az iki parça ekle.');
         return;
@@ -59,10 +60,10 @@ export default function PrizmaPackingScreen({ userId, onBack, onOpenWardrobe }: 
       for (const look of Array.isArray(data?.outfits) ? data.outfits : []) {
         if (looks.length >= Math.min(3, days)) break;
         if (typeof look?.name !== 'string' || typeof look.description !== 'string' || !Array.isArray(look.item_ids)) continue;
-        const itemIds = [...new Set<string>(look.item_ids.filter((id: unknown) => typeof id === 'string' && names.has(id)))];
+        const itemIds = [...new Set<string>(look.item_ids.filter((id: unknown) => typeof id === 'string' && items.has(id)))];
         if (itemIds.length >= 2) {
-          const pieces = itemIds.map(id => names.get(id) ?? id);
-          looks.push({ name: look.name, description: look.description, itemIds, pieces });
+          const pieces = itemIds.map(id => ({ id, name: String(items.get(id)?.name || 'Gardırop parçası') }));
+          looks.push({ name: look.name, description: look.description, pieces });
         }
       }
       if (!looks.length) {
@@ -70,7 +71,18 @@ export default function PrizmaPackingScreen({ userId, onBack, onOpenWardrobe }: 
         return;
       }
 
-      const clothes = [...new Set(looks.flatMap(look => look.itemIds))].map(id => names.get(id) ?? id);
+      const pieces = looks.flatMap(look => look.pieces);
+      const paths = [...new Set(pieces.map(piece => items.get(piece.id)?.image_path))]
+        .filter((path): path is string => typeof path === 'string' && path.length > 0);
+      if (paths.length) {
+        const signedUrls = await supabase.storage.from('wardrobe').createSignedUrls(paths, 3600)
+          .then(({ data }) => data ?? [], () => []);
+        const urlsByPath = new Map(signedUrls.map(photo => [photo.path, photo.signedUrl]));
+        for (const piece of pieces) {
+          piece.imageUrl = urlsByPath.get(items.get(piece.id)?.image_path) || undefined;
+        }
+      }
+      const clothes = pieces.map(piece => piece.name);
       const essentials = ['İç çamaşırı ve çorap', 'Pijama', 'Diş fırçası ve bakım ürünleri', 'Şarj aleti', 'Kimlik ve seyahat belgeleri'];
       setPlan({ destination: place, days, looks, packingList: [...new Set([...clothes, ...essentials])] });
     } catch {
@@ -104,7 +116,10 @@ export default function PrizmaPackingScreen({ userId, onBack, onOpenWardrobe }: 
         {plan.looks.map((look, index) => (
           <View key={index} style={s.card}>
             <Text style={s.label}>{look.name}</Text>
-            <Text style={s.body}>{look.pieces.join(' · ')}</Text>
+            <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false}
+              contentContainerStyle={s.pieceStrip}>
+              {look.pieces.map(piece => <PackingPiece key={piece.id} piece={piece}/>)}
+            </ScrollView>
             <Text style={s.body}>{look.description}</Text>
           </View>
         ))}
@@ -123,7 +138,27 @@ export default function PrizmaPackingScreen({ userId, onBack, onOpenWardrobe }: 
   );
 }
 
+function PackingPiece({ piece }: { piece: Piece }) {
+  const [failedUrl, setFailedUrl] = useState<string>();
+  return (
+    <View style={s.piece}>
+      <View style={s.piecePhoto}>
+        {piece.imageUrl && failedUrl !== piece.imageUrl
+          ? <Image source={{ uri: piece.imageUrl }} style={s.image} resizeMode="contain"
+              onError={() => setFailedUrl(piece.imageUrl)}/>
+          : <PrizmaLineIcon name="hanger" size={32}/>}
+      </View>
+      <Text style={s.pieceName} numberOfLines={2} accessibilityLabel={piece.name}>{piece.name}</Text>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  pieceStrip: { gap: 8, paddingVertical: 6 },
+  piece: { width: 88, gap: 5 },
+  piecePhoto: { width: 88, height: 96, borderRadius: 10, backgroundColor: '#F6F0F8', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  image: { width: '100%', height: '100%' },
+  pieceName: { color: P.ink, fontSize: 12, lineHeight: 16 },
   page: { gap: 11, paddingBottom: 32 },
   heading: { color: P.ink, fontSize: 24, fontWeight: '700' },
   body: { color: P.muted, fontSize: 14, lineHeight: 21 },
