@@ -4,7 +4,7 @@ import PrizmaProductDetail from './PrizmaProductDetail';
 import LicensedProductImage from './LicensedProductImage';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  ActivityIndicator, Image, Modal, ScrollView, StyleSheet,
+  ActivityIndicator, Alert, Image, Modal, ScrollView, StyleSheet,
   Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
 import { supabase } from './supabase';
@@ -76,7 +76,6 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
   const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
   const [photoBusy, setPhotoBusy] = useState(false);
   const [backgroundRemoving,setBackgroundRemoving]=useState(false);
-  const [routinePeriod, setRoutinePeriod] = useState<RoutinePeriod>('Sabah');
   const [routineBusy, setRoutineBusy] = useState<string | null>(null);
   const [routineSaved, setRoutineSaved] = useState<string[]>([]);
 
@@ -320,7 +319,15 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
     }catch(error){setLookupMessage(error instanceof Error?error.message:'Görsel kaydedilemedi.');}
     finally{setLookupLoading(false);}
   };
-  const addCollectionToRoutine = async (product: Product) => {
+  const chooseRoutine = (product: Product) => {
+    Alert.alert('Rutine Ekle', product.product_name, [
+      {text:'Vazgeç',style:'cancel'},
+      {text:'Sabah',onPress:()=>void addCollectionToRoutine(product,'Sabah')},
+      {text:'Akşam',onPress:()=>void addCollectionToRoutine(product,'Akşam')},
+    ]);
+  };
+
+  const addCollectionToRoutine = async (product: Product, routinePeriod: RoutinePeriod) => {
     const key = product.id + ':' + routinePeriod;
     if (routineBusy || routineSaved.includes(key)) return;
     setRoutineBusy(key);
@@ -390,7 +397,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
       </Modal>
       <Modal visible={!!detailProduct} animationType="slide" onRequestClose={()=>setDetailProduct(null)}>
         {detailProduct&&<PrizmaProductDetail product={detailProduct} photoUrl={photoUrls[detailProduct.id]}
-          onBack={()=>setDetailProduct(null)} onAddRoutine={()=>{void addCollectionToRoutine(detailProduct);}}
+          onBack={()=>setDetailProduct(null)} onAddRoutine={()=>{chooseRoutine(detailProduct);}}
           onAddCollection={()=>setDetailProduct(null)} onEdit={()=>{const p=detailProduct;setDetailProduct(null);startEdit(p);}}/>}
       </Modal>
       <View style={styles.shelfTabs}>
@@ -409,14 +416,6 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
           </TouchableOpacity>))}
       </ScrollView>
 
-      <View style={styles.routinePeriodRow}>
-        {(['Sabah', 'Akşam'] as const).map(p => (
-          <TouchableOpacity key={p} style={[styles.routinePeriodChip, routinePeriod === p && styles.routinePeriodActive]} onPress={() => setRoutinePeriod(p)}>
-            <Text style={[styles.routinePeriodLabel, routinePeriod === p && styles.routinePeriodLabelActive]}>{p} Rutinim</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
       {!formOpen && (
         <TouchableOpacity
           style={styles.addButton}
@@ -431,10 +430,36 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
 
       {formOpen && (
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>
-            {editing ? 'Ürünü Düzenle' : 'Yeni Ürün '}
+          <Text style={styles.editorialTitle}>
+            {editing ? 'Ürünü Düzenle' : 'Yeni Ürün'}
           </Text>
 
+          <Text style={styles.label}>Ürün fotoğrafı (isteğe bağlı)</Text>
+          {(selectedPhoto?.uri || (editing && !removePhoto ? photoUrls[editing.id] : null)) ? (
+            <Image source={{ uri: selectedPhoto?.uri || photoUrls[editing!.id] }} style={styles.photoPreview} resizeMode="contain" />
+          ) : (
+            <TouchableOpacity accessibilityRole="button" disabled={photoBusy || saving} style={styles.photoPlaceholder} onPress={() => void chooseBeautyPhoto()}><PrizmaLineIcon name="camera" size={24}/><Text style={styles.photoPlaceholderText}>Fotoğraf Ekle</Text></TouchableOpacity>
+          )}
+          <View style={styles.photoActionRow}>
+            <TouchableOpacity style={styles.photoButton} disabled={photoBusy || saving} onPress={() => void chooseBeautyPhoto()}>
+              <Text style={styles.photoButtonText}>{photoBusy ? 'İşleniyor...' : 'Galeriden Seç'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.photoButton} disabled={photoBusy || saving} onPress={() => void takeBeautyPhoto()}>
+              <Text style={styles.photoButtonText}>{photoBusy ? 'İşleniyor...' : 'Fotoğraf Çek'}</Text>
+            </TouchableOpacity>
+          </View>
+          {(selectedPhoto || (editing && editing.image_path && !removePhoto)) && (
+            <View style={styles.photoActionRow}>
+              <TouchableOpacity style={styles.backgroundButton} disabled={photoBusy || saving} onPress={() => void applyBackgroundRemoval()}>
+                <Text style={styles.backgroundButtonText}>{backgroundRemoving?'Arka plan kaldırılıyor...':'Arka Planı Kaldır'}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.removePhotoButton} disabled={photoBusy || saving} onPress={() => { setSelectedPhoto(null); setRemovePhoto(true); }}>
+                <Text style={styles.removePhotoText}>Fotoğrafı Kaldır</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {backgroundRemoving&&<View style={{flexDirection:'row',gap:8,alignItems:'center',justifyContent:'center',padding:9}}><ActivityIndicator color="#69318A" size="small"/><Text style={{fontSize:12,color:'#69318A'}}>Arka plan kaldırılıyor...</Text></View>}
           <Text style={styles.label}>Ürün adı *</Text>
           <TextInput
             style={styles.input}
@@ -452,32 +477,6 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
             placeholder="Marka adı"
           />
 
-          <Text style={styles.label}>Ürün fotoğrafı (isteğe bağlı)</Text>
-          {(selectedPhoto?.uri || (editing && !removePhoto ? photoUrls[editing.id] : null)) ? (
-            <Image source={{ uri: selectedPhoto?.uri || photoUrls[editing!.id] }} style={styles.photoPreview} resizeMode="contain" />
-          ) : (
-            <View style={styles.photoPlaceholder}><Text style={styles.photoPlaceholderText}>Fotoğraf seçilmedi</Text></View>
-          )}
-          <View style={styles.photoActionRow}>
-            <TouchableOpacity style={styles.photoButton} disabled={photoBusy || saving} onPress={() => void chooseBeautyPhoto()}>
-              <Text style={styles.photoButtonText}>{photoBusy ? 'İşleniyor...' : '▧ Galeriden Seç'}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.photoButton} disabled={photoBusy || saving} onPress={() => void takeBeautyPhoto()}>
-              <Text style={styles.photoButtonText}>{photoBusy ? 'İşleniyor...' : '📷 Fotoğraf Çek'}</Text>
-            </TouchableOpacity>
-          </View>
-          {(selectedPhoto || (editing && editing.image_path && !removePhoto)) && (
-            <View style={styles.photoActionRow}>
-              <TouchableOpacity style={styles.backgroundButton} disabled={photoBusy || saving} onPress={() => void applyBackgroundRemoval()}>
-                <Text style={styles.backgroundButtonText}>{backgroundRemoving?'Arka plan kaldırılıyor...':'Arka Planı Kaldır'}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.removePhotoButton} disabled={photoBusy || saving} onPress={() => { setSelectedPhoto(null); setRemovePhoto(true); }}>
-                <Text style={styles.removePhotoText}>Fotoğrafı Kaldır</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {backgroundRemoving&&<View style={{flexDirection:'row',gap:8,alignItems:'center',justifyContent:'center',padding:9}}><ActivityIndicator color="#69318A" size="small"/><Text style={{fontSize:12,color:'#69318A'}}>Arka plan kaldırılıyor...</Text></View>}
           <Text style={styles.label}>Alışveriş durumun</Text>
           <View style={styles.statusRow}>
             {([
@@ -546,8 +545,8 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
               </TouchableOpacity>
               <Text style={styles.productBrand} numberOfLines={1}>{product.brand||'Ürün'}</Text>
               <Text style={styles.productName} numberOfLines={2}>{product.product_name}</Text>
-              <TouchableOpacity style={styles.routineTileAction} disabled={!!routineBusy} onPress={()=>{void addCollectionToRoutine(product);}}>
-                <Text style={styles.routineTileText}>{routineSaved.includes(product.id+':'+routinePeriod)?'✓ Eklendi':'+ Rutine Ekle'}</Text>
+              <TouchableOpacity style={styles.routineTileAction} disabled={!!routineBusy} onPress={()=>{chooseRoutine(product);}}>
+                <Text style={styles.routineTileText}>+ Rutine Ekle</Text>
               </TouchableOpacity>
               {!photoUrls[product.id]&&!product.image_source_url&&<TouchableOpacity onPress={()=>{void findLicensedImage(product);}} style={styles.findImageAction}>
                 <Text style={styles.findImageText}>▧  Ürün Görseli Bul</Text>
@@ -649,7 +648,8 @@ const styles = StyleSheet.create({
 
   productPhoto: { width: '100%', height: 135, borderRadius: 12, backgroundColor: '#F3EAF8', marginBottom: 13 },
   photoPreview: { width: '100%', height: 180, backgroundColor: '#F3EAF8', borderRadius: 14, marginBottom: 10 },
-  photoPlaceholder: { backgroundColor: '#F3EAF8', height: 88, justifyContent: 'center', alignItems: 'center', borderRadius: 14, marginBottom: 9 },
+  editorialTitle: { fontFamily: 'serif', fontStyle: 'italic', fontSize: 30, color: '#42205B', marginBottom: 12 },
+  photoPlaceholder: { gap: 6, borderWidth: 1, borderStyle: 'dashed', borderColor: '#9D78B1', backgroundColor: '#F3EAF8', height: 88, justifyContent: 'center', alignItems: 'center', borderRadius: 14, marginBottom: 9 },
   photoPlaceholderText: { color: '#857A91', fontSize: 12 },
   photoButton: { backgroundColor: '#F3EAF8', padding: 12, borderRadius: 13, alignItems: 'center', marginBottom: 9 },
   photoButtonText: { color: '#5C3C78', fontWeight: '800', fontSize: 12 },

@@ -39,12 +39,16 @@ export default function PrizmaBeautyV2({userId,onOpen,onBeautyCategory}:Props){
  const preview=products.slice(0,6);
  if(showBeautyProfile)return <View style={s.page}>
    <TouchableOpacity accessibilityRole="button" style={s.profileBack} onPress={()=>setShowBeautyProfile(false)}><Text style={s.profileBackText}>‹ Güzellik</Text></TouchableOpacity>
-   <Text style={s.heading}>Güzellik Profilim</Text>
+   <View style={s.profileHeader}>
+     <Text style={s.editorialTitle}>Güzellik Profilim</Text>
+     <TouchableOpacity accessibilityRole="button" style={s.profileEdit} onPress={()=>onOpen('Profil')}>
+       <Text style={s.sectionLink}>Düzenle</Text>
+     </TouchableOpacity>
+   </View>
    <Text style={s.sub}>Cilt, saç ve makyaj tercihlerinin özeti</Text>
    <View style={s.profileDetailRow}><PrizmaLineIcon name="profile" size={30}/><View style={{flex:1}}><Text style={s.profileTitle}>Cilt Profilim</Text><Text style={s.profileText}>{readable(profile.skin_type)}</Text></View></View>
    <View style={s.profileDetailRow}><PrizmaLineIcon name="brush" size={30}/><View style={{flex:1}}><Text style={s.profileTitle}>Saç Profilim</Text><Text style={s.profileText}>{readable(profile.hair_type)} · {readable(profile.hair_color)}</Text></View></View>
    <View style={s.profileDetailRow}><PrizmaLineIcon name="lipstick" size={30}/><View style={{flex:1}}><Text style={s.profileTitle}>Makyaj Tercihlerim</Text><Text style={s.profileText}>{readable(profile.makeup_style||profile.makeup_preferences)}</Text></View></View>
-   <TouchableOpacity style={s.cta} onPress={()=>onOpen('Profil')}><Text style={s.ctaText}>Profilimi Düzenle ›</Text></TouchableOpacity>
    </View>;
  return <View style={s.page}>
    <Text style={s.heading}>Güzellik Danışmanı</Text>
@@ -89,7 +93,10 @@ export default function PrizmaBeautyV2({userId,onOpen,onBeautyCategory}:Props){
 }
 const s=StyleSheet.create({
  profileBack:{minHeight:45,justifyContent:'center'},profileBackText:{fontSize:14,color:PRIZMA.purple,fontWeight:'700'},
- profileDetailRow:{flexDirection:'row',alignItems:'center',gap:16,minHeight:92,borderWidth:1,borderColor:PRIZMA.border,borderRadius:16,padding:15,marginBottom:11},
+ profileHeader:{flexDirection:'row',alignItems:'center',gap:8},
+ editorialTitle:{flex:1,fontFamily:'serif',fontStyle:'italic',fontSize:30,color:'#42205B'},
+ profileEdit:{borderWidth:1,borderColor:PRIZMA.purple,borderRadius:12,paddingHorizontal:12,minHeight:44,justifyContent:'center'},
+ profileDetailRow:{flexDirection:'row',alignItems:'center',gap:16,minHeight:72,borderWidth:1,borderColor:PRIZMA.border,borderRadius:16,padding:15,marginBottom:11},
 
  page:{paddingBottom:40,backgroundColor:'#FFFFFF'},heading:{fontSize:23,fontWeight:'800',color:PRIZMA.ink,textAlign:'center',marginTop:10},sub:{textAlign:'center',fontSize:12,color:PRIZMA.muted,marginTop:6,marginBottom:21},
  categories:{flexDirection:'row',gap:9},categoryCard:{flex:1,minHeight:109,borderWidth:1,borderColor:PRIZMA.border,borderRadius:17,justifyContent:'center',alignItems:'center',backgroundColor:'#FFFFFF',gap:9},

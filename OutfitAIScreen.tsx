@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
+  ActivityIndicator, Platform, ToastAndroid,
   Image,
   ScrollView,
   StyleSheet,
@@ -11,6 +11,8 @@ import {
 } from 'react-native';
 import { supabase } from './supabase';
 import PrizmaNotice, { type NoticeType } from './PrizmaNotice';
+
+const outfitStyles = ['Klasik', 'Rahat', 'Şık', 'Spor'];
 
 type Preference = 'liked' | 'disliked';
 const outfitKey = (ids: string[]) => [...new Set(ids)].sort().join(':');
@@ -190,11 +192,7 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
 
       setSavedOutfits(previous => [...previous, index]);
       onSaved?.();
-      setNotice({
-        type: 'success',
-        title: 'Kombin kaydedildi ♡',
-        message: 'Kombinin gardırobuna eklendi!',
-      });
+      if (Platform.OS === 'android') ToastAndroid.show('Kombin kaydedildi', ToastAndroid.SHORT);
     } catch (error) {
       setNotice({
         type: 'error',
@@ -263,20 +261,13 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.eyebrow}>YOUR PERSONAL STYLIST</Text>
-        <Text style={styles.title}>PRİZMA AI </Text>
+        <Text style={styles.editorialTitle}>Bugün ne giyiyoruz?</Text>
         <Text style={styles.subtitle}>
           Kendi gardırobundan sana özel kombinler oluştur.
         </Text>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}> Bugün ne giyiyoruz?</Text>
-          <Text style={styles.cardDescription}>
-            Planını ve istediğin tarzı anlat. PRİZMA
-            gardırobundaki parçaları değerlendirsin.
-          </Text>
-
-          <Text style={styles.label}>Nereye gidiyorsun?</Text>
+          <Text style={styles.label}>Etkinlik</Text>
           <TextInput
             style={styles.input}
             placeholder="Örn. Arkadaşlarımla kafeye"
@@ -285,7 +276,15 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
             onChangeText={setOccasion}
           />
 
-          <Text style={styles.label}>Nasıl görünmek istiyorsun?</Text>
+          <Text style={styles.label}>Stil Tercihim</Text>
+          <View style={styles.styleChoices}>
+            {outfitStyles.map(option => (
+              <TouchableOpacity key={option} accessibilityRole="button" accessibilityState={{selected: style === option}}
+                style={[styles.styleChoice, style === option && styles.styleChoiceSelected]} onPress={() => setStyle(option)}>
+                <Text style={[styles.actionLabel, style === option && styles.styleChoiceSelectedText]}>{option}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
           <TextInput
             style={[styles.input, styles.multiline]}
             placeholder="Örn. Şık ama rahat, koyu tonlarda..."
@@ -297,17 +296,17 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
 
           <TouchableOpacity
             style={[
-              styles.disabledButton,
+              styles.disabledButton, styles.outlineAction,
               { opacity: !occasion.trim() || loading || generating || items.length < 2 ? 0.5 : 1 },
             ]}
             disabled={!occasion.trim() || loading || generating || items.length < 2}
             onPress={() => void generateOutfits()}
           >
             {generating ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color="#69318A" />
             ) : (
-              <Text style={styles.buttonText}>
-                 Kombinlerimi Oluştur
+              <Text style={styles.actionLabel}>
+                Kombinlerimi Oluştur  →
               </Text>
             )}
           </TouchableOpacity>
@@ -502,6 +501,13 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
 }
 
 const styles = StyleSheet.create({
+  editorialTitle: { fontFamily: 'serif', fontStyle: 'italic', fontSize: 34, color: '#42205B', marginBottom: 6 },
+  styleChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 },
+  styleChoice: { borderWidth: 1, borderColor: '#C8B5D4', borderRadius: 10, paddingHorizontal: 12, minHeight: 44, justifyContent: 'center' },
+  styleChoiceSelected: { backgroundColor: '#69318A', borderColor: '#69318A' },
+  styleChoiceSelectedText: { color: '#FFFFFF' },
+  outlineAction: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#69318A' },
+  actionLabel: { color: '#69318A', fontWeight: '700' },
   preferenceRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
   preferenceButton: { flex: 1, backgroundColor: '#F3EEF7', borderRadius: 12, borderWidth: 1, borderColor: '#E5D9EB', paddingHorizontal: 8, paddingVertical: 12, alignItems: 'center' },
   preferenceActive: { backgroundColor: '#7851A1', borderColor: '#7851A1' },

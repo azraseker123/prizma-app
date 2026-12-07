@@ -168,7 +168,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
     category==='hair'?['Nemlendirme','Saç Derisi','Yıpranma','Bukle Belirginliği','Hacim','Isı Koruması']:
     ['Günlük Makyaj','Ten Ürünleri','Dudak','Göz Makyajı','Kalıcılık','Doğal Görünüm'];
   return <><ScrollView style={{backgroundColor:'#FFFFFF'}} contentContainerStyle={v.content} keyboardShouldPersistTaps="handled">
-    <Text style={v.title}>Güzellik Danışmanı</Text>
+    <Text style={v.editorialTitle}>Güzellik Danışmanı</Text>
     <Text style={v.subtitle}>Cilt, saç ve makyaj ihtiyaçların için sana özel öneriler.</Text>
     <View style={v.categoryGrid}>
       {([['skin','bottle','Cilt Bakımı'],['hair','comb','Saç Bakımı'],['makeup','lipstick','Makyaj']] as const).map(([key,icon,label])=>
@@ -189,7 +189,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
       <Text style={v.sectionTitle}>Bütçe Tercihin</Text>
       <View style={v.needWrap}>{(['Tümü','500 TL altı','500–1000 TL','1000 TL üzeri'] as const).map(value=><TouchableOpacity key={value} onPress={()=>setBudget(value)} style={[v.needChip,budget===value&&v.needChipSelected]}><Text style={[v.needText,budget===value&&v.needTextSelected]}>{value}</Text></TouchableOpacity>)}</View>
       <TextInput value={concern} onChangeText={setConcern} multiline maxLength={300} style={v.input} placeholder="İhtiyacını biraz daha anlatabilirsin..." placeholderTextColor="#8B858E"/>
-      <TouchableOpacity onPress={()=>{void analyze();}} disabled={loading||!concern.trim()} style={v.primary}>{loading?<ActivityIndicator color="#FFFFFF"/>:<Text style={v.primaryText}>PRİZMA AI ile Önerilerimi Bul</Text>}</TouchableOpacity>
+      <TouchableOpacity onPress={()=>{void analyze();}} disabled={loading||!concern.trim()} style={v.primary}>{loading?<ActivityIndicator color="#69318A"/>:<Text style={v.primaryText}>Önerilerimi Gör  →</Text>}</TouchableOpacity>
     </>}
     {!!message&&<Text style={v.feedback}>{message}</Text>}
     {advice&&<View>
@@ -320,6 +320,7 @@ const styles = StyleSheet.create({
 });
 
 const v=StyleSheet.create({
+ editorialTitle:{fontFamily:'serif',fontStyle:'italic',fontSize:32,color:'#42205B',marginBottom:6},
  compactProductImage:{height:115,width:120,alignItems:'center',justifyContent:'center'},licensedImage:{width:112,height:92},photoCredit:{fontSize:8,color:'#6E6872',textAlign:'center',marginTop:3},
  sheetOverlay:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(36,33,36,.35)'},sheet:{backgroundColor:'#FFFFFF',borderTopLeftRadius:22,borderTopRightRadius:22,padding:20,paddingBottom:32},sheetTitle:{fontSize:18,fontWeight:'700',color:'#242124',marginBottom:9},sheetOption:{minHeight:50,borderWidth:1,borderColor:'#D8D6DC',borderRadius:13,flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:15,marginTop:9},sheetOptionLabel:{fontSize:14,color:'#69318A',fontWeight:'700'},sheetOptionArrow:{fontSize:23,color:'#69318A'},sheetCancel:{minHeight:48,alignItems:'center',justifyContent:'center'},sheetCancelText:{fontSize:13,color:'#6E6872'},
 
@@ -335,7 +336,7 @@ const v=StyleSheet.create({
  sectionTitle:{fontSize:17,fontWeight:'700',color:'#242124',marginTop:20,marginBottom:9},smallCaption:{fontSize:12,color:'#6E6872',marginBottom:10,lineHeight:18},
  needWrap:{flexDirection:'row',flexWrap:'wrap',gap:7,marginBottom:14},needChip:{borderRadius:19,borderWidth:1,borderColor:'#D8D6DC',paddingHorizontal:13,minHeight:40,justifyContent:'center'},needChipSelected:{backgroundColor:'#69318A',borderColor:'#69318A'},
  needText:{fontSize:12,color:'#69318A'},needTextSelected:{fontWeight:'700',color:'#FFFFFF'},input:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:14,padding:12,minHeight:68,marginTop:6,fontSize:13,color:'#242124'},
- primary:{minHeight:52,backgroundColor:'#69318A',borderRadius:15,alignItems:'center',justifyContent:'center',marginTop:15},primaryText:{fontSize:14,color:'#FFFFFF',fontWeight:'700'},feedback:{fontSize:12,color:'#69318A',marginTop:10},
+ primary:{minHeight:52,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#69318A',borderRadius:15,alignItems:'center',justifyContent:'center',marginTop:15},primaryText:{fontSize:14,color:'#69318A',fontWeight:'700'},feedback:{fontSize:12,color:'#69318A',marginTop:10},
  resultHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},link:{color:'#69318A',fontSize:12,fontWeight:'700'},
  productCard:{borderWidth:1,borderColor:'#D8D6DC',borderRadius:16,padding:12,marginTop:12},
  productLine:{flexDirection:'row',alignItems:'center',gap:12},productBrand:{fontSize:12,color:'#6E6872'},productName:{fontSize:15,color:'#242124',fontWeight:'700',marginTop:4},productReason:{fontSize:12,color:'#6E6872',lineHeight:18,marginTop:6},

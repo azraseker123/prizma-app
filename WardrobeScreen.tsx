@@ -342,7 +342,16 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       const {data,error} = await supabase.functions.invoke('analyze-garment',{
         body:{image:reduced.base64,mimeType:'image/jpeg'},
       });
-      if(error)throw new Error('AI kıyafet analizi şu anda kullanılamıyor.');
+      if (error) {
+        const response = error.context;
+        const body = typeof response?.json === 'function'
+          ? await response.json().catch(() => null)
+          : null;
+        const reason = typeof body?.error === 'string' && body.error.trim()
+          ? body.error
+          : 'AI kıyafet analizi şu anda kullanılamıyor.';
+        throw new Error(reason + ' Parça bilgilerini elle girip kaydedebilirsin.');
+      }
       if(data?.error)throw new Error(data.error);
       if(requestId!==analysisSequence.current)return;
       if(typeof data?.name==='string'&&data.name.trim())setName(data.name.trim().slice(0,80));
@@ -1205,7 +1214,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
             }}><PrizmaLineIcon name="hanger" size={24} color="#FFFFFF"/><Text style={styles.savedPrimaryText}>Bu Parçayla Kombin Oluştur</Text></TouchableOpacity>
             {!!pendingBatch.length&&<TouchableOpacity style={styles.savedOutline} onPress={nextBatchImage}><Text style={styles.savedOutlineText}>Sıradaki Parça ({pendingBatch.length} kaldı) ›</Text></TouchableOpacity>}
             <TouchableOpacity style={styles.savedOutline} onPress={()=>{setSavedPiece(null);startAdding();}}><Text style={styles.savedOutlineText}>＋  Yeni Parça Ekle</Text></TouchableOpacity>
-            <TouchableOpacity style={styles.savedOutline} onPress={()=>{setSavedPiece(null);selectWardrobeTab('clothes');}}><Text style={styles.savedOutlineText}>▦  Gardıroba Dön</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.savedOutline} onPress={()=>{setSavedPiece(null);selectWardrobeTab('clothes');}}><Text style={styles.savedOutlineText}>←  Gardıroba Dön</Text></TouchableOpacity>
           </ScrollView>}
         </SafeAreaView>
       </Modal>
@@ -1966,7 +1975,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       )}
 
       {activeWardrobeTab === 'ai' && (
-        <OutfitAIScreen userId={userId} onSaved={() => { void reloadOutfits(); setActiveWardrobeTab('outfits'); showNotice('success', 'Kombin kaydedildi ', 'AI kombinin Kombinler sekmesine eklendi.'); }} />
+        <OutfitAIScreen userId={userId} onSaved={() => { void reloadOutfits(); }} />
       )}
     </View>
   );

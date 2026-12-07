@@ -238,12 +238,12 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
       </View>
       <View style={s2.stepList}>
         {visibleItems.length===0&&<View style={s2.empty}><Text style={s2.emptyTitle}>Henüz bir bakım adımı eklenmedi.</Text><Text style={s2.muted}>Rutini Düzenle'den ilk ürününü ekle.</Text></View>}
-        {visibleItems.map(item=><TouchableOpacity key={item.id} style={s2.stepRow} accessibilityRole="checkbox" accessibilityState={{checked:completedIds.includes(item.id)}} onPress={()=>toggleCompleted(item.id)}>
-          <View style={[s2.check,completedIds.includes(item.id)&&s2.checked]}><Text style={s2.checkMark}>{completedIds.includes(item.id)?'✓':''}</Text></View>
+        {visibleItems.map(item=><View key={item.id} style={s2.stepRow}><TouchableOpacity hitSlop={8} accessibilityRole="checkbox" accessibilityState={{checked:completedIds.includes(item.id)}} onPress={()=>toggleCompleted(item.id)}>
+          <View style={[s2.check,completedIds.includes(item.id)&&s2.checked]}><Text style={s2.checkMark}>{completedIds.includes(item.id)?'✓':''}</Text></View></TouchableOpacity>
           {preview(item)}
           <View style={{flex:1}}><Text style={s2.stepName} numberOfLines={1}>{item.title}</Text><Text style={s2.stepDetail} numberOfLines={2}>{item.note|| (item.source==='ai-suggestion'?'PRİZMA AI önerisi':'Bakım adımı')}</Text></View>
-          <Text style={s2.stepMenu}>···</Text>
-        </TouchableOpacity>)}
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={item.title + " seçenekleri"} hitSlop={8} onPress={()=>setEditingSteps(true)}><Text style={s2.stepMenu}>···</Text></TouchableOpacity>
+        </View>)}
       </View>
       <TouchableOpacity onPress={()=>setEditingSteps(true)} style={s2.primary}><Text style={s2.primaryLabel}>✎  Rutini Düzenle</Text></TouchableOpacity>
       <Text style={s2.disclaimer}>ⓘ PRİZMA AI tarafından oluşturulan rutinlerde hata olabilir. Ürün talimatlarını kontrol et.</Text>

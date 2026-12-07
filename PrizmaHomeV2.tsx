@@ -7,7 +7,7 @@ import { supabase } from './supabase';
 import { getRoutineItems, type RoutineItem } from './RoutineStore';
 import { PRIZMA } from './prizmaTheme';
 
-type Page = 'Gardırop' | 'PRİZMA AI' | 'Güzellik' | 'Bakım Rutini' | 'Cilt Danışmanı' | 'Stil Stüdyosu' | 'Sanal Deneme';
+type Page = 'Gardırop' | 'PRİZMA AI' | 'Güzellik' | 'Bakım Rutini' | 'Cilt Danışmanı' | 'Stil Stüdyosu' | 'Sanal Deneme' | 'Kombin Oluştur' | 'Valiz AI';
 type Props = { userId: string; displayName?: string; onOpen: (page: Page) => void };
 type Outfit = { name: string; description: string; item_ids: string[] };
 type Garment = { id: string; name: string; image_path: string | null; imageUrl: string | null };
@@ -260,6 +260,19 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
   return <View style={s.page}>
     <Text style={s.greeting}>{greeting}{displayName?', '+displayName:''}!</Text>
     <Text style={s.sub}>Stilini ve güzelliğini birlikte planlayalım.</Text>
+    <View style={s.shortcuts}>
+      {([
+        ['Stil Editörü', 'hanger', () => onOpen('Stil Stüdyosu')],
+        ['Kombin', 'shirt', () => onOpen('Kombin Oluştur')],
+        ['Valiz AI', 'suitcase', () => onOpen('Valiz AI')],
+        ['Stil Takvimi', 'calendar', () => setCalendarOpen(true)],
+      ] as const).map(([label, icon, action], index) => (
+        <TouchableOpacity key={label} accessibilityRole="button" onPress={action} style={[s.shortcut, index === 0 && s.featuredShortcut]}>
+          <PrizmaLineIcon name={icon} size={23}/>
+          <Text style={s.shortcutLabel}>{label}</Text>
+        </TouchableOpacity>
+      ))}
+    </View>
     <View style={s.briefBar}>
       <TouchableOpacity style={s.briefSection} accessibilityRole="button" onPress={()=>setAgendaEdit(!agendaEdit)}>
         <Text style={s.briefSymbol}>▦</Text>
@@ -323,14 +336,14 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
         <Text style={s.quickInfo}>{doneCount}/{currentSteps.length} adım tamamlandı</Text>
         <View style={s.quickTrack}><View style={[s.quickFill,{width:(currentSteps.length?doneCount/currentSteps.length*100:0)+'%'}]}/></View>
       </TouchableOpacity>
-      <TouchableOpacity style={s.quickCard} accessibilityRole="button" onPress={()=>onOpen('Güzellik')}>
+      <TouchableOpacity style={s.quickCard} accessibilityRole="button" onPress={()=>onOpen('Cilt Danışmanı')}>
         <PrizmaLineIcon name="brush" size={27}/><Text style={s.quickTitle}>Güzellik Danışmanı  ›</Text>
         <Text style={s.quickInfo}>Bugün neye ihtiyacın var?</Text>
         <View style={s.categoryRow}><Text style={s.categoryChip}>Cilt</Text><Text style={s.categoryChip}>Saç</Text><Text style={s.categoryChip}>Makyaj</Text></View>
       </TouchableOpacity>
     </View>
     <View style={s.dayFooter}><TouchableOpacity onPress={()=>{void generateOutfits(true);}}><Text style={s.footerLink}>↻  Kombinleri Yenile</Text></TouchableOpacity>
-    <TouchableOpacity onPress={()=>onOpen('Stil Stüdyosu')}><Text style={s.footerLink}>Stil Editörü  ›</Text></TouchableOpacity></View>
+    </View>
     <View style={s.weekSummary}>
       <View style={s.calendarHeading}><Text style={s.sectionTitle}>Haftalık Planım</Text><TouchableOpacity onPress={()=>setCalendarOpen(true)}><Text style={s.calendarLink}>Takvimimi Aç ›</Text></TouchableOpacity></View>
       <View style={s.weekCard}>{week.map(d=>{const key=dayISO(d);const selected=key===selectedDay;
@@ -346,6 +359,10 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
   </View>;
 }
 const s=StyleSheet.create({
+ shortcuts:{flexDirection:'row',flexWrap:'wrap',gap:8,marginBottom:14},
+ shortcut:{flexBasis:'46%',flexGrow:1,minHeight:54,flexDirection:'row',gap:8,alignItems:'center',paddingHorizontal:10,borderColor:'#D9C9E2',borderWidth:1,borderRadius:13},
+ featuredShortcut:{backgroundColor:'#EEE2F5',borderColor:'#C8AED7'},
+ shortcutLabel:{flexShrink:1,color:'#42205B',fontSize:13,fontWeight:'700'},
  saveFeedback:{backgroundColor:'#F3EAF8',borderRadius:11,padding:10,marginTop:9,borderWidth:1,borderColor:'#E6D8ED'},saveFeedbackText:{color:'#69318A',fontWeight:'700',fontSize:12,lineHeight:18},saveFeedbackError:{backgroundColor:'#FCECEF',borderColor:'#F0CED7'},saveFeedbackErrorText:{color:'#B33F54'},
  calendarHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},calendarLink:{fontSize:12,fontWeight:'700',color:PRIZMA.purple},calendarDot:{width:5,height:5,borderRadius:3,backgroundColor:PRIZMA.purple,marginTop:5},calendarDotSelected:{backgroundColor:'#FFFFFF'},weekAdd:{paddingTop:11,alignItems:'center'},
  photoLoadHint:{color:PRIZMA.muted,textAlign:'center',fontSize:11,marginBottom:8},
