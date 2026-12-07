@@ -56,14 +56,19 @@ function DraggablePiece({item,position,onPositionChange,active,onActivate}:{
 export default function PrizmaOutfitEditor({items,availableItems=[],onAddItem,onRemoveItem,positions,onChange,onAiComplete,aiBusy=false}:Props){
  const [mode,setMode]=useState<'Akıllı Eşleştirme'|'Stil Editörü'>('Stil Editörü');
  const [selectedCategory,setSelectedCategory]=useState('Üst');
- const categoryOptions:{label:string;test:(v:string)=>boolean}[]=[
- {label:'Üst',test:v=>v.includes('Üst')||v.includes('Gömlek')||v.includes('Kazak')},
- {label:'Alt',test:v=>v.includes('Alt')||v.includes('Pantolon')||v.includes('Etek')},
- {label:'Dış',test:v=>v.includes('Dış')||v.includes('Ceket')},
- {label:'Ayakkabı',test:v=>v.includes('Ayakkabı')},
- {label:'Çanta',test:v=>v.includes('Çanta')},
- {label:'Aksesuar',test:v=>v.includes('Aksesuar')},];
- const categoryItems=availableItems.filter(g=>categoryOptions.find(x=>x.label===selectedCategory)?.test(g.category));
+ const categoryPatterns: Record<string, RegExp> = {
+   'Üst': /^(ust|top|shirt|gomlek|kazak|bluz|tisort)/,
+   'Alt': /^(alt|bottom|pantolon|etek|sort|jeans|pants|skirt|trouser|tayt)/,
+   'Dış': /^(dis|outer|ceket|mont|kaban|coat|jacket|trenckot)/,
+   'Ayakkabı': /^(ayakkabi|shoe|footwear|sneaker|bot|cizme|boot)/,
+   'Çanta': /^(canta|bag|handbag)/,
+   'Aksesuar': /^(aksesuar|accessor|taki|gozluk|kemer|sapka)/,
+ };
+ const categoryItems = availableItems.filter(({category}) => {
+   const normalized = (category || '').trim().toLowerCase().normalize('NFD')
+     .replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
+   return categoryPatterns[selectedCategory]?.test(normalized);
+ });
  const [active,setActive]=useState<string|null>(null);
  const layout=useMemo(()=>Object.fromEntries(items.map((item,index)=>[item.id,positions[item.id]||initial(index)])) as OutfitLayout,[items,positions]);
  const selected=items.find(x=>x.id===active)||items[0];

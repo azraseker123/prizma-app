@@ -155,6 +155,13 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
     const photoToSend=pendingPhoto;
     const question = draft.trim() || (photoToSend?'Bu fotoğraf hakkında ne söyleyebilirsin?':'');
     if (loading || historyLoading || busyAction || !question||photoLoading) return;
+    const outfitRequest = /\bkombin\p{L}*/iu.test(question)
+      && !/\b(cilt|bakım|makyaj|saç|ürün)\p{L}*/iu.test(question);
+    if (outfitRequest && !photoToSend) {
+      setDraft('');
+      await suggestChatLooks(question);
+      return;
+    }
     if (messages.filter(m => m.role === 'user').length >= 10) {
       setFeedback('Bu sohbet için 10 mesaj sınırına ulaştın. Yeni sohbet açabilirsin.');
       return;
@@ -219,11 +226,11 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
     finally { setLoading(false); }
   };
 
-  const suggestChatLooks = async () => {
+  const suggestChatLooks = async (requestedOccasion?: string) => {
     if(lookBusy||loading||busyAction)return;
     setLookBusy(true);setFeedback('');
     try{
-      const occasion=(draft.trim()||messages.filter(x=>x.role==='user').slice(-1)[0]?.text||'Günlük kullanım').slice(0,300);
+      const occasion=(requestedOccasion||draft.trim()||messages.filter(x=>x.role==='user').slice(-1)[0]?.text||'Günlük kullanım').slice(0,300);
       const {data,error}=await supabase.functions.invoke('generate-outfits',{
         body:{occasion,style:'Gardıroptan birbiriyle uyumlu farklı stil önerileri'},
       });

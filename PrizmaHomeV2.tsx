@@ -260,39 +260,6 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
   return <View style={s.page}>
     <Text style={s.greeting}>{greeting}{displayName?', '+displayName:''}!</Text>
     <Text style={s.sub}>Stilini ve güzelliğini birlikte planlayalım.</Text>
-    <View style={s.shortcuts}>
-      {([
-        ['Stil Editörü', 'hanger', () => onOpen('Stil Stüdyosu')],
-        ['Kombin', 'shirt', () => onOpen('Kombin Oluştur')],
-        ['Valiz AI', 'suitcase', () => onOpen('Valiz AI')],
-        ['Stil Takvimi', 'calendar', () => setCalendarOpen(true)],
-      ] as const).map(([label, icon, action], index) => (
-        <TouchableOpacity key={label} accessibilityRole="button" onPress={action} style={[s.shortcut, index === 0 && s.featuredShortcut]}>
-          <PrizmaLineIcon name={icon} size={23}/>
-          <Text style={s.shortcutLabel}>{label}</Text>
-        </TouchableOpacity>
-      ))}
-    </View>
-    <View style={s.briefBar}>
-      <TouchableOpacity style={s.briefSection} accessibilityRole="button" onPress={()=>setAgendaEdit(!agendaEdit)}>
-        <Text style={s.briefSymbol}>▦</Text>
-        <Text style={s.briefText} numberOfLines={1}>{currentPlan}</Text>
-        <Text style={s.briefChevron}>⌄</Text>
-      </TouchableOpacity>
-      <View style={s.briefDivider}/>
-      <TouchableOpacity style={s.briefSection} accessibilityRole="button" onPress={()=>setCityEdit(!cityEdit)}>
-        {weatherBusy?<ActivityIndicator size="small" color={PRIZMA.purple}/>:<Text style={s.briefSymbol}>☁</Text>}
-        <Text style={s.briefText} numberOfLines={1}>{weather?weather.name+' '+weather.temp+'°C':city?city:'Hava durumu'}</Text>
-      </TouchableOpacity>
-    </View>
-    {cityEdit&&<View style={s.inlineEditor}>
-       <TextInput style={s.inlineInput} placeholder="Şehir (ör. İstanbul)" value={cityDraft} onChangeText={setCityDraft}/>
-       <TouchableOpacity style={s.inlineSave} onPress={()=>{void saveCity();}}><Text style={s.inlineSaveText}>Kaydet</Text></TouchableOpacity>
-    </View>}
-    {agendaEdit&&<View style={s.inlineEditor}>
-       <TextInput style={s.inlineInput} placeholder="Bugünkü planım" value={agendaDraft} onChangeText={setAgendaDraft}/>
-       <TouchableOpacity style={s.inlineSave} onPress={()=>{void saveAgenda();}}><Text style={s.inlineSaveText}>Kaydet</Text></TouchableOpacity>
-    </View>}
     <View style={s.hero}>
       <View style={s.heroHeading}>
         <Text style={s.heroTitle}>Günün Kombini</Text>
@@ -343,6 +310,39 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
       </TouchableOpacity>
     </View>
     <View style={s.dayFooter}><TouchableOpacity onPress={()=>{void generateOutfits(true);}}><Text style={s.footerLink}>↻  Kombinleri Yenile</Text></TouchableOpacity>
+    </View>
+    <View style={s.briefBar}>
+      <TouchableOpacity style={s.briefSection} accessibilityRole="button" onPress={()=>setAgendaEdit(!agendaEdit)}>
+        <Text style={s.briefSymbol}>▦</Text>
+        <Text style={s.briefText} numberOfLines={1}>{currentPlan}</Text>
+        <Text style={s.briefChevron}>⌄</Text>
+      </TouchableOpacity>
+      <View style={s.briefDivider}/>
+      <TouchableOpacity style={s.briefSection} accessibilityRole="button" onPress={()=>setCityEdit(!cityEdit)}>
+        {weatherBusy?<ActivityIndicator size="small" color={PRIZMA.purple}/>:<Text style={s.briefSymbol}>☁</Text>}
+        <Text style={s.briefText} numberOfLines={1}>{weather?weather.name+' '+weather.temp+'°C':city?city:'Hava durumu'}</Text>
+      </TouchableOpacity>
+    </View>
+    {cityEdit&&<View style={s.inlineEditor}>
+       <TextInput style={s.inlineInput} placeholder="Şehir (ör. İstanbul)" value={cityDraft} onChangeText={setCityDraft}/>
+       <TouchableOpacity style={s.inlineSave} onPress={()=>{void saveCity();}}><Text style={s.inlineSaveText}>Kaydet</Text></TouchableOpacity>
+    </View>}
+    {agendaEdit&&<View style={s.inlineEditor}>
+       <TextInput style={s.inlineInput} placeholder="Bugünkü planım" value={agendaDraft} onChangeText={setAgendaDraft}/>
+       <TouchableOpacity style={s.inlineSave} onPress={()=>{void saveAgenda();}}><Text style={s.inlineSaveText}>Kaydet</Text></TouchableOpacity>
+    </View>}
+    <View style={s.shortcuts}>
+      {([
+        ['Stil Editörü', 'hanger', () => onOpen('Stil Stüdyosu')],
+        ['Kombin', 'shirt', () => onOpen('Kombin Oluştur')],
+        ['Valiz AI', 'suitcase', () => onOpen('Valiz AI')],
+        ['Stil Takvimi', 'calendar', () => setCalendarOpen(true)],
+      ] as const).map(([label, icon, action], index) => (
+        <TouchableOpacity key={label} accessibilityRole="button" onPress={action} style={[s.shortcut, index === 0 && s.featuredShortcut]}>
+          <PrizmaLineIcon name={icon} size={23}/>
+          <Text style={s.shortcutLabel}>{label}</Text>
+        </TouchableOpacity>
+      ))}
     </View>
     <View style={s.weekSummary}>
       <View style={s.calendarHeading}><Text style={s.sectionTitle}>Haftalık Planım</Text><TouchableOpacity onPress={()=>setCalendarOpen(true)}><Text style={s.calendarLink}>Takvimimi Aç ›</Text></TouchableOpacity></View>

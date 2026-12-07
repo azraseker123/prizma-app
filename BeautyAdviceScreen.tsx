@@ -29,6 +29,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
   const [expandedRecommendation,setExpandedRecommendation]=useState<number|null>(null);
   const [concern, setConcern] = useState('');
   const [loading, setLoading] = useState(false);
+  const [followUp, setFollowUp] = useState('');
   const [advice, setAdvice] = useState<Advice | null>(null);
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState<string | null>(null);
@@ -59,7 +60,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
     return ()=>{searchGeneration.current++;};
   },[advice]);
 
-  const analyze = async () => {
+  const analyze = async (reply?: string) => {
     if (loading) return;
 
     if (!concern.trim()) {
@@ -69,14 +70,19 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
 
     setLoading(true);
     setMessage('');
-    setAdvice(null);
+    if (!reply) setAdvice(null);
     setSaved([]);
     setRoutineSaved([]);
 
     try {
       const { data, error } = await supabase.functions.invoke(
         'beauty-advisor',
-        { body: { category, concern: [concern.trim(),budget!=='Tümü'?'Bütçem: '+budget:''].filter(Boolean).join('. ') } }
+        { body: { category, concern: [concern.trim(),budget!=='Tümü'?'Bütçem: '+budget:''].filter(Boolean).join('. '),
+          ...(reply && advice ? { history: [
+            { role: 'user', text: concern.trim() },
+            { role: 'assistant', text: advice.introduction },
+            { role: 'user', text: reply },
+          ] } : {}) } }
       );
 
       if (error) {
@@ -102,6 +108,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
       }
 
       setAdvice(data as Advice);
+      setFollowUp('');
     } catch (error) {
       setMessage(
         error instanceof Error
@@ -168,11 +175,11 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
     category==='hair'?['Nemlendirme','Saç Derisi','Yıpranma','Bukle Belirginliği','Hacim','Isı Koruması']:
     ['Günlük Makyaj','Ten Ürünleri','Dudak','Göz Makyajı','Kalıcılık','Doğal Görünüm'];
   return <><ScrollView style={{backgroundColor:'#FFFFFF'}} contentContainerStyle={v.content} keyboardShouldPersistTaps="handled">
-    <Text style={v.editorialTitle}>Güzellik Danışmanı</Text>
+    <Text style={v.title}>Güzellik Danışmanı</Text>
     <Text style={v.subtitle}>Cilt, saç ve makyaj ihtiyaçların için sana özel öneriler.</Text>
     <View style={v.categoryGrid}>
       {([['skin','bottle','Cilt Bakımı'],['hair','comb','Saç Bakımı'],['makeup','lipstick','Makyaj']] as const).map(([key,icon,label])=>
-      <TouchableOpacity key={key} style={[v.categoryTile,category===key&&v.categoryTileActive]} onPress={()=>{setCategory(key);setConcern('');setAdvice(null);}} accessibilityRole="tab" accessibilityState={{selected:category===key}}>
+      <TouchableOpacity key={key} style={[v.categoryTile,category===key&&v.categoryTileActive]} onPress={()=>{setCategory(key);setConcern('');setAdvice(null);setFollowUp('');}} accessibilityRole="tab" accessibilityState={{selected:category===key}}>
        <PrizmaLineIcon name={icon} size={29}/><Text style={[v.categoryLabel,category===key&&v.categoryLabelActive]}>{label}</Text>
       </TouchableOpacity>)}
     </View>
@@ -193,8 +200,16 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
     </>}
     {!!message&&<Text style={v.feedback}>{message}</Text>}
     {advice&&<View>
-      <View style={v.resultHeading}><Text style={v.sectionTitle}>Bugün Sana Önerilerim</Text><TouchableOpacity onPress={()=>{setAdvice(null);}}><Text style={v.link}>Yeni Arama ›</Text></TouchableOpacity></View>
-      <Text style={v.smallCaption} numberOfLines={3}>{advice.introduction.split(/Bu bir tıbbi|Satın almadan önce|İçerik listesini/i)[0].trim()}</Text>
+      <View style={v.resultHeading}><Text style={v.sectionTitle}>Bugün Sana Önerilerim</Text><TouchableOpacity onPress={()=>{setAdvice(null);setFollowUp('');}}><Text style={v.link}>Yeni Arama ›</Text></TouchableOpacity></View>
+      <Text style={v.smallCaption} >{advice.introduction}</Text>
+      {advice.products.length === 0 && <>
+        <TextInput style={v.input} value={followUp} onChangeText={setFollowUp} multiline maxLength={300}
+          placeholder="Yanıtını yaz…" accessibilityLabel="Danışmanın sorusuna yanıt" />
+        <TouchableOpacity style={[v.primary, { opacity: loading || !followUp.trim() ? 0.5 : 1 }]}
+          disabled={loading || !followUp.trim()} onPress={() => void analyze(followUp.trim())}>
+          {loading ? <ActivityIndicator color="#69318A"/> : <Text style={v.primaryText}>Yanıtı Gönder</Text>}
+        </TouchableOpacity>
+      </>}
       {advice.products.map((p,i)=><View key={p.name+i} style={v.productCard}>
         <View style={v.productLine}><View style={v.compactProductImage}>{licensedPhotos[i]?<TouchableOpacity onPress={()=>{void Linking.openURL(licensedPhotos[i].source);}}><Image source={{uri:licensedPhotos[i].url}} style={v.licensedImage} resizeMode="contain"/><Text style={v.photoCredit}>Kaynak: Open Beauty Facts</Text></TouchableOpacity>:<LicensedProductImage alt={p.name} height={90}/>}</View>
           <View style={{flex:2}}><Text style={v.productBrand}>{p.brand}</Text><Text style={v.productName}>{p.name}</Text><Text style={v.productReason} numberOfLines={3}>{p.reason}</Text></View>
@@ -320,7 +335,6 @@ const styles = StyleSheet.create({
 });
 
 const v=StyleSheet.create({
- editorialTitle:{fontFamily:'serif',fontStyle:'italic',fontSize:32,color:'#42205B',marginBottom:6},
  compactProductImage:{height:115,width:120,alignItems:'center',justifyContent:'center'},licensedImage:{width:112,height:92},photoCredit:{fontSize:8,color:'#6E6872',textAlign:'center',marginTop:3},
  sheetOverlay:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(36,33,36,.35)'},sheet:{backgroundColor:'#FFFFFF',borderTopLeftRadius:22,borderTopRightRadius:22,padding:20,paddingBottom:32},sheetTitle:{fontSize:18,fontWeight:'700',color:'#242124',marginBottom:9},sheetOption:{minHeight:50,borderWidth:1,borderColor:'#D8D6DC',borderRadius:13,flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:15,marginTop:9},sheetOptionLabel:{fontSize:14,color:'#69318A',fontWeight:'700'},sheetOptionArrow:{fontSize:23,color:'#69318A'},sheetCancel:{minHeight:48,alignItems:'center',justifyContent:'center'},sheetCancelText:{fontSize:13,color:'#6E6872'},
 
