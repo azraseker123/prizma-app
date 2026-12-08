@@ -122,7 +122,7 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
      setOutfits(current=>[{id:newOutfit.id,name:newOutfit.name},...current]);
      if(adding){
        setOutfitId(newOutfit.id);
-       setFeedback('Kombin gardırobuna kaydedildi ve etkinlik için seçildi. Etkinliği Kaydet butonuna bas.');
+       setFeedback(localize("Kombin gardırobuna kaydedildi ve etkinlik için seçildi. Etkinliği Kaydet butonuna bas.", "Outfit saved to your wardrobe and selected for this event. Tap Save Event to finish."));
      }else{
        const chosen=events.find(e=>e.id===recommendationTargetId);
        if(chosen){
