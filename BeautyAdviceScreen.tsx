@@ -238,20 +238,20 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
         <RecommendationLink name={p.name} brand={p.brand}/>
           <View style={{flex:2}}><Text style={v.productBrand}>{p.brand}</Text><Text style={v.productName}>{p.name}</Text><Text style={v.productReason} numberOfLines={3}>{p.reason}</Text></View>
         <View style={v.productActions}>
-          <TouchableOpacity style={v.outline} disabled={saving!==null||saved.includes(String(i))} onPress={()=>{void saveProduct(p,i);}}><Text style={v.outlineText}>{saved.includes(String(i))?'✓ Koleksiyonda':localize("Koleksiyona Ekle", "Add to Collection")}</Text></TouchableOpacity>
+          <TouchableOpacity style={v.outline} disabled={saving!==null||saved.includes(String(i))} onPress={()=>{void saveProduct(p,i);}}><Text style={v.outlineText}>{saved.includes(String(i))?localize("✓ Koleksiyonda", "✓ In Collection"):localize("Koleksiyona Ekle", "Add to Collection")}</Text></TouchableOpacity>
           <TouchableOpacity style={v.fill} disabled={saving!==null} onPress={()=>setRoutinePicker(i)}><Text style={v.fillText}>{localize("Rutine Ekle", "Add to Routine")}</Text></TouchableOpacity>
         </View>
 
         <TouchableOpacity onPress={()=>setExpandedRecommendation(expandedRecommendation===i?null:i)} style={v.accordion}><Text style={v.accordionText}>{localize("Neden önerildi?", "Why was this recommended?")} {expandedRecommendation===i?'⌃':'⌄'}</Text></TouchableOpacity>
-        {expandedRecommendation===i&&<View style={v.expanded}><Text style={v.productReason}>{p.reason}</Text><Text style={v.caution}>Dikkat: {p.caution}</Text></View>}
+        {expandedRecommendation===i&&<View style={v.expanded}><Text style={v.productReason}>{p.reason}</Text><Text style={v.caution}>{localize("Dikkat", "Caution")}: {p.caution}</Text></View>}
       </View>)}
       <Text style={v.disclaimer}>{localize("ⓘ AI hata yapabilir. Ürün içeriklerini, kullanım talimatlarını ve kişisel uyumluluğunu kontrol et.", "ⓘ AI can make mistakes. Check ingredients, directions, and whether the product is suitable for you.")}</Text>
     </View>}
   </ScrollView>
   <Modal visible={routinePicker!==null} transparent animationType="slide" onRequestClose={()=>setRoutinePicker(null)}><View style={v.sheetOverlay}><View style={v.sheet}>
-  <Text style={v.sheetTitle}>Hangi rutinine ekleyelim?</Text>
-  <Text style={v.smallCaption}>Ürünün kullanım talimatlarını kontrol et.</Text>
-  {(['Sabah','Akşam','Her İkisi'] as const).map(period=><TouchableOpacity key={period} style={v.sheetOption} disabled={saving!==null} onPress={()=>{const index=routinePicker;if(index!==null&&advice?.products[index])void saveToRoutine(advice.products[index],index,period);}}><Text style={v.sheetOptionLabel}>{period}</Text><Text style={v.sheetOptionArrow}>›</Text></TouchableOpacity>)}
+  <Text style={v.sheetTitle}>{localize("Hangi rutinine ekleyelim?", "Which routine should this go in?")}</Text>
+  <Text style={v.smallCaption}>{localize("Ürünün kullanım talimatlarını kontrol et.", "Check the product directions.")}</Text>
+  {(['Sabah','Akşam','Her İkisi'] as const).map(period=><TouchableOpacity key={period} style={v.sheetOption} disabled={saving!==null} onPress={()=>{const index=routinePicker;if(index!==null&&advice?.products[index])void saveToRoutine(advice.products[index],index,period);}}><Text style={v.sheetOptionLabel}>{localizeLabel(period)}</Text><Text style={v.sheetOptionArrow}>›</Text></TouchableOpacity>)}
   <TouchableOpacity style={v.sheetCancel} onPress={()=>setRoutinePicker(null)}><Text style={v.sheetCancelText}>{localize("Vazgeç", "Cancel")}</Text></TouchableOpacity>
   </View></View></Modal></>;
 }
