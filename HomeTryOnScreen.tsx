@@ -15,6 +15,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
  const [person,setPerson]=useState<{path:string;url:string}|null>(null);
  const [garment,setGarment]=useState<{name:string;uri:string;source:'camera'|'gallery'|'wardrobe';itemId?:string;itemIds?:string[];base64?:string}|null>(null);
  const [outfits,setOutfits]=useState<{id:string;name:string;item_ids:string[]}[]>([]);
+ const [pickerTab,setPickerTab]=useState<'items'|'outfits'>('items');
  const [outfitFilter,setOutfitFilter]=useState<string[]|null>(null);
  const [selectedIds,setSelectedIds]=useState<string[]>([]);
  const [wardrobe,setWardrobe]=useState<WardrobeChoice[]>([]);
@@ -136,6 +137,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
 
  async function loadWardrobe(){
   setSelectedIds(garment?.itemIds ?? (garment?.itemId ? [garment.itemId] : []));
+  setPickerTab('items');
   setOutfitFilter(null);
   setShowWardrobe(true);
   setLoadingWardrobe(true);
@@ -273,19 +275,25 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
     {busy&&<ActivityIndicator style={{marginTop:12}} color="#8050B5"/>}
     {showWardrobe&&<View style={s.wardrobeList}>
      <View style={s.cardHeading}><Text style={s.cardTitle}>{localize("Gardırobumdaki parçalar","Items in My Wardrobe")}</Text><TouchableOpacity onPress={()=>setShowWardrobe(false)}><Text style={s.link}>{localize("Kapat", "Close")}</Text></TouchableOpacity></View>
-     {loadingWardrobe?<ActivityIndicator color="#8050B5"/>:wardrobe.length===0?<Text style={s.small}>{localize("Gardırobunda kayıtlı kıyafet bulunamadı. Yukarıdaki seçenekleri kullanabilirsin.", "There are no saved garments in your wardrobe. You can use the options above.")}</Text>:
-      wardrobe.filter(choice=>!outfitFilter||outfitFilter.includes(choice.id)).map(choice=><TouchableOpacity key={choice.id} style={s.wardrobeRow} accessibilityState={{selected:selectedIds.includes(choice.id)}}
-        onPress={()=>setSelectedIds(ids=>ids.includes(choice.id) ? ids.filter(id=>id!==choice.id) : ids.length<3 ? [...ids,choice.id] : ids)}>
-       {choice.imageUrl?<Image source={{uri:choice.imageUrl}} style={s.thumbnail}/>:<View style={s.thumbnail}/>}
-       <View style={{flex:1}}><Text style={s.wardrobeName}>{choice.name}</Text><Text style={s.small}>{localizeLabel(choice.category)}</Text></View><Text style={s.link}>{selectedIds.includes(choice.id) ? '✓' : '+'}</Text>
-      </TouchableOpacity>)}
-     {!loadingWardrobe && <>
+     <View style={s.buttonRow}>
+       {(['items','outfits'] as const).map(tab=><TouchableOpacity key={tab} style={s.secondary}
+         accessibilityRole="tab" accessibilityState={{selected:pickerTab===tab}} onPress={()=>setPickerTab(tab)}>
+         <Text style={s.secondaryText}>{pickerTab===tab?'✓ ':''}{tab==='items'?localize('Parçalar','Items'):localize('Kayıtlı Kombinler','Saved Outfits')}</Text>
+       </TouchableOpacity>)}
+     </View>
+     {loadingWardrobe ? <ActivityIndicator color="#8050B5"/> : pickerTab==='items' ? <>
        <TouchableOpacity style={s.wardrobeButton} disabled={!selectedIds.length}
          onPress={()=>applyWardrobe(selectedIds)}>
          <Text style={s.wardrobeText}>{localize('Seçilen Parçaları Kullan','Use Selected Items')} ({selectedIds.length}/3)</Text>
        </TouchableOpacity>
        {outfitFilter && <TouchableOpacity style={s.wardrobeButton} onPress={()=>setOutfitFilter(null)}><Text style={s.wardrobeText}>{localize("Tüm Gardırobu Göster","Show All Wardrobe Items")}</Text></TouchableOpacity>}
-       {!!outfits.length && <Text style={s.cardTitle}>{localize('Kayıtlı Kombinler','Saved Outfits')}</Text>}
+       {wardrobe.length ? wardrobe.filter(choice=>!outfitFilter||outfitFilter.includes(choice.id)).map(choice=><TouchableOpacity key={choice.id} style={s.wardrobeRow} accessibilityState={{selected:selectedIds.includes(choice.id)}}
+        onPress={()=>setSelectedIds(ids=>ids.includes(choice.id) ? ids.filter(id=>id!==choice.id) : ids.length<3 ? [...ids,choice.id] : ids)}>
+       {choice.imageUrl?<Image source={{uri:choice.imageUrl}} style={s.thumbnail}/>:<View style={s.thumbnail}/>}
+       <View style={{flex:1}}><Text style={s.wardrobeName}>{choice.name}</Text><Text style={s.small}>{localizeLabel(choice.category)}</Text></View><Text style={s.link}>{selectedIds.includes(choice.id) ? '✓' : '+'}</Text>
+      </TouchableOpacity>) : <Text style={s.small}>{localize('Gardırobunda kayıtlı parça yok.','Your wardrobe has no saved items.')}</Text>}
+     </> : <>
+       {!outfits.length && <Text style={s.small}>{localize('Kayıtlı kombin yok.','No saved outfits yet.')}</Text>}
        {outfits.filter(outfit=>Array.isArray(outfit.item_ids)&&outfit.item_ids.length>0)
          .map(outfit=><TouchableOpacity key={outfit.id} style={s.wardrobeRow}
            onPress={()=>{
@@ -293,10 +301,19 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
              else {
                setOutfitFilter(outfit.item_ids);
                setSelectedIds([]);
+               setPickerTab('items');
                setNotice({type:'info',title:localize('En fazla 3 parça seç','Choose up to 3 items'),
                  message:outfit.item_ids.map(id=>wardrobe.find(item=>item.id===id)?.name).filter(Boolean).join(' · ')});
              }
-           }}><Text style={s.wardrobeName}>{outfit.name}</Text></TouchableOpacity>)}
+           }}><View style={{flex:1,gap:8}}>
+             <Text style={s.wardrobeName}>{outfit.name}</Text>
+             <View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>
+               {outfit.item_ids.map(id=> {
+                 const url=wardrobe.find(item=>item.id===id)?.imageUrl;
+                 return url ? <Image key={id} source={{uri:url}} style={s.thumbnail} resizeMode="contain"/> : null;
+               })}
+             </View>
+           </View></TouchableOpacity>)}
      </>}
     </View>}
    </View>
