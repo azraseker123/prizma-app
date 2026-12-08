@@ -15,7 +15,7 @@ export default function PrizmaBeautyV2({userId,onOpen,onBeautyCategory}:Props){
  const [photos,setPhotos]=useState<Record<string,string>>({});
  const [profile,setProfile]=useState<Record<string,string>>({});
  const [showBeautyProfile,setShowBeautyProfile]=useState(false);
- const readable=(value:unknown):string=>{if(Array.isArray(value))return value.map(readable).join(' · ');if(typeof value!=='string'||!value.trim())return localizeLabel('Belirtilmedi');try{const decoded=JSON.parse(value);if(Array.isArray(decoded))return decoded.map(readable).join(' · ');}catch{}return value.replace(/[\[\]"]/g,'').replace(/\s*,\s*/g,' · ').trim().split(' · ').map(localizeLabel).join(' · ');};
+ const readable=(value:unknown):string=>{if(Array.isArray(value))return value.map(readable).join(' · ');if(typeof value!=='string'||!value.trim())return localizeLabel('Belirtilmedi');try{const decoded=JSON.parse(value);if(Array.isArray(decoded))return decoded.map(readable).join(' · ');}catch{}return value.replace(/[\[\]"]/g,'').replace(/\s*,\s*/g,' · ').trim().split(' · ').map(label => localizeLabel(label)).join(' · ');};
  const [loading,setLoading]=useState(true);
  const [activeProduct,setActiveProduct]=useState(0);
  const reload=useCallback(async()=>{

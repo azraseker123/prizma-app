@@ -78,7 +78,7 @@ export default function PrizmaOutfitEditor({items,availableItems=[],onAddItem,on
    onChange({...layout,[id]:{...layout[id],...values}});
  };
  return <View style={s.container}>
-  <Text style={s.headerTitle}>Kombin Stüdyosu</Text>
+  <Text style={s.headerTitle}>{localize("Kombin Stüdyosu", "Outfit Studio")}</Text>
   <Text style={s.headerSubtitle}>{localize("Kendi stilini oluştur, düzenle veya AI'dan ilham al.", "Create and edit outfits or get inspiration from AI.")}</Text>
   <View style={s.modeTabs}>
     {(['Akıllı Eşleştirme','Stil Editörü'] as const).map(key=><TouchableOpacity key={key} onPress={()=>setMode(key)} style={[s.modeTab,mode===key&&s.modeActive]}><Text style={[s.modeLabel,mode===key&&s.modeLabelActive]}>{localizeLabel(key)}</Text></TouchableOpacity>)}
@@ -111,7 +111,7 @@ export default function PrizmaOutfitEditor({items,availableItems=[],onAddItem,on
   </View>
   <View style={s.featureRow}>
     {(['Renk Uyumu','Stil Filtresi','Alternatifler','Hava Durumu','Ortam Seç'] as const).map((label,index)=><TouchableOpacity key={label} style={s.featureButton} accessibilityRole="button" onPress={()=>{if(onAiComplete)onAiComplete(label);}}>
-      <PrizmaLineIcon name={index===0?'palette':index===1?'layers':index===2?'images':index===3?'calendar':'profile'} size={23}/><Text style={s.featureText}>{label}</Text>
+      <PrizmaLineIcon name={index===0?'palette':index===1?'layers':index===2?'images':index===3?'calendar':'profile'} size={23}/><Text style={s.featureText}>{localizeLabel(label)}</Text>
     </TouchableOpacity>)}
   </View>
   <TouchableOpacity disabled={aiBusy||!onAiComplete} onPress={()=>onAiComplete?.()} style={s.aiComplete}>

@@ -446,13 +446,13 @@ export default function OnboardingScreen({
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.brand}>PRİZMA</Text>
-        <Text style={styles.title}>{question.title}</Text>
-        <Text style={styles.subtitle}>{question.subtitle}</Text>
+        <Text style={styles.title}>{question.id === "style" ? localize(question.title, "Choose Your Style") : question.title}</Text>
+        <Text style={styles.subtitle}>{question.id === "style" ? localize(question.subtitle, "Which styles feel most like you?") : question.subtitle}</Text>
 
         {question.multi && (
           <View style={styles.hint}>
             <Text style={styles.hintText}>
-              ▢  Birden fazla seçenek seçebilirsin.
+              {localize("▢  Birden fazla seçenek seçebilirsin.", "▢ Select as many as you like.")}
             </Text>
           </View>
         )}
@@ -463,7 +463,7 @@ export default function OnboardingScreen({
 
             return (
               <TouchableOpacity
-                key={option.name}
+                key={question.id === "style" ? localize(option.name, ({ Romantik: "Romantic", Klasik: "Classic", Bohem: "Bohemian", Sportif: "Sporty" } as Record<string, string>)[option.name] ?? option.name) : option.name}
                 activeOpacity={0.85}
                 onPress={() => toggle(option.name)}
                 style={[
@@ -528,10 +528,10 @@ export default function OnboardingScreen({
 
                 <View style={styles.cardBody}>
                   <Text style={styles.cardTitle}>
-                    {option.name}
+                    {question.id === "style" ? localize(option.name, ({ Romantik: "Romantic", Klasik: "Classic", Bohem: "Bohemian", Sportif: "Sporty" } as Record<string, string>)[option.name] ?? option.name) : option.name}
                   </Text>
                   <Text style={styles.cardSubtitle}>
-                    {option.subtitle}
+                    {question.id === "style" ? localize(option.subtitle, ({ "Sade ve zamansız": "Simple and timeless", "Zarif ve yumuşak": "Elegant and soft", "Şık ve zamansız": "Polished and timeless", "Güncel ve dinamik": "Contemporary and dynamic", "Doğal ve özgür": "Natural and free-spirited", "Rahat ve enerjik": "Relaxed and energetic" } as Record<string, string>)[option.subtitle] ?? option.subtitle) : option.subtitle}
                   </Text>
                 </View>
               </TouchableOpacity>

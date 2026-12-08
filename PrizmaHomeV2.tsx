@@ -227,7 +227,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
     try{
       if(outfit.item_ids.length<2)throw new Error('Bu kombin henüz kaydedilecek kadar parça içermiyor.');
       if(savedOutfitKeys.includes(signature)){
-        setOutfitSaveNotice({kind:'success',text:'Bu kombin zaten Kombinlerim bölümünde kayıtlı.'});
+        setOutfitSaveNotice({kind:'success',text:localize("Bu kombin zaten Kombinlerim bölümünde kayıtlı.", "This outfit is already in My Outfits.")});
         return;
       }
       const {data:existing,error:lookupError}=await supabase.from('wardrobe_outfits')
@@ -241,7 +241,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
         if(error)throw error;
       }
       setSavedOutfitKeys(old=>old.includes(signature)?old:[...old,signature]);
-      setOutfitSaveNotice({kind:'success',text:alreadyExists?'Bu kombin zaten Kombinlerim bölümünde kayıtlı.':'Kombin kaydedildi! Gardırop → Kombinlerim bölümüne eklendi.'});
+      setOutfitSaveNotice({kind:'success',text:alreadyExists?localize("Bu kombin zaten Kombinlerim bölümünde kayıtlı.", "This outfit is already in My Outfits."):localize("Kombin kaydedildi! Gardırop → Kombinlerim bölümüne eklendi.", "Outfit saved! Find it under Wardrobe → My Outfits.")});
     }catch(error){
       setOutfitSaveNotice({kind:'error',text:error instanceof Error?'Kombin kaydedilemedi: '+error.message:'Kombin kaydedilemedi. Tekrar dene.'});
     }finally{setOutfitSaveBusy(false);}
@@ -256,7 +256,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
   const focus = outfits.length ? outfits[outfitIndex % outfits.length] : null;
   const currentSteps = routine.filter(x => x.period === 'Sabah' || x.period === 'Akşam');
   const doneCount = currentSteps.filter(x => completed.includes(x.id)).length;
-  const currentPlan = agenda[selectedDay] || 'Günlük Planım';
+  const currentPlan = agenda[selectedDay] || localize("Günlük Planım", "Daily Plan");
   const photoPieces = focus?.item_ids.map(id=>garments.find(g=>g.id===id)).filter((x):x is Garment=>Boolean(x)) || [];
   if(calendarOpen)return <PrizmaCalendar userId={userId} onBack={()=>{setCalendarOpen(false);void refreshCalendar();}} onOpenStudio={()=>{setCalendarOpen(false);onOpen('Stil Stüdyosu');}} onPlanChange={(date,summary)=>{void refreshCalendar();setAgenda(old=>{const next={...old,[date]:summary};void AsyncStorage.setItem(getKey(userId,'agenda'),JSON.stringify(next));return next;});}}/>;
   return <View style={s.page}>
@@ -294,7 +294,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
       </View>
       <Text style={s.heroCaption}>{localize("Günlük planına uygun, senin için seçilen kombin.", "An outfit selected for your daily plans.")}</Text>
       {!!outfitSaveNotice&&<View accessibilityRole="alert" style={[s.saveFeedback,outfitSaveNotice.kind==='error'&&s.saveFeedbackError]}><Text style={[s.saveFeedbackText,outfitSaveNotice.kind==='error'&&s.saveFeedbackErrorText]}>{outfitSaveNotice.kind==='success'?'✓ ':''}{outfitSaveNotice.text}</Text></View>}
-      {outfitBusy&&!outfits.length?<View style={s.heroPending}><ActivityIndicator color={PRIZMA.purple}/><Text style={s.muted}>Kombinlerin hazırlanıyor...</Text></View>:
+      {outfitBusy&&!outfits.length?<View style={s.heroPending}><ActivityIndicator color={PRIZMA.purple}/><Text style={s.muted}>{localize("Kombinlerin hazırlanıyor...", "Preparing your outfits...")}</Text></View>:
         focus?<View style={s.heroLook}>
           {photoPieces.slice(0,6).map((item,i)=>{
             const count=Math.min(photoPieces.length,6);
@@ -326,7 +326,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
         <View style={s.quickTrack}><View style={[s.quickFill,{width:(currentSteps.length?doneCount/currentSteps.length*100:0)+'%'}]}/></View>
       </TouchableOpacity>
       <TouchableOpacity style={s.quickCard} accessibilityRole="button" onPress={()=>onOpen('Cilt Danışmanı')}>
-        <PrizmaLineIcon name="brush" size={27}/><Text style={s.quickTitle}>Güzellik Danışmanı  ›</Text>
+        <PrizmaLineIcon name="brush" size={27}/><Text style={s.quickTitle}>{localize("Güzellik Danışmanı  ›", "Beauty Advisor ›")}</Text>
         <Text style={s.quickInfo}>{localize("Bugün neye ihtiyacın var?", "What do you need today?")}</Text>
         <View style={s.categoryRow}><Text style={s.categoryChip}>{localize("Cilt", "Skin")}</Text><Text style={s.categoryChip}>{localize("Saç", "Hair")}</Text><Text style={s.categoryChip}>{localize("Makyaj", "Makeup")}</Text></View>
       </TouchableOpacity>

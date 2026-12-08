@@ -23,7 +23,7 @@ const readable = (value: unknown):string => {
  if(typeof value!=='string')return localizeLabel('Henüz belirtilmedi');
  const trimmed=value.trim();if(!trimmed)return localizeLabel('Henüz belirtilmedi');
  if(trimmed.startsWith('[')){try{const parsed=JSON.parse(trimmed);if(Array.isArray(parsed))return parsed.map(readable).join(' · ');}catch{}}
- return trimmed.replace(/["\[\]]/g,'').replace(/\s*,\s*/g,' · ').split(' · ').map(localizeLabel).join(' · ');
+ return trimmed.replace(/["\[\]]/g,'').replace(/\s*,\s*/g,' · ').split(' · ').map(label => localizeLabel(label)).join(' · ');
 };
 const sections = [
   { key: 'style', icon: '♧', title: 'Stilim' },
@@ -308,10 +308,10 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
         <Text style={s.heading}>{headings[page]}</Text>
         {page === 'account' && <>
           <View style={s.infoBox}>
-            <Text style={s.sectionTitle}>E-posta</Text>
+            <Text style={s.sectionTitle}>{localize("E-posta", "Email")}</Text>
             <Text style={s.paragraph} selectable>{email}</Text>
           </View>
-          {row(localize("Profil tercihlerini düzenle", "Edit profile preferences"), 'Stil, renk, cilt ve saç bilgilerin', onEdit)}
+          {row(localize("Profil tercihlerini düzenle", "Edit profile preferences"), localize("Stil, renk, cilt ve saç bilgilerin", "Your style, color, skin and hair information"), onEdit)}
         </>}
         {page === 'notifications' && <>
           <Text style={s.paragraph}>{localize("Bildirim izinlerini ve cihaz tercihlerini sistem ayarlarından yönetebilirsin.", "Manage notification permissions and device preferences in your system settings.")}</Text>

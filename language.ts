@@ -25,6 +25,11 @@ export function setLanguage(next: Language) {
   void AsyncStorage.setItem(key, next).catch(() => {});
 }
 const englishLabels: Record<string, string> = {
+  'Kategori': 'Category', 'Renk': 'Color', 'Mevsim': 'Season', 'Tüm Mevsimler': 'All Seasons',
+  'Siyah': 'Black', 'Beyaz': 'White', 'Bej': 'Beige', 'Kahverengi': 'Brown', 'Gri': 'Gray',
+  'Mavi': 'Blue', 'Yeşil': 'Green', 'Kırmızı': 'Red', 'Mor': 'Purple',
+  'Renk Uyumu': 'Color Match', 'Stil Filtresi': 'Style Filter', 'Alternatifler': 'Alternatives',
+  'Hava Durumu': 'Weather', 'Ortam Seç': 'Choose Occasion',
   'Parçalar': 'Items', 'Kombinler': 'Outfits', 'Ana Sayfa': 'Home', 'Gardırop': 'Wardrobe', 'Genel Bakış': 'Overview',
   'Stil': 'Style', 'Güzellik': 'Beauty', 'AI Tercihlerim': 'My AI Preferences',
   'Karma': 'Combination', 'Kıvırcık': 'Curly', 'Kalın telli': 'Coarse',
@@ -58,5 +63,5 @@ const englishLabels: Record<string, string> = {
   'Kalıcılık': 'Long wear', 'Doğal Görünüm': 'Natural look',
   'Klasik': 'Classic', 'Rahat': 'Casual', 'Şık': 'Dressy', 'Spor': 'Sporty',
 };
-export const localizeLabel = (label: string) => language === 'en' ? englishLabels[label] ?? label : label;
+export const localizeLabel = (label: string, english?: string) => language === 'en' ? english ?? englishLabels[label] ?? label : label;
 export const localize = (tr: string, en: string) => language === 'en' ? en : tr;

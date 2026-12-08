@@ -9,7 +9,7 @@ import { selectBeautyPhoto, captureBeautyPhoto, removeBeautyBackground, uploadBe
 
 type Props = { userId: string; onAIRequest: () => void; recoveredCameraUri?:string|null; onRecoveredCameraHandled?:()=>void };
 const PURPLE = '#69318A';
-const categories: { key: RoutineCategory; label: string }[] = [{key:'skin',label:'Cilt'},{key:'hair',label:'Saç'},{key:'makeup',label:'Makyaj'}];
+const categories: { key: RoutineCategory; label: string }[] = [{key:'skin',label:localize("Cilt", "Skin")},{key:'hair',label:localize("Saç", "Hair")},{key:'makeup',label:localize("Makyaj", "Makeup")}];
 
 export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,onRecoveredCameraHandled }: Props) {
   const [items, setItems] = useState<RoutineItem[]>([]);
@@ -247,7 +247,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
         </View>)}
       </View>
       <TouchableOpacity onPress={()=>setEditingSteps(true)} style={s2.primary}><Text style={s2.primaryLabel}>{localize("✎  Rutini Düzenle", "✎ Edit Routine")}</Text></TouchableOpacity>
-      <Text style={s2.disclaimer}>ⓘ PRİZMA AI tarafından oluşturulan rutinlerde hata olabilir. Ürün talimatlarını kontrol et.</Text>
+      <Text style={s2.disclaimer}>{localize("ⓘ PRİZMA AI tarafından oluşturulan rutinlerde hata olabilir. Ürün talimatlarını kontrol et.", "ⓘ AI-generated routines may contain errors. Check product instructions.")}</Text>
     </>:<>
       <Text style={s2.editDescription}>{localize("Adımları düzenle, sırala veya yeni ürün ekle.", "Edit, reorder or add steps to your routine.")}</Text>
       <View style={s2.stepList}>
@@ -285,8 +285,8 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
         </View>
         <TouchableOpacity style={s2.secondary} disabled={!title.trim()||busy||photoBusy} onPress={()=>{void add();}}><Text style={s2.secondaryLabel}>{busy?'Ekleniyor...':localize("+ Ürünü Rutinime Ekle", "+ Add Product to My Routine")}</Text></TouchableOpacity>
       </View>
-      <TouchableOpacity style={s2.outline} onPress={onAIRequest}><Text style={s2.outlineText}>◎  PRİZMA AI Ürün Önerileri</Text></TouchableOpacity>
-      <TouchableOpacity style={s2.outline} disabled={reviewBusy} onPress={()=>{void reviewRoutine();}}><Text style={s2.outlineText}>◎  Rutinimi AI ile Değerlendir</Text></TouchableOpacity>
+      <TouchableOpacity style={s2.outline} onPress={onAIRequest}><Text style={s2.outlineText}>{localize("◎  PRİZMA AI Ürün Önerileri", "◎ PRİZMA AI Product Recommendations")}</Text></TouchableOpacity>
+      <TouchableOpacity style={s2.outline} disabled={reviewBusy} onPress={()=>{void reviewRoutine();}}><Text style={s2.outlineText}>{localize("◎  Rutinimi AI ile Değerlendir", "◎ Review My Routine with AI")}</Text></TouchableOpacity>
       {review&&<View style={s2.editorBox}><Text style={s2.boxTitle}>PRİZMA AI Önerisi</Text><Text style={s2.muted}>{review.summary}</Text>{review.suggestions.map((step,i)=><View key={i} style={s2.aiSuggestion}><Text style={s2.stepName}>{step.title}</Text><Text style={s2.muted}>{step.reason}</Text><TouchableOpacity style={s2.secondary} onPress={()=>{void approveReviewStep(step);}}><Text style={s2.secondaryLabel}>+ Onayla ve Ekle</Text></TouchableOpacity></View>)}</View>}
       <TouchableOpacity style={s2.primary} onPress={()=>{setEditingSteps(false);setReview(null);}}><Text style={s2.primaryLabel}>{localize("Kaydet ve Rutine Dön", "Save and Return to Routine")}</Text></TouchableOpacity>
     </>}

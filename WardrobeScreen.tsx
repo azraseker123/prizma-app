@@ -359,7 +359,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       if(typeof data?.category==='string'&&CATEGORIES.includes(data.category))setCategory(data.category);
       if(typeof data?.color==='string')setColor(data.color.slice(0,40));
       if(typeof data?.season==='string'&&SEASONS.includes(data.season))setSeason(data.season);
-      setAnalysisFeedback('AI alanları önerdi. Kaydetmeden önce bilgileri kontrol et ve düzenle.');
+      setAnalysisFeedback(localize("AI alanları önerdi. Kaydetmeden önce bilgileri kontrol et ve düzenle.", "AI suggested these details. Review and edit them before saving."));
     }catch(error){
       if(requestId===analysisSequence.current)setAnalysisFeedback(error instanceof Error?error.message:localize("AI analiz edemedi. Bilgileri elle girebilirsin.", "AI could not analyze the photo. You can enter the details manually."));
     }finally{if(requestId===analysisSequence.current)setAnalyzingGarment(false);}
@@ -1179,7 +1179,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
 
       {activeWardrobeTab === 'outfits' && (
         <TouchableOpacity style={styles.studioAiButton} accessibilityRole="button" onPress={() => selectWardrobeTab('ai')}>
-          <Text style={styles.studioAiButtonText}>◎  PRİZMA AI ile Kombin Oluştur</Text>
+          <Text style={styles.studioAiButtonText}>{localize("◎  PRİZMA AI ile Kombin Oluştur", "◎ Create an Outfit with PRİZMA AI")}</Text>
           <Text style={styles.studioAiButtonText}>›</Text>
         </TouchableOpacity>
       )}
@@ -1208,14 +1208,14 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
             <Text style={styles.savedPieceName}>{savedPiece.name}</Text>
             <View style={styles.savedMetadata}>
               {([['Kategori',savedPiece.category],['Renk',savedPiece.color],['Mevsim',savedPiece.season]] as const).map(([label,value])=>
-                <View style={styles.savedMetaCell} key={label}><Text style={styles.savedMetaLabel}>{label}</Text><Text style={styles.savedMetaValue}>{value}</Text></View>)}
+                <View style={styles.savedMetaCell} key={label}><Text style={styles.savedMetaLabel}>{localizeLabel(label)}</Text><Text style={styles.savedMetaValue}>{localizeLabel(value)}</Text></View>)}
             </View>
             <TouchableOpacity style={styles.savedPrimary} onPress={()=>{
               setOutfitSelected([savedPiece.id]);setOutfitName(savedPiece.name+' ile Kombin');setOutfitLayout({});setSavedPiece(null);selectWardrobeTab('outfits');setShowOutfitBuilder(true);
             }}><PrizmaLineIcon name="hanger" size={24} color="#FFFFFF"/><Text style={styles.savedPrimaryText}>{localize("Bu Parçayla Kombin Oluştur", "Create an Outfit with This Item")}</Text></TouchableOpacity>
             {!!pendingBatch.length&&<TouchableOpacity style={styles.savedOutline} onPress={nextBatchImage}><Text style={styles.savedOutlineText}>Sıradaki Parça ({pendingBatch.length} kaldı) ›</Text></TouchableOpacity>}
-            <TouchableOpacity style={styles.savedOutline} onPress={()=>{setSavedPiece(null);startAdding();}}><Text style={styles.savedOutlineText}>＋  Yeni Parça Ekle</Text></TouchableOpacity>
-            <TouchableOpacity style={styles.savedOutline} onPress={()=>{setSavedPiece(null);selectWardrobeTab('clothes');}}><Text style={styles.savedOutlineText}>←  Gardıroba Dön</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.savedOutline} onPress={()=>{setSavedPiece(null);startAdding();}}><Text style={styles.savedOutlineText}>{localize("＋  Yeni Parça Ekle", "＋ Add New Item")}</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.savedOutline} onPress={()=>{setSavedPiece(null);selectWardrobeTab('clothes');}}><Text style={styles.savedOutlineText}>{localize("←  Gardıroba Dön", "← Back to Wardrobe")}</Text></TouchableOpacity>
           </ScrollView>}
         </SafeAreaView>
       </Modal>
@@ -1227,18 +1227,18 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
             <View style={styles.filterSheetHeading}><Text style={styles.filterSheetTitle}>{localize("Filtrele", "Filter")}</Text><TouchableOpacity onPress={()=>setFilterSheetVisible(false)}><Text style={styles.filterClose}>×</Text></TouchableOpacity></View>
             <ScrollView style={{maxHeight:440}} showsVerticalScrollIndicator={false}>
               <Text style={styles.filterGroupTitle}>{localize("Kategori", "Category")}</Text>
-              <View style={styles.filterChoices}>{CATEGORIES.map(value=><TouchableOpacity key={value} onPress={()=>setActiveFilter(value)} style={[styles.filterOption,activeFilter===value&&styles.filterOptionActive]}><Text style={[styles.filterOptionLabel,activeFilter===value&&styles.filterOptionLabelActive]}>{value}</Text></TouchableOpacity>)}</View>
+              <View style={styles.filterChoices}>{CATEGORIES.map(value=><TouchableOpacity key={value} onPress={()=>setActiveFilter(value)} style={[styles.filterOption,activeFilter===value&&styles.filterOptionActive]}><Text style={[styles.filterOptionLabel,activeFilter===value&&styles.filterOptionLabelActive]}>{localizeLabel(value)}</Text></TouchableOpacity>)}</View>
               <View style={styles.filterSeparator}/>
-              <Text style={styles.filterGroupTitle}>Renk</Text>
-              <View style={styles.filterChoices}>{(['','Siyah','Beyaz','Bej','Kahverengi','Gri','Mavi','Yeşil','Kırmızı','Mor'] as const).map(value=><TouchableOpacity key={value} onPress={()=>setColorFilter(value)} style={[styles.colorOption,colorFilter===value&&styles.colorOptionActive]}><View style={[styles.colorCircle,{backgroundColor:({'':'#FFFFFF','Siyah':'#222222','Beyaz':'#FFFFFF','Bej':'#DCC5AA','Kahverengi':'#7B553C','Gri':'#B6B6B6','Mavi':'#4266A2','Yeşil':'#78945E','Kırmızı':'#C85E69','Mor':'#775493'} as Record<string,string>)[value]}]}/><Text style={styles.filterColorLabel}>{value||'Tümü'}</Text></TouchableOpacity>)}</View>
+              <Text style={styles.filterGroupTitle}>{localize("Renk", "Color")}</Text>
+              <View style={styles.filterChoices}>{(['','Siyah','Beyaz','Bej','Kahverengi','Gri','Mavi','Yeşil','Kırmızı','Mor'] as const).map(value=><TouchableOpacity key={value} onPress={()=>setColorFilter(value)} style={[styles.colorOption,colorFilter===value&&styles.colorOptionActive]}><View style={[styles.colorCircle,{backgroundColor:({'':'#FFFFFF','Siyah':'#222222','Beyaz':'#FFFFFF','Bej':'#DCC5AA','Kahverengi':'#7B553C','Gri':'#B6B6B6','Mavi':'#4266A2','Yeşil':'#78945E','Kırmızı':'#C85E69','Mor':'#775493'} as Record<string,string>)[value]}]}/><Text style={styles.filterColorLabel} >{localizeLabel(value||'Tümü')}</Text></TouchableOpacity>)}</View>
               <View style={styles.filterSeparator}/>
               <Text style={styles.filterGroupTitle}>{localize("Mevsim", "Season")}</Text>
-              <View style={styles.filterChoices}>{SEASONS.filter(x=>x!=='Dört Mevsim').map(value=><TouchableOpacity key={value} onPress={()=>setSeasonFilter(value)} style={[styles.filterOption,seasonFilter===value&&styles.filterOptionActive]}><Text style={[styles.filterOptionLabel,seasonFilter===value&&styles.filterOptionLabelActive]}>{value}</Text></TouchableOpacity>)}</View>
+              <View style={styles.filterChoices}>{SEASONS.filter(x=>x!=='Dört Mevsim').map(value=><TouchableOpacity key={value} onPress={()=>setSeasonFilter(value)} style={[styles.filterOption,seasonFilter===value&&styles.filterOptionActive]}><Text style={[styles.filterOptionLabel,seasonFilter===value&&styles.filterOptionLabelActive]}>{localizeLabel(value)}</Text></TouchableOpacity>)}</View>
               <View style={styles.filterSeparator}/>
               <TouchableOpacity style={styles.onlyFavorites} onPress={()=>setFavoriteOnly(!favoriteOnly)}><Text style={styles.onlyFavoritesLabel}>{favoriteOnly?'☑':'□'}  Yalnızca favorilerimi göster</Text></TouchableOpacity>
             </ScrollView>
             <View style={styles.filterFooter}>
-              <TouchableOpacity style={styles.filterReset} onPress={()=>{setActiveFilter('Tümü');setColorFilter('');setSeasonFilter('Tüm Mevsimler');setFavoriteOnly(false);}}><Text style={styles.filterResetText}>Temizle</Text></TouchableOpacity>
+              <TouchableOpacity style={styles.filterReset} onPress={()=>{setActiveFilter('Tümü');setColorFilter('');setSeasonFilter('Tüm Mevsimler');setFavoriteOnly(false);}}><Text style={styles.filterResetText}>{localize("Temizle", "Clear")}</Text></TouchableOpacity>
               <TouchableOpacity style={styles.filterApply} onPress={()=>setFilterSheetVisible(false)}><Text style={styles.filterApplyText}>{localize("Sonuçları Göster", "Show Results")}</Text></TouchableOpacity>
             </View>
           </View>
@@ -1650,9 +1650,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
                   <View style={styles.detailDivider} />
 
                   <View style={styles.detailInfoRow}>
-                    <Text style={styles.detailInfoLabel}>
-                      Renk
-                    </Text>
+                    <Text style={styles.detailInfoLabel}>{localize("Renk", "Color")}</Text>
 
                     <Text style={styles.detailInfoValue}>
                       {detailItem.color || 'Belirtilmedi'}
@@ -1711,13 +1709,9 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       {/* ============================================= */}
 
       <View style={styles.formCard}>
-        <Text style={styles.formTitle}>
-          Kombinlerim 
-        </Text>
+        <Text style={styles.formTitle}>{localize("Kombinlerim", "My Outfits")}</Text>
 
-        <Text style={styles.formSubtitle}>
-          Parçalarını bir moda panosunda bir araya getir.
-        </Text>
+        <Text style={styles.formSubtitle}>{localize("Parçalarını bir moda panosunda bir araya getir.", "Bring your pieces together on a style board.")}</Text>
 
         {items.length >= 2 && (
           <TouchableOpacity
@@ -1734,7 +1728,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
             <Text style={styles.addButtonText}>
               {showOutfitBuilder
                 ? localize("Kapat", "Close")
-                : '+ Kombin Oluştur'}
+                : localize("+ Kombin Oluştur", "+ Create Outfit")}
             </Text>
           </TouchableOpacity>
         )}
@@ -1832,9 +1826,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
                 style={styles.boardAction}
                 onPress={() => deleteOutfit(outfit.id)}
               >
-                <Text style={styles.deleteText}>
-                  Kombini Sil
-                </Text>
+                <Text style={styles.deleteText}>{localize("Kombini Sil", "Delete Outfit")}</Text>
               </TouchableOpacity>
             </View>
           </View>

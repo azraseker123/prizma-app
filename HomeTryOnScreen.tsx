@@ -284,27 +284,27 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
    </>}
    {section==='galeri'&&<View style={s.looksCard}>
     <View style={s.cardHeading}>
-     <Text style={s.cardTitle}>Kullanım Geçmişim</Text>
-     <TouchableOpacity onPress={()=>{setHistoryOpen(!historyOpen);if(!historyOpen)void loadUsageHistory();}}><Text style={s.link}>{historyOpen?'Gizle':'Görüntüle ›'}</Text></TouchableOpacity>
+     <Text style={s.cardTitle}>{localize("Kullanım Geçmişim", "My Usage History")}</Text>
+     <TouchableOpacity onPress={()=>{setHistoryOpen(!historyOpen);if(!historyOpen)void loadUsageHistory();}}><Text style={s.link}>{historyOpen?localize("Gizle", "Hide"):localize("Görüntüle ›", "View ›")}</Text></TouchableOpacity>
     </View>
     <Text style={s.small}>{localize("Her sanal denemenin işlem kaydını görebilirsin. Görseli silmek hakkını geri yüklemez.", "You can view the record for each try-on. Deleting an image does not restore your credit.")}</Text>
     {historyOpen&&<View>
-     <TouchableOpacity onPress={()=>void loadUsageHistory()} disabled={historyLoading} style={s.wardrobeButton}><Text style={s.wardrobeText}>↻ Geçmişi yenile</Text></TouchableOpacity>
+     <TouchableOpacity onPress={()=>void loadUsageHistory()} disabled={historyLoading} style={s.wardrobeButton}><Text style={s.wardrobeText}>{localize("↻ Geçmişi yenile", "↻ Refresh History")}</Text></TouchableOpacity>
      {historyLoading?<ActivityIndicator color="#8050B5" style={{marginTop:12}}/>:usageItems.length===0?
       <Text style={s.small}>{localize("Henüz kullanım kaydı bulunmuyor.", "No usage records yet.")}</Text>:
       usageItems.map(x=><View key={x.id} style={s.usageRow}>
        <View style={{flex:1}}>
-        <Text style={s.usageMain}>{new Date(x.createdAt).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})}</Text>
-        <Text style={s.usageMeta}>İşlem #{x.reference} · {x.resultDeleted?'Görsel silindi':x.status==='completed'?'Tamamlandı':x.status==='failed'?'Başarısız':x.status==='submitted'||x.status==='processing'||x.status==='reserved'?'İşlem sürüyor':x.status}</Text>
+        <Text style={s.usageMain}>{new Date(x.createdAt).toLocaleString(localize('tr-TR','en-US'),{dateStyle:'medium',timeStyle:'short'})}</Text>
+        <Text style={s.usageMeta}>{localize("İşlem", "Job")} #{x.reference} · {x.resultDeleted?localize("Görsel silindi", "Image deleted"):x.status==='completed'?localize("Tamamlandı", "Completed"):x.status==='failed'?localize("Başarısız", "Failed"):x.status==='submitted'||x.status==='processing'||x.status==='reserved'?localize("İşlem sürüyor", "In progress"):x.status}</Text>
        </View>
-       <Text style={[s.usageCredit,x.creditUsed?s.usageCreditSpent:s.usageCreditReturned]}>{x.creditUsed?'1 hak':'0 hak'}</Text>
+       <Text style={[s.usageCredit,x.creditUsed?s.usageCreditSpent:s.usageCreditReturned]}>{x.creditUsed?localize("1 hak", "1 credit"):localize("0 hak", "0 credits")}</Text>
       </View>)}
      <Text style={s.small}>{localize("Başarısız işlemlerde hak kullanılmaz. İşlemi başlatılan ve henüz sonuçlanmayan denemeler geçici olarak kullanım sınırına dahil edilir.", "Failed attempts do not use credits. Try-ons in progress temporarily count toward your usage limit.")}</Text>
     </View>}
    </View>}
    {section==='galeri'&&supportIsAdmin&&<View style={s.looksCard}>
     <View style={s.cardHeading}><Text style={s.cardTitle}>Yönetici İşlem Geçmişi</Text>
-     <TouchableOpacity onPress={()=>{setSupportOpen(!supportOpen);if(!supportOpen)void loadSupportRecords();}}><Text style={s.link}>{supportOpen?'Gizle':'Görüntüle ›'}</Text></TouchableOpacity>
+     <TouchableOpacity onPress={()=>{setSupportOpen(!supportOpen);if(!supportOpen)void loadSupportRecords();}}><Text style={s.link}>{supportOpen?localize("Gizle", "Hide"):localize("Görüntüle ›", "View ›")}</Text></TouchableOpacity>
     </View>
     {supportOpen&&<View>
      <TouchableOpacity disabled={supportLoading} style={s.wardrobeButton} onPress={()=>void loadSupportRecords()}><Text style={s.wardrobeText}>↻ Kayıtları yenile</Text></TouchableOpacity>
@@ -312,8 +312,8 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
       supportRecords.map(x=><View key={x.id} style={s.usageRow}>
        <View style={{flex:1}}>
         <Text style={s.usageMain}>#{x.id.slice(0,8).toUpperCase()} · {x.status}</Text>
-        <Text style={s.usageMeta}>Hesap: {x.userId.slice(0,8)}… · {new Date(x.createdAt).toLocaleString('tr-TR')}</Text>
-        {x.history.map((h,i)=><Text key={i} style={s.usageMeta}>{new Date(h.time).toLocaleString('tr-TR')}: {h.historicalSnapshot?'Eski kaydın durumu':h.type} · {h.creditEffect==='released'?'Hak iade':h.creditEffect==='reserved'?'Hak ayrıldı':'Hak korundu'}</Text>)}
+        <Text style={s.usageMeta}>Hesap: {x.userId.slice(0,8)}… · {new Date(x.createdAt).toLocaleString(localize('tr-TR','en-US'))}</Text>
+        {x.history.map((h,i)=><Text key={i} style={s.usageMeta}>{new Date(h.time).toLocaleString(localize('tr-TR','en-US'))}: {h.historicalSnapshot?'Eski kaydın durumu':h.type} · {h.creditEffect==='released'?'Hak iade':h.creditEffect==='reserved'?'Hak ayrıldı':'Hak korundu'}</Text>)}
        </View>
       </View>)}
     </View>}
@@ -325,7 +325,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
      <View style={s.looksEmpty}><Text style={s.emptyIcon}></Text><Text style={s.emptyText}>Henüz kayıtlı denemen yok</Text></View>:
      <View style={s.lookGrid}>{myLooks.map(item=><TouchableOpacity key={item.id} style={s.lookTile} onPress={()=>setSelectedLook(item)}>
       <Image style={s.lookThumb} source={{uri:item.url}} resizeMode="cover"/>
-      <Text style={s.lookDate}>{new Date(item.createdAt).toLocaleDateString('tr-TR')}</Text>
+      <Text style={s.lookDate}>{new Date(item.createdAt).toLocaleDateString(localize('tr-TR','en-US'))}</Text>
      </TouchableOpacity>)}</View>}
    </View>}
   </ScrollView>

@@ -213,13 +213,13 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
         )}
         {photo && !draft && (
           <TouchableOpacity style={s.deleteButton} disabled={busy} onPress={() => setConfirmDelete(true)}>
-            <Text style={s.deleteText}>Kayıtlı fotoğrafımı sil</Text>
+            <Text style={s.deleteText}>{localize("Kayıtlı fotoğrafımı sil", "Delete my saved photo")}</Text>
           </TouchableOpacity>
         )}
 
         <View style={s.guide}>
-          <Text style={s.guideTitle}> Daha iyi sonuç için</Text>
-          <Text style={s.guideText}>{['• Başın ve ayakların fotoğrafta bulunsun.', '• Net ışıkta, sade bir arka plan seç.', '• Günlük kıyafetler yeterli.', '• Fotoğrafını istediğin zaman değiştirebilir veya silebilirsin.'].join('\n')}</Text>
+          <Text style={s.guideTitle}>{localize("Daha iyi sonuç için", "For better results")}</Text>
+          <Text style={s.guideText}>{['{localize("• Başın ve ayakların fotoğrafta bulunsun.", "• Include your head and feet in the photo.")}', '{localize("• Net ışıkta, sade bir arka plan seç.", "• Use good lighting and a plain background.")}', '{localize("• Günlük kıyafetler yeterli.", "• Everyday clothes work well.")}', '{localize("• Fotoğrafını istediğin zaman değiştirebilir veya silebilirsin.", "• You can change or delete your photo at any time.")}'].join('\n')}</Text>
         </View>
         <Text style={s.privacy}>{localize("🔒 Fotoğrafın hesabına özel saklanır. Fotoğraf kontrolü ve arka plan kaldırma için seçtiğin görsel AI hizmetleriyle işlenir.", "🔒 Your photo is stored privately for your account. The selected image is processed by AI services for photo checks and background removal.")}</Text>
       </ScrollView>

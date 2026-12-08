@@ -27,6 +27,9 @@ type Advice = {
 
 export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }: Props) {
   const [category, setCategory] = useState<'skin' | 'hair' | 'makeup'>(initialCategory);
+  const budgetLabel = (value: string) => localizeLabel(value, {
+    '500 TL altı': 'Under US$25', '500–1000 TL': 'US$25–50', '1000 TL üzeri': 'Over US$50',
+  }[value]);
   const [budget,setBudget]=useState<'Tümü'|'500 TL altı'|'500–1000 TL'|'1000 TL üzeri'>('Tümü');
   const [expandedRecommendation,setExpandedRecommendation]=useState<number|null>(null);
   const [concern, setConcern] = useState('');
@@ -69,7 +72,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
     try {
       const { data, error } = await supabase.functions.invoke(
         'beauty-advisor',
-        { body: { language: getLanguage(),  category, concern: [concern.trim(),budget!=='Tümü'?'Bütçem: '+budget:''].filter(Boolean).join('. '),
+        { body: { language: getLanguage(),  category, concern: [concern.trim(),budget!=='Tümü'?localize('Bütçem: ', 'My budget: ') + budgetLabel(budget):''].filter(Boolean).join('. '),
           ...(reply && advice ? { history: [
             { role: 'user', text: concern.trim() },
             { role: 'assistant', text: advice.introduction },
@@ -209,7 +212,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
         <Text style={[v.needText,concern===need&&v.needTextSelected]}>{localizeLabel(need)}</Text>
       </TouchableOpacity>)}</View>
       <Text style={v.sectionTitle}>{localize("Bütçe Tercihin", "Your Budget")}</Text>
-      <View style={v.needWrap}>{(['Tümü','500 TL altı','500–1000 TL','1000 TL üzeri'] as const).map(value=><TouchableOpacity key={value} onPress={()=>setBudget(value)} style={[v.needChip,budget===value&&v.needChipSelected]}><Text style={[v.needText,budget===value&&v.needTextSelected]}>{localizeLabel(value)}</Text></TouchableOpacity>)}</View>
+      <View style={v.needWrap}>{(['Tümü','500 TL altı','500–1000 TL','1000 TL üzeri'] as const).map(value=><TouchableOpacity key={value} onPress={()=>setBudget(value)} style={[v.needChip,budget===value&&v.needChipSelected]}><Text style={[v.needText,budget===value&&v.needTextSelected]}>{budgetLabel(value)}</Text></TouchableOpacity>)}</View>
       <TextInput value={concern} onChangeText={setConcern} multiline maxLength={300} style={v.input} placeholder={localize("İhtiyacını biraz daha anlatabilirsin...", "Tell us a little more about what you need...")} placeholderTextColor="#8B858E"/>
       <TouchableOpacity onPress={()=>{void analyze();}} disabled={loading||!concern.trim()} style={v.primary}>{loading?<ActivityIndicator color="#69318A"/>:<Text style={v.primaryText}>{localize("Önerilerimi Gör  →", "See My Recommendations →")}</Text>}</TouchableOpacity>
     </>}

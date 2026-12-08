@@ -395,8 +395,8 @@ export default function App() {
 
       setProfileAnswers(updated);
       setEditingProfile(false);
-      showNotice('success', 'PRİZMA İmzan güncellendi',
-        'Tercihlerin başarıyla kaydedildi.');
+      showNotice('success', localize("PRİZMA İmzan güncellendi", "PRİZMA Signature updated"),
+        localize("Tercihlerin başarıyla kaydedildi.", "Your preferences were saved."));
     } catch (error: any) {
       showNotice('error', 'Değişiklikler kaydedilemedi',
         error?.message || 'Lütfen tekrar dene.');
