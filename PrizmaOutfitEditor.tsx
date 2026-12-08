@@ -96,6 +96,13 @@ export default function PrizmaOutfitEditor({items,availableItems=[],onAddItem,on
       </View>
     </View>
   </View>
+  {selected && current && <TouchableOpacity style={s.lockButton} accessibilityRole="button"
+    accessibilityState={{selected: Boolean(current.locked)}}
+    onPress={() => patch(selected.id, {locked: !current.locked})}>
+    <Text style={s.lockLabel}>{current.locked
+      ? localize('Sabitlemeyi Kaldır', 'Unpin Item')
+      : localize('Seçili Parçayı Sabitle', 'Pin Selected Item')} · {selected.name}</Text>
+  </TouchableOpacity>}
   <View style={s.pickerSection}>
     <Text style={s.pickerTitle}>{localizeLabel(selectedCategory)} · {localize("Gardırobumdaki Parçalar", "Items in My Wardrobe")}</Text>
     <View style={s.pickerList}>
@@ -115,7 +122,7 @@ export default function PrizmaOutfitEditor({items,availableItems=[],onAddItem,on
     </TouchableOpacity>)}
   </View>
   <TouchableOpacity disabled={aiBusy||!onAiComplete} onPress={()=>onAiComplete?.()} style={s.aiComplete}>
-    <Text style={s.aiCompleteText}>{aiBusy?'Alternatifler hazırlanıyor...':localize("PRİZMA AI ile Tamamla", "Complete with PRİZMA AI")}</Text>
+    <Text style={s.aiCompleteText}>{aiBusy?localize("Alternatifler hazırlanıyor...", "Preparing alternatives…"):localize("PRİZMA AI ile Tamamla", "Complete with PRİZMA AI")}</Text>
   </TouchableOpacity>
   <Text style={s.note}>{localize("AI eşleştirmesi yalnızca seçtiğin gardırop parçalarından öneri oluşturur.", "AI matching suggests outfits using only your selected wardrobe items.")}</Text>
  </View>;
