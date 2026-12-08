@@ -691,9 +691,9 @@ export default function App() {
     <SafeAreaView style={styles.safe}>
       <PrizmaConfirm
         visible={logoutVisible}
-        title="Çıkış yapılsın mı?"
-        message="PRİZMA hesabından çıkış yapmak istediğine emin misin?"
-        confirmText="Evet, çıkış yap"
+        title={localize("Çıkış yapılsın mı?", "Sign out?")}
+        message={localize("PRİZMA hesabından çıkış yapmak istediğine emin misin?", "Are you sure you want to sign out of PRİZMA?")}
+        confirmText={localize("Evet, çıkış yap", "Yes, sign out")}
         loading={logoutBusy}
         onCancel={() => setLogoutVisible(false)}
         onConfirm={() => { void confirmLogout(); }}
