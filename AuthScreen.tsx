@@ -257,7 +257,18 @@ export default function AuthScreen() {
             />
           </View>
 
-          <TouchableOpacity accessibilityRole="button" onPress={() => setLanguage(language === "tr" ? "en" : "tr")} style={{padding:12}}><Text style={styles.backText}>{language === "tr" ? "English" : "Türkçe"}</Text></TouchableOpacity>
+          <View style={{flexDirection: 'row', alignItems: 'center'}}>
+            <Text style={styles.backText}>{localize('Dil', 'Language')}</Text>
+            {(['tr', 'en'] as const).map(option => (
+              <TouchableOpacity key={option} accessibilityRole="button"
+                accessibilityState={{selected: language === option}}
+                onPress={() => setLanguage(option)} style={{padding: 12}}>
+                <Text style={[styles.backText, language === option && {fontWeight: 'bold', textDecorationLine: 'underline'}]}>
+                  {option === 'tr' ? 'Türkçe' : 'English'}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
           {isWelcome ? (
             <View style={styles.welcomeActions}>
               <Text style={styles.welcomeDescription}>{localize("Stilini keşfet. Güzelliğini yansıt.", "Discover your style. Express your beauty.")}</Text>
