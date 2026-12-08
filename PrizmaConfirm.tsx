@@ -24,7 +24,7 @@ export default function PrizmaConfirm({
   title,
   message,
   loading = false,
-  confirmText = 'Evet, sil',
+  confirmText = localize("Evet, sil", "Yes, delete"),
   onCancel,
   onConfirm,
 }: Props) {
@@ -44,7 +44,7 @@ export default function PrizmaConfirm({
             <Text style={styles.icon}></Text>
           </View>
 
-          <Text style={styles.eyebrow}>PRİZMA · ONAY</Text>
+          <Text style={styles.eyebrow}>{localize("PRİZMA · ONAY", "PRİZMA · CONFIRMATION")}</Text>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.message}>{message}</Text>
 
