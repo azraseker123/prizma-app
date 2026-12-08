@@ -1,11 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import PrizmaLineIcon from './PrizmaLineIcon';
-import LicensedProductImage from './LicensedProductImage';
+import RecommendationLink from './RecommendationLink';
 import { addRoutineItem, removeRoutineItem, type RoutinePeriod } from './RoutineStore';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
-  ScrollView, ActivityIndicator, StyleSheet, Image, Linking, Modal, Keyboard,
+  ScrollView, ActivityIndicator, StyleSheet, Modal, Keyboard,
 } from 'react-native';
 import { supabase } from './supabase';
 
@@ -51,29 +51,6 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
   const [routinePeriod, setRoutinePeriod] = useState<RoutinePeriod>('Akşam');
   const [routineSaved, setRoutineSaved] = useState<string[]>([]);
   const [routinePicker,setRoutinePicker]=useState<number|null>(null);
-  const [licensedPhotos,setLicensedPhotos]=useState<Record<number,{url:string;source:string;license:string}>>({});
-  const searchGeneration=useRef(0);
-  useEffect(()=>{
-    const current=++searchGeneration.current;
-    setLicensedPhotos({});
-    if(!advice?.products?.length)return;
-    const lookup=async()=>{
-      const products=advice.products.slice(0,4);
-      await Promise.all(products.map(async (product,index)=>{
-        try{
-          if(!product.brand?.trim()||!product.name?.trim())return;
-          const {data,error}=await supabase.functions.invoke('lookup-beauty-image',{body:{name:product.name,brand:product.brand}});
-          if(error||!Array.isArray(data?.candidates)||!data.candidates.length)return;
-          const image=data.candidates[0];
-          if(typeof image?.image!=='string'||!/^https:\/\/images\.openbeautyfacts\.org\//.test(image.image))return;
-          if(typeof image?.source_page!=='string'||!image.source_page.startsWith('https://world.openbeautyfacts.org/product/'))return;
-          if(searchGeneration.current===current)setLicensedPhotos(old=>({...old,[index]:{url:image.image,source:image.source_page,license:image.license_name||'Open Beauty Facts CC BY-SA'}}));
-        }catch{}
-      }));
-    };void lookup();
-    return ()=>{searchGeneration.current++;};
-  },[advice]);
-
   const analyze = async (reply?: string) => {
     if (loading) return;
 
@@ -249,9 +226,8 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
         </TouchableOpacity>
       </>}
       {advice.products.map((p,i)=><View key={p.name+i} style={v.productCard}>
-        <View style={v.productLine}><View style={v.compactProductImage}>{licensedPhotos[i]?<TouchableOpacity onPress={()=>{void Linking.openURL(licensedPhotos[i].source);}}><Image source={{uri:licensedPhotos[i].url}} style={v.licensedImage} resizeMode="contain"/><Text style={v.photoCredit}>Kaynak: Open Beauty Facts</Text></TouchableOpacity>:<LicensedProductImage alt={p.name} height={90}/>}</View>
+        <RecommendationLink name={p.name} brand={p.brand}/>
           <View style={{flex:2}}><Text style={v.productBrand}>{p.brand}</Text><Text style={v.productName}>{p.name}</Text><Text style={v.productReason} numberOfLines={3}>{p.reason}</Text></View>
-        </View>
         <View style={v.productActions}>
           <TouchableOpacity style={v.outline} disabled={saving!==null||saved.includes(String(i))} onPress={()=>{void saveProduct(p,i);}}><Text style={v.outlineText}>{saved.includes(String(i))?'✓ Koleksiyonda':'Koleksiyona Ekle'}</Text></TouchableOpacity>
           <TouchableOpacity style={v.fill} disabled={saving!==null} onPress={()=>setRoutinePicker(i)}><Text style={v.fillText}>Rutine Ekle</Text></TouchableOpacity>

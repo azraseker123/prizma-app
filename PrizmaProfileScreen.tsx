@@ -332,8 +332,11 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
           {Platform.OS === 'android' && row('Erişilebilirlik', 'Cihazın erişilebilirlik ayarları', () => void openSystemPage(() => Linking.sendIntent('android.settings.ACCESSIBILITY_SETTINGS')))}
         </>}
         {page === 'premium' && <>
-          <Text style={s.paragraph}>Google Play üzerinden aldığın aboneliğin durumunu, yenileme tarihini ve iptal seçeneklerini Google Play’de görebilirsin.</Text>
-          {row('Google Play aboneliklerini aç', 'Üyelik yönetimi', () => void openSystemPage(() => Linking.openURL('https://play.google.com/store/account/subscriptions')))}
+          <Text accessibilityRole="header" style={s.profileTileTitle}>Abonelik henüz aktif değil</Text>
+          <Text style={s.paragraph}>Premium için planlanan özellikler</Text>
+          <Text style={s.paragraph}>• Kendi fotoğrafında sanal kıyafet deneme</Text>
+          <Text style={s.paragraph}>• AI kombin önerileri ve stil sohbeti için ek kullanım hakkı</Text>
+          <Text style={s.paragraph}>• Kıyafet fotoğraflarında arka plan kaldırma için ek kullanım hakkı</Text>
         </>}
         {!!settingsFeedback && <Text accessibilityRole="alert" style={s.feedback}>{settingsFeedback}</Text>}
       </View>
@@ -433,7 +436,7 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
       <Text style={s.groupLabel}>HESAP VE AYARLAR</Text>
       {row('Hesap Bilgilerim', 'E-posta ve profil tercihlerin', () => setPage('account'))}
       {row('Gizlilik ve Veri Yönetimi', 'AI öğrenme izinlerini ve kişisel verilerini yönet', () => setPage('privacy'))}
-      {row('Premium Üyelik', 'Google Play abonelik yönetimi', () => setPage('premium'))}
+      {row('Premium Üyelik', 'Planlanan özellikler ve abonelik durumu', () => setPage('premium'))}
       {row('Bildirimler', 'Cihaz bildirim izinleri', () => setPage('notifications'))}
       {row('Uygulama Ayarları', 'Açılış ekranı ve erişilebilirlik', () => setPage('settings'))}
       <TouchableOpacity style={s.logout} onPress={onLogout} accessibilityRole="button"><Text style={s.logoutText}>Çıkış Yap</Text></TouchableOpacity>

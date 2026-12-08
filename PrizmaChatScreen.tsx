@@ -1,3 +1,4 @@
+import RecommendationLink from './RecommendationLink';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImageManipulator from 'expo-image-manipulator';
@@ -379,6 +380,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
               const isRoutineSaved = (routinePeriod === 'Her İkisi' ? (['Sabah','Akşam'] as const) : [routinePeriod]).every(period => m.savedRoutines?.includes(index+':'+period));
               return (
                 <View key={String(index)} style={s.product}>
+                  <RecommendationLink name={p.name} brand={p.brand}/>
                   <Text style={s.brand}>{p.brand}</Text>
                   <Text style={s.productTitle}>{p.name}</Text>
                   <TouchableOpacity accessibilityRole="button" onPress={()=>setExplanations(old=>old.includes(m.id+':'+index)?old.filter(k=>k!==m.id+':'+index):[...old,m.id+':'+index])}>
