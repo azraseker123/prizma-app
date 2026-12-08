@@ -1,4 +1,4 @@
-import { localize } from './language';
+import { getLanguage, localize, localizeLabel } from './language';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -13,7 +13,10 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
  const [section,setSection]=useState<'deneme'|'galeri'>('deneme');
  const [showConsent,setShowConsent]=useState(false);
  const [person,setPerson]=useState<{path:string;url:string}|null>(null);
- const [garment,setGarment]=useState<{name:string;uri:string;source:'camera'|'gallery'|'wardrobe';itemId?:string;base64?:string}|null>(null);
+ const [garment,setGarment]=useState<{name:string;uri:string;source:'camera'|'gallery'|'wardrobe';itemId?:string;itemIds?:string[];base64?:string}|null>(null);
+ const [outfits,setOutfits]=useState<{id:string;name:string;item_ids:string[]}[]>([]);
+ const [outfitFilter,setOutfitFilter]=useState<string[]|null>(null);
+ const [selectedIds,setSelectedIds]=useState<string[]>([]);
  const [wardrobe,setWardrobe]=useState<WardrobeChoice[]>([]);
  const [loading,setLoading]=useState(true);
  const [loadingWardrobe,setLoadingWardrobe]=useState(false);
@@ -51,7 +54,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
  const loadMyLooks=useCallback(async()=>{
   setLooksLoading(true);
   try{
-   const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{action:'gallery'}});
+   const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{language:getLanguage(),action:'gallery'}});
    if(error||data?.error)throw new Error(data?.error||error?.message||'Denemelerin yüklenemedi.');
    setMyLooks(Array.isArray(data?.items)?data.items:[]);
   }catch(e){setNotice({type:'error',title:'Denemelerim açılamadı',message:e instanceof Error?e.message:'Tekrar deneyebilirsin.'});}
@@ -61,7 +64,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
  const loadUsageHistory=useCallback(async()=>{
   setHistoryLoading(true);
   try{
-   const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{action:'history'}});
+   const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{language:getLanguage(),action:'history'}});
    if(error||data?.error)throw new Error(data?.error||error?.message||'Geçmiş yüklenemedi.');
    setUsageItems(Array.isArray(data?.items)?data.items:[]);
    setSupportIsAdmin(data?.isSupportAdmin===true);
@@ -71,7 +74,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
  const loadSupportRecords=useCallback(async()=>{
   setSupportLoading(true);
   try{
-   const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{action:'admin-history'}});
+   const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{language:getLanguage(),action:'admin-history'}});
    if(error||data?.error){
     const description=data?.error||error?.message||'Yönetici kayıtları yüklenemedi.';
     if(description.includes('yetkisi gerekli')){setSupportIsAdmin(false);return;}
@@ -88,7 +91,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
   if(!deleteTarget||deleting)return;
   setDeleting(true);
   try{
-   const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{action:'delete',jobId:deleteTarget}});
+   const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{language:getLanguage(),action:'delete',jobId:deleteTarget}});
    if(error||data?.error||data?.deleted!==true)throw new Error(data?.error||error?.message||'Silinemedi.');
    if(tryOnJob===deleteTarget)setResultUrl(null);
    setMyLooks(list=>list.filter(x=>x.id!==deleteTarget));
@@ -100,7 +103,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
   finally{setDeleting(false);}
  }
  const refreshTryOnAccess=useCallback(async()=>{
-   const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{action:'eligibility'}});
+   const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{language:getLanguage(),action:'eligibility'}});
    if(error||data?.error){setNotice({type:'error',title:'Sanal deneme doğrulanamadı',message:data?.error||error?.message||'Tekrar deneyebilirsin.'});return;}
    setPremium({active:data.active===true,remaining:typeof data.remaining==='number'?data.remaining:0,monthlyLimit:typeof data.monthlyLimit==='number'?data.monthlyLimit:15,testAccess:data.testAccess===true,providerReady:data.providerReady===true});
  },[]);
@@ -112,7 +115,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
   const poll=async()=>{
    if(!active||attempts>=45)return;
    attempts++;
-   const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{action:'status',jobId:tryOnJob}});
+   const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{language:getLanguage(),action:'status',jobId:tryOnJob}});
    if(!active)return;
    if(error||data?.error){if(attempts===45)setNotice({type:'info',title:'Sonuç kontrolü sürüyor',message:'İşlem numarası korunuyor. Sonucu yeniden kontrol edebilirsin.'});return;}
    if(data?.status==='completed'&&typeof data?.url==='string'){setResultUrl(data.url);setTryOnStatus('completed');void loadMyLooks();void loadUsageHistory();setPremium(v=>v?{...v,remaining:Math.max(0,v.remaining-1)}:v);}
@@ -132,11 +135,13 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
  },[recoveredCameraUri]);
 
  async function loadWardrobe(){
+  setSelectedIds(garment?.itemIds ?? (garment?.itemId ? [garment.itemId] : []));
+  setOutfitFilter(null);
   setShowWardrobe(true);
   setLoadingWardrobe(true);
   try{
    const {data,error}=await supabase.from('wardrobe_items').select('id,name,category,image_path')
-     .eq('user_id',userId).order('created_at',{ascending:false}).limit(80);
+     .eq('user_id',userId).order('created_at',{ascending:false});
    if(error)throw error;
    const rows=(data||[]) as Omit<WardrobeChoice,'imageUrl'>[];
    const out=await Promise.all(rows.map(async row=>{
@@ -144,6 +149,9 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
     return {...row,imageUrl:imgErr?null:(image?.signedUrl||null)};
    }));
    setWardrobe(out);
+   const {data: saved} = await supabase.from('wardrobe_outfits').select('id,name,item_ids')
+     .eq('user_id',userId).order('created_at',{ascending:false});
+   setOutfits(saved ?? []);
   }catch(e){setNotice({type:'error',title:'Gardırop açılamadı',message:e instanceof Error?e.message:'Tekrar deneyebilirsin.'});}
   finally{setLoadingWardrobe(false);}
  }
@@ -180,7 +188,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
   if(!premium.providerReady){setNotice({type:'info',title:'AI bağlantısı eksik',message:'Sanal deneme API anahtarı henüz sunucuya tanımlanmadı.'});return;}
   setBusy(true);setTryOnStatus('starting');setResultUrl(null);
   try{
-   const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{action:'start',consent:true,ownsPersonPhoto:true,...(garment.itemId?{wardrobeItemId:garment.itemId}:{garmentBase64:garment.base64})}});
+   const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{language:getLanguage(),action:'start',consent:true,ownsPersonPhoto:true,...(garment.itemIds ? {wardrobeItemIds:garment.itemIds} : garment.itemId ? {wardrobeItemId:garment.itemId} : {garmentBase64:garment.base64})}});
    if(error||data?.error)throw new Error(data?.error||error?.message||'Sanal deneme başlatılamadı.');
    if(!data?.jobId)throw new Error('Sanal deneme işlem numarası alınamadı.');
    setTryOnJob(data.jobId);setTryOnStatus('processing');
@@ -188,9 +196,17 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
   finally{setBusy(false);}
  }
 
- function chooseWardrobe(choice:WardrobeChoice){
-  if(!choice.imageUrl){setNotice({type:'error',title:'Fotoğraf bulunamadı',message:'Bu gardırop parçasının fotoğrafı açılamıyor.'});return;}
-  setGarment({uri:choice.imageUrl,name:choice.name,source:'wardrobe',itemId:choice.id});
+ function applyWardrobe(ids:string[], outfitName?:string){
+  const uniqueIds = [...new Set(ids)];
+  const choices = uniqueIds.map(id => wardrobe.find(item => item.id === id));
+  const first = choices[0];
+  if (!first?.imageUrl || choices.some(item => !item?.imageUrl)) {
+   setNotice({type:'error',title:localize('Fotoğraf bulunamadı','Photo unavailable'),
+    message:localize('Seçilen parçaların fotoğraflarını kontrol et.','Check the photos of the selected garments.')});
+   return;
+  }
+  setGarment({uri:first.imageUrl,name:outfitName ?? choices.map(item => item?.name).join(' · '),
+    source:'wardrobe',itemIds:uniqueIds});
   setShowWardrobe(false);
  }
 
@@ -256,30 +272,53 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
     </View>}
     {busy&&<ActivityIndicator style={{marginTop:12}} color="#8050B5"/>}
     {showWardrobe&&<View style={s.wardrobeList}>
-     <View style={s.cardHeading}><Text style={s.cardTitle}>Gardırobumdaki parçalar</Text><TouchableOpacity onPress={()=>setShowWardrobe(false)}><Text style={s.link}>{localize("Kapat", "Close")}</Text></TouchableOpacity></View>
+     <View style={s.cardHeading}><Text style={s.cardTitle}>{localize("Gardırobumdaki parçalar","Items in My Wardrobe")}</Text><TouchableOpacity onPress={()=>setShowWardrobe(false)}><Text style={s.link}>{localize("Kapat", "Close")}</Text></TouchableOpacity></View>
      {loadingWardrobe?<ActivityIndicator color="#8050B5"/>:wardrobe.length===0?<Text style={s.small}>{localize("Gardırobunda kayıtlı kıyafet bulunamadı. Yukarıdaki seçenekleri kullanabilirsin.", "There are no saved garments in your wardrobe. You can use the options above.")}</Text>:
-      wardrobe.map(choice=><TouchableOpacity key={choice.id} style={s.wardrobeRow} onPress={()=>chooseWardrobe(choice)}>
+      wardrobe.filter(choice=>!outfitFilter||outfitFilter.includes(choice.id)).map(choice=><TouchableOpacity key={choice.id} style={s.wardrobeRow} accessibilityState={{selected:selectedIds.includes(choice.id)}}
+        onPress={()=>setSelectedIds(ids=>ids.includes(choice.id) ? ids.filter(id=>id!==choice.id) : ids.length<3 ? [...ids,choice.id] : ids)}>
        {choice.imageUrl?<Image source={{uri:choice.imageUrl}} style={s.thumbnail}/>:<View style={s.thumbnail}/>}
-       <View style={{flex:1}}><Text style={s.wardrobeName}>{choice.name}</Text><Text style={s.small}>{choice.category}</Text></View><Text style={s.link}>{localize("Seç ›", "Select ›")}</Text>
+       <View style={{flex:1}}><Text style={s.wardrobeName}>{choice.name}</Text><Text style={s.small}>{localizeLabel(choice.category)}</Text></View><Text style={s.link}>{selectedIds.includes(choice.id) ? '✓' : '+'}</Text>
       </TouchableOpacity>)}
+     {!loadingWardrobe && <>
+       <TouchableOpacity style={s.wardrobeButton} disabled={!selectedIds.length}
+         onPress={()=>applyWardrobe(selectedIds)}>
+         <Text style={s.wardrobeText}>{localize('Seçilen Parçaları Kullan','Use Selected Items')} ({selectedIds.length}/3)</Text>
+       </TouchableOpacity>
+       {outfitFilter && <TouchableOpacity style={s.wardrobeButton} onPress={()=>setOutfitFilter(null)}><Text style={s.wardrobeText}>{localize("Tüm Gardırobu Göster","Show All Wardrobe Items")}</Text></TouchableOpacity>}
+       {!!outfits.length && <Text style={s.cardTitle}>{localize('Kayıtlı Kombinler','Saved Outfits')}</Text>}
+       {outfits.filter(outfit=>Array.isArray(outfit.item_ids)&&outfit.item_ids.length>0)
+         .map(outfit=><TouchableOpacity key={outfit.id} style={s.wardrobeRow}
+           onPress={()=>{
+             if(outfit.item_ids.length<=3)applyWardrobe(outfit.item_ids,outfit.name);
+             else {
+               setOutfitFilter(outfit.item_ids);
+               setSelectedIds([]);
+               setNotice({type:'info',title:localize('En fazla 3 parça seç','Choose up to 3 items'),
+                 message:outfit.item_ids.map(id=>wardrobe.find(item=>item.id===id)?.name).filter(Boolean).join(' · ')});
+             }
+           }}><Text style={s.wardrobeName}>{outfit.name}</Text></TouchableOpacity>)}
+     </>}
     </View>}
    </View>
    {person&&garment&&<View style={s.preview}>
     <Text style={s.cardTitle}>{localize("Denemeyi Başlat", "Start Try-On")}</Text>
     <View style={s.previewRow}>
-     <View style={s.previewBox}>{person?<Image source={{uri:person.url}} style={s.previewImage} resizeMode="contain"/>:<Text style={s.small}>Benim fotoğrafım</Text>}</View>
+     <View style={s.previewBox}>{person?<Image source={{uri:person.url}} style={s.previewImage} resizeMode="contain"/>:<Text style={s.small}>{localize("Benim fotoğrafım", "My photo")}</Text>}</View>
      <View style={s.previewBox}>{garment?<Image source={{uri:garment.uri}} style={s.previewImage} resizeMode="contain"/>:<Text style={s.small}>{localize("Kıyafet fotoğrafı", "Garment photo")}</Text>}</View>
     </View>
     {resultUrl?<View style={s.resultCard}><Text style={s.resultTitle}>{localize("Sanal denemen hazır", "Your try-on is ready")}</Text><Image source={{uri:resultUrl}} style={s.resultImage} resizeMode="contain"/><Text style={s.small}>{localize("Bu bir AI görselleştirmesidir; gerçek kalıp veya beden uyumunu garanti etmez.", "This is an AI visualization. It does not guarantee real-world sizing or fit.")}</Text></View>:null}
-    {!showConsent&&<TouchableOpacity onPress={()=>setShowConsent(true)} style={s.wardrobeButton}><Text style={s.wardrobeText}>Fotoğraf izinlerini görüntüle ›</Text></TouchableOpacity>}
-    {showConsent&&<><TouchableOpacity onPress={()=>setOwnsPhoto(!ownsPhoto)} style={s.consent}><Text style={s.consentText}>{ownsPhoto?'☑':'☐'} Bu fotoğraf bana ait veya fotoğraftaki kişinin kullanım izni var.</Text></TouchableOpacity>
-    <TouchableOpacity onPress={()=>setTryOnConsent(!tryOnConsent)} style={s.consent}><Text style={s.consentText}>{tryOnConsent?'☑':'☐'} Fotoğraflarımın kıyafet denemesi için harici AI hizmetinde işlenmesini kabul ediyorum.</Text></TouchableOpacity>
+    {!showConsent&&<TouchableOpacity onPress={()=>setShowConsent(true)} style={s.wardrobeButton}><Text style={s.wardrobeText}>{localize("Fotoğraf izinlerini görüntüle ›", "Show photo permissions ›")}</Text></TouchableOpacity>}
+    {showConsent&&<><TouchableOpacity onPress={()=>setOwnsPhoto(!ownsPhoto)} style={s.consent}><Text style={s.consentText}>{ownsPhoto?'☑':'☐'} {localize("Bu fotoğraf bana ait veya fotoğraftaki kişinin kullanım izni var.", "I own this photo or have permission from the person in it.")}</Text></TouchableOpacity>
+    <TouchableOpacity onPress={()=>setTryOnConsent(!tryOnConsent)} style={s.consent}><Text style={s.consentText}>{tryOnConsent?'☑':'☐'} {localize("Fotoğraflarımın kıyafet denemesi için harici AI hizmetinde işlenmesini kabul ediyorum.", "I agree to let an external AI service process my photos for virtual try-on.")}</Text></TouchableOpacity>
     </>}
-    <TouchableOpacity style={[s.primaryTryon,(!premium?.active||!premium.providerReady||!person||!garment||tryOnStatus==='starting'||tryOnStatus==='processing')&&s.disabledButton]} disabled={!person||!garment||!premium?.active||!premium.providerReady||premium.remaining<=0||busy||tryOnStatus==='starting'||tryOnStatus==='processing'} onPress={()=>void startTryOn()}><Text style={s.primaryTryonText}>{tryOnStatus==='starting'||tryOnStatus==='processing'?'Sanal denemen hazırlanıyor…':premium?.active?(premium.providerReady?'Üzerimde Dene':' AI bağlantısı hazırlanıyor'):'Sanal Deneme · Premium'}</Text></TouchableOpacity>
+    <TouchableOpacity style={[s.primaryTryon,(!premium?.active||!premium.providerReady||premium.remaining<=0||!person||!garment||tryOnStatus==='starting'||tryOnStatus==='processing')&&s.disabledButton]} disabled={!person||!garment||!premium?.active||!premium.providerReady||premium.remaining<=0||busy||tryOnStatus==='starting'||tryOnStatus==='processing'} onPress={()=>void startTryOn()}><Text style={s.primaryTryonText}>{tryOnStatus==='starting'||tryOnStatus==='processing'?localize("Sanal denemen hazırlanıyor…", "Preparing your try-on…"):premium?.active?(premium.providerReady?localize("Üzerimde Dene", "Try It On"):localize(" AI bağlantısı hazırlanıyor", "Connecting to AI…")):localize("Sanal Deneme · Premium", "Virtual Try-On · Premium")}</Text></TouchableOpacity>
     {tryOnStatus==='processing'&&<ActivityIndicator style={{marginTop:12}} color="#8050B5"/>}
-    <Text style={s.small}>{premium?.active?`${premium.testAccess?'Geliştirme testi':'Premium'} · Kalan deneme: ${premium.remaining} / ${premium.monthlyLimit}${premium.providerReady?'':' · API anahtarı eksik'}`:'Gerçek sanal deneme Premium üyelikte kullanılabilir. Test yetkisi ödeme gerektirmez.'}</Text>
-    <TouchableOpacity style={s.wardrobeButton} onPress={()=>void refreshTryOnAccess()}><Text style={s.wardrobeText}>↻ Erişimi yeniden kontrol et</Text></TouchableOpacity>
-    {tryOnJob&&tryOnStatus==='processing'&&<TouchableOpacity style={s.wardrobeButton} onPress={()=>{setTryOnStatus('idle');setTimeout(()=>setTryOnStatus('processing'),0);}}><Text style={s.wardrobeText}>↻ Sonucu yeniden kontrol et</Text></TouchableOpacity>}
+    <Text style={s.small}>{premium?.active
+      ? `${premium.testAccess ? localize('Geliştirme testi','Test access') : 'Premium'} · ${localize('Kalan deneme','Try-ons remaining')}: ${premium.remaining} / ${premium.monthlyLimit}`
+      : localize('Sanal deneme için Premium veya test erişimi gerekli.','Virtual try-on requires Premium or test access.')}</Text>
+    {premium?.active && !premium.providerReady && <Text style={s.small}>{localize('Sanal deneme hizmeti henüz yapılandırılmadı.','The virtual try-on service is not configured yet.')}</Text>}
+    <TouchableOpacity style={s.wardrobeButton} onPress={()=>void refreshTryOnAccess()}><Text style={s.wardrobeText}>{localize("↻ Erişimi yeniden kontrol et", "↻ Check access again")}</Text></TouchableOpacity>
+    {tryOnJob&&tryOnStatus==='processing'&&<TouchableOpacity style={s.wardrobeButton} onPress={()=>{setTryOnStatus('idle');setTimeout(()=>setTryOnStatus('processing'),0);}}><Text style={s.wardrobeText}>{localize("↻ Sonucu yeniden kontrol et", "↻ Check result again")}</Text></TouchableOpacity>}
    </View>}
    </>}
    {section==='galeri'&&<View style={s.looksCard}>
