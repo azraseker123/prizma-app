@@ -1,3 +1,4 @@
+import { getLanguage, localize } from './language';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import PrizmaOutfitEditor, { type OutfitLayout } from './PrizmaOutfitEditor';
@@ -340,7 +341,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       if(!reduced.base64)throw new Error('Fotoğraf okunamadı.');
       if(reduced.base64.length>4200000)throw new Error('Fotoğraf AI analizi için çok büyük.');
       const {data,error} = await supabase.functions.invoke('analyze-garment',{
-        body:{image:reduced.base64,mimeType:'image/jpeg'},
+        body:{ language: getLanguage(), image:reduced.base64,mimeType:'image/jpeg'},
       });
       if (error) {
         const response = error.context;
@@ -735,7 +736,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
     try{
       const lockedIds=outfitSelected.filter(id=>outfitLayout[id]?.locked);
       const {data,error}=await supabase.functions.invoke('generate-outfits',{
-        body:{
+        body:{ language: getLanguage(),
           occasion:'Kullanıcının seçtiği parçalarla, eksik parçaları tamamlayan bir kombin',
           style:focus+'; sabitlenmiş parçaları mutlaka koru.',
           locked_item_ids:lockedIds,
@@ -1143,14 +1144,14 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
         }}
       />
 
-      <View style={styles.catalogHeading}><Text style={styles.catalogTitle}>Gardırop</Text><Text style={styles.catalogSubtitle}>Tüm kıyafetlerin, kombinlerin ve stilin tek yerde.</Text></View>
+      <View style={styles.catalogHeading}><Text style={styles.catalogTitle}>Gardırop</Text><Text style={styles.catalogSubtitle}>{localize("Tüm kıyafetlerin, kombinlerin ve stilin tek yerde.", "All your clothes, outfits and style in one place.")}</Text></View>
       <View style={styles.catalogStats}>
         <View style={styles.catalogStatRow}><PrizmaLineIcon name="shirt" size={19}/><Text style={styles.catalogStat}>{items.length} Parça</Text></View>
         <View style={styles.catalogDivider}/>
-        <View style={styles.catalogStatRow}><PrizmaLineIcon name="layers" size={19}/><Text style={styles.catalogStat}>{outfits.length} Kombin</Text></View>
+        <View style={styles.catalogStatRow}><PrizmaLineIcon name="layers" size={19}/><Text style={styles.catalogStat}>{outfits.length}{localize("Kombin", "Outfit")}</Text></View>
       </View>
       {onOpenTryOn&&<TouchableOpacity accessibilityRole="button" style={styles.tryOnEntry} onPress={onOpenTryOn}>
-        <Text style={styles.tryOnEntryTitle}>Sanal Deneme</Text><Text style={styles.tryOnEntryDescription}>Kıyafetleri kendi fotoğrafında dene ›</Text>
+        <Text style={styles.tryOnEntryTitle}>{localize("Sanal Deneme", "Virtual Try-On")}</Text><Text style={styles.tryOnEntryDescription}>Kıyafetleri kendi fotoğrafında dene ›</Text>
       </TouchableOpacity>}
       {/* GARDIROP SEKME NAVIGASYONU */}
       <View style={styles.wardrobeTabRow} accessibilityRole="tablist">
@@ -1184,12 +1185,12 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       )}
       {activeWardrobeTab === 'ai' && (
         <TouchableOpacity style={styles.aiBackButton} accessibilityRole="button" onPress={() => selectWardrobeTab('outfits')}>
-          <Text style={styles.aiBackText}>‹ Kombinlerime dön</Text>
+          <Text style={styles.aiBackText}>{localize("‹ Kombinlerime dön", "‹ Back to My Outfits")}</Text>
         </TouchableOpacity>
       )}
 
       {activeWardrobeTab === 'clothes' && <View style={styles.catalogSearchRow}>
-        <View style={styles.catalogSearch}><Text style={styles.catalogSearchSymbol}>⌕</Text><TextInput style={styles.catalogSearchInput} value={search} onChangeText={setSearch} placeholder="Gardırobunda ara..." placeholderTextColor={C.muted}/></View>
+        <View style={styles.catalogSearch}><Text style={styles.catalogSearchSymbol}>⌕</Text><TextInput style={styles.catalogSearchInput} value={search} onChangeText={setSearch} placeholder={localize("Gardırobunda ara...", "Search your wardrobe...")} placeholderTextColor={C.muted}/></View>
         <TouchableOpacity style={styles.catalogFilterButton} onPress={()=>setFilterSheetVisible(true)}><Text style={styles.catalogFilterText}>☷  Filtrele</Text></TouchableOpacity>
       </View>}
 
@@ -1202,7 +1203,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
         <SafeAreaView style={styles.savedScreen}>
           {savedPiece&&<ScrollView contentContainerStyle={styles.savedContent}>
             <View style={styles.savedHeader}><Text style={styles.savedLogo}>PRİZMA</Text></View>
-            <View style={styles.savedResultTitle}><Text style={styles.savedCheck}>✓</Text><Text style={styles.savedTitle}>Kıyafet gardırobuna eklendi.</Text></View>
+            <View style={styles.savedResultTitle}><Text style={styles.savedCheck}>✓</Text><Text style={styles.savedTitle}>{localize("Kıyafet gardırobuna eklendi.", "Item added to your wardrobe.")}</Text></View>
             {savedPiece.preview?<Image source={{uri:savedPiece.preview}} resizeMode="contain" style={styles.savedPhoto}/>:<View style={styles.savedPhoto}><Text style={styles.savedPhotoMissing}>▢</Text></View>}
             <Text style={styles.savedPieceName}>{savedPiece.name}</Text>
             <View style={styles.savedMetadata}>
@@ -1211,7 +1212,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
             </View>
             <TouchableOpacity style={styles.savedPrimary} onPress={()=>{
               setOutfitSelected([savedPiece.id]);setOutfitName(savedPiece.name+' ile Kombin');setOutfitLayout({});setSavedPiece(null);selectWardrobeTab('outfits');setShowOutfitBuilder(true);
-            }}><PrizmaLineIcon name="hanger" size={24} color="#FFFFFF"/><Text style={styles.savedPrimaryText}>Bu Parçayla Kombin Oluştur</Text></TouchableOpacity>
+            }}><PrizmaLineIcon name="hanger" size={24} color="#FFFFFF"/><Text style={styles.savedPrimaryText}>{localize("Bu Parçayla Kombin Oluştur", "Create an Outfit with This Item")}</Text></TouchableOpacity>
             {!!pendingBatch.length&&<TouchableOpacity style={styles.savedOutline} onPress={nextBatchImage}><Text style={styles.savedOutlineText}>Sıradaki Parça ({pendingBatch.length} kaldı) ›</Text></TouchableOpacity>}
             <TouchableOpacity style={styles.savedOutline} onPress={()=>{setSavedPiece(null);startAdding();}}><Text style={styles.savedOutlineText}>＋  Yeni Parça Ekle</Text></TouchableOpacity>
             <TouchableOpacity style={styles.savedOutline} onPress={()=>{setSavedPiece(null);selectWardrobeTab('clothes');}}><Text style={styles.savedOutlineText}>←  Gardıroba Dön</Text></TouchableOpacity>
@@ -1238,7 +1239,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
             </ScrollView>
             <View style={styles.filterFooter}>
               <TouchableOpacity style={styles.filterReset} onPress={()=>{setActiveFilter('Tümü');setColorFilter('');setSeasonFilter('Tüm Mevsimler');setFavoriteOnly(false);}}><Text style={styles.filterResetText}>Temizle</Text></TouchableOpacity>
-              <TouchableOpacity style={styles.filterApply} onPress={()=>setFilterSheetVisible(false)}><Text style={styles.filterApplyText}>Sonuçları Göster</Text></TouchableOpacity>
+              <TouchableOpacity style={styles.filterApply} onPress={()=>setFilterSheetVisible(false)}><Text style={styles.filterApplyText}>{localize("Sonuçları Göster", "Show Results")}</Text></TouchableOpacity>
             </View>
           </View>
         </View>
@@ -1275,9 +1276,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
             >
               <PrizmaLineIcon name="image" size={32}/>
               <View style={{ flex: 1 }}>
-                <Text style={styles.prizmaSheetOptionTitle}>
-                  Galeriden Seç
-                </Text>
+                <Text style={styles.prizmaSheetOptionTitle}>{localize("Galeriden Seç", "Choose from Gallery")}</Text>
                 <Text style={styles.prizmaSheetOptionDetail}>
                   Tek bir kıyafet ekle
                 </Text>
@@ -1314,7 +1313,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
               style={styles.prizmaSheetCancel}
               onPress={() => setPhotoSheetVisible(false)}
             >
-              <Text style={styles.prizmaSheetCancelText}>Vazgeç</Text>
+              <Text style={styles.prizmaSheetCancelText}>{localize("Vazgeç", "Cancel")}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -1405,11 +1404,9 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
                   onPress={() => void removeBackground()}
                 >
                   {removingBackground ? (
-                    <View style={{flexDirection:'row',alignItems:'center',gap:9}}><ActivityIndicator color={C.lavender}/><Text style={styles.outlineText}>Arka plan kaldırılıyor...</Text></View>
+                    <View style={{flexDirection:'row',alignItems:'center',gap:9}}><ActivityIndicator color={C.lavender}/><Text style={styles.outlineText}>{localize("Arka plan kaldırılıyor...", "Removing background...")}</Text></View>
                   ) : (
-                    <Text style={styles.outlineText}>
-                       Arka Planı Kaldır
-                    </Text>
+                    <Text style={styles.outlineText}>{localize("Arka Planı Kaldır", "Remove Background")}</Text>
                   )}
                 </TouchableOpacity>
               )}
@@ -1432,7 +1429,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
                 style={styles.input}
                 value={name}
                 onChangeText={setName}
-                placeholder="Örn. Beyaz keten gömlek"
+                placeholder={localize("Örn. Beyaz keten gömlek", "E.g. white linen shirt")}
                 placeholderTextColor={C.muted}
                 maxLength={80}
               />
@@ -1565,9 +1562,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
                 onPress={resetForm}
                 disabled={saving}
               >
-                <Text style={styles.cancelButtonText}>
-                  Vazgeç
-                </Text>
+                <Text style={styles.cancelButtonText}>{localize("Vazgeç", "Cancel")}</Text>
               </TouchableOpacity>
             </View>
           </KeyboardAvoidingView>
@@ -1639,7 +1634,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
                   style={[styles.outlineButton, { marginTop: 14, backgroundColor: '#FFFFFF', borderColor: '#DCC7EB' }]}
                   onPress={() => { const chosen = detailItem; setDetailItem(null); setTimeout(() => setTryOnItem(chosen), 360); }}
                 >
-                  <Text style={[styles.outlineText, { color: '#68419A', fontWeight: '800' }]}>Üzerimde Dene</Text>
+                  <Text style={[styles.outlineText, { color: '#68419A', fontWeight: '800' }]}>{localize("Üzerimde Dene", "Try It On")}</Text>
                 </TouchableOpacity>
 
                 {/* İSİM VE FAVORİ */}
@@ -1768,7 +1763,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
           >
             <Text style={styles.addButtonText}>
               {showOutfitBuilder
-                ? 'Kapat'
+                ? localize("Kapat", "Close")
                 : '+ Kombin Oluştur'}
             </Text>
           </TouchableOpacity>
@@ -1788,7 +1783,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
               style={styles.input}
               value={outfitName}
               onChangeText={setOutfitName}
-              placeholder="Kombin adı"
+              placeholder={localize("Kombin adı", "Outfit name")}
               placeholderTextColor={C.muted}
               maxLength={100}
             />
@@ -1805,7 +1800,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
             />}
 
             {aiAlternativeLooks.length>0&&<View style={styles.aiAlternatives}>
-              <Text style={styles.aiAlternativesTitle}>PRİZMA AI ile Tamamla</Text>
+              <Text style={styles.aiAlternativesTitle}>{localize("PRİZMA AI ile Tamamla", "Complete with PRİZMA AI")}</Text>
               <Text style={styles.aiAlternativesSubtitle}>Sabitlenen parçaların korunarak önerilen alternatifler</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:9}}>
                 {aiAlternativeLooks.map((look,index)=><TouchableOpacity key={index} style={styles.aiAlternativeCard}
@@ -1825,7 +1820,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
               <Text style={styles.saveButtonText}>
                 {editingOutfitId
                   ? 'Kombini Güncelle'
-                  : 'Kombini Kaydet'}
+                  : localize("Kombini Kaydet", "Save Outfit")}
               </Text>
             </TouchableOpacity>
           </View>
@@ -1961,9 +1956,9 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
                     <Text style={styles.itemCategory} numberOfLines={1}>{item.category} · {item.color||'Renk belirtilmedi'}</Text>
                     <View style={styles.catalogActionRow}>
                       <TouchableOpacity style={styles.catalogSmallAction} onPress={()=>startEditing(item)}><Text style={styles.catalogSmallText}>✎ Düzenle</Text></TouchableOpacity>
-                      <TouchableOpacity style={styles.catalogSmallAction} onPress={()=>deleteItem(item)}><Text style={styles.catalogSmallText}>Sil</Text></TouchableOpacity>
+                      <TouchableOpacity style={styles.catalogSmallAction} onPress={()=>deleteItem(item)}><Text style={styles.catalogSmallText}>{localize("Sil", "Delete")}</Text></TouchableOpacity>
                     </View>
-                    <TouchableOpacity style={styles.catalogTryOn} onPress={()=>setTryOnItem(item)}><Text style={styles.catalogTryText}>Üzerimde Dene</Text></TouchableOpacity>
+                    <TouchableOpacity style={styles.catalogTryOn} onPress={()=>setTryOnItem(item)}><Text style={styles.catalogTryText}>{localize("Üzerimde Dene", "Try It On")}</Text></TouchableOpacity>
                   </View>
                 </View>
               ))}

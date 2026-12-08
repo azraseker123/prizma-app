@@ -1,3 +1,4 @@
+import { localize } from './language';
 import React, { useCallback, useEffect, useState } from 'react';
 import { removeBeautyBackground } from './BeautyPhotoStore';
 import {
@@ -124,21 +125,21 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
         <View style={s.overlay}>
           <View style={s.progressCard}>
             <ActivityIndicator size="large" color="#8050B5" />
-            <Text style={s.progressTitle}>Arka plan kaldırılıyor…</Text>
-            <Text style={s.progressSubtitle}>Fotoğrafın hazırlanıyor.</Text>
+            <Text style={s.progressTitle}>{localize("Arka plan kaldırılıyor…", "Removing background…")}</Text>
+            <Text style={s.progressSubtitle}>{localize("Fotoğrafın hazırlanıyor.", "Preparing your photo.")}</Text>
           </View>
         </View>
       </Modal>
       <Modal transparent animationType="fade" visible={confirmBg} onRequestClose={() => setConfirmBg(false)}>
         <View style={s.overlay}>
           <View style={s.confirmBox}>
-            <Text style={s.confirmTitle}>Arka planı kaldıralım mı?</Text>
-            <Text style={s.note}>Bu işlem 1 arka plan kaldırma hakkını kullanır ve kayıtlı fotoğrafını günceller. Fotoğrafın işlenmek üzere bir dış AI hizmetine gönderilir.</Text>
+            <Text style={s.confirmTitle}>{localize("Arka planı kaldıralım mı?", "Remove the background?")}</Text>
+            <Text style={s.note}>{localize("Bu işlem 1 arka plan kaldırma hakkını kullanır ve kayıtlı fotoğrafını günceller. Fotoğrafın işlenmek üzere bir dış AI hizmetine gönderilir.", "This uses one background removal credit and updates your saved photo. Your photo is sent to an external AI service for processing.")}</Text>
             <TouchableOpacity style={s.modalPrimary} onPress={() => void cleanSavedPhoto()} disabled={busy}>
-              <Text style={s.modalPrimaryText}>Arka planı kaldır</Text>
+              <Text style={s.modalPrimaryText}>{localize("Arka planı kaldır", "Remove Background")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.modalSecondary} onPress={() => setConfirmBg(false)} disabled={busy}>
-              <Text style={s.modalSecondaryText}>Vazgeç</Text>
+              <Text style={s.modalSecondaryText}>{localize("Vazgeç", "Cancel")}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -147,21 +148,21 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
         <View style={s.overlay}>
           <View style={s.confirmBox}>
             <Text style={s.confirmTitle}>Fotoğrafını silelim mi?</Text>
-            <Text style={s.note}>Kaydettiğin boydan fotoğraf silinecek. Sonradan yeniden yükleyebilirsin.</Text>
+            <Text style={s.note}>{localize("Kaydettiğin boydan fotoğraf silinecek. Sonradan yeniden yükleyebilirsin.", "Your saved full-body photo will be deleted. You can upload it again later.")}</Text>
             <TouchableOpacity style={s.danger} onPress={() => void remove()} disabled={busy}>
               <Text style={s.primaryText}>Fotoğrafı sil</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.secondary} onPress={() => setConfirmDelete(false)}>
-              <Text style={s.secondaryText}>Vazgeç</Text>
+              <Text style={s.secondaryText}>{localize("Vazgeç", "Cancel")}</Text>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
       <ScrollView contentContainerStyle={s.content}>
-        <TouchableOpacity onPress={onBack} style={s.back}><Text style={s.backText}>‹ Profilime dön</Text></TouchableOpacity>
+        <TouchableOpacity onPress={onBack} style={s.back}><Text style={s.backText}>{localize("‹ Profilime dön", "‹ Back to My Profile")}</Text></TouchableOpacity>
         <Text style={s.brand}>PRİZMA  VIRTUAL TRY-ON</Text>
-        <Text style={s.title}>Deneme Fotoğrafım</Text>
-        <Text style={s.subtitle}>Kıyafetli, tek kişilik ve baştan ayağa görünen fotoğrafını kaydet. AI uygunluk kontrolü boydan olmayan veya ilgisiz fotoğrafları reddeder.</Text>
+        <Text style={s.title}>{localize("Deneme Fotoğrafım", "My Try-On Photo")}</Text>
+        <Text style={s.subtitle}>{localize("Kıyafetli, tek kişilik ve baştan ayağa görünen fotoğrafını kaydet. AI uygunluk kontrolü boydan olmayan veya ilgisiz fotoğrafları reddeder.", "Save a clothed full-body photo of yourself alone. The AI check rejects photos that are unrelated or do not show your full body.")}</Text>
 
         <View style={s.photoFrame}>
           {loading ? <ActivityIndicator size="large" color="#8050B5" /> :
@@ -184,10 +185,10 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
         )}
         <View style={s.actions}>
           <TouchableOpacity style={s.secondary} disabled={busy || loading} onPress={() => void select(false)}>
-            <Text style={s.secondaryText}>Galeriden seç</Text>
+            <Text style={s.secondaryText}>{localize("Galeriden seç", "Choose from Gallery")}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={s.secondary} disabled={busy || loading} onPress={() => void select(true)}>
-            <Text style={s.secondaryText}>Fotoğraf çek</Text>
+            <Text style={s.secondaryText}>{localize("Fotoğraf çek", "Take Photo")}</Text>
           </TouchableOpacity>
         </View>
         {draft && (
@@ -201,13 +202,13 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
               <Text style={s.primaryText}>{busy ? 'Kaydediliyor…' : 'Fotoğrafımı kaydet '}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.secondary} disabled={busy} onPress={() => { setDraft(null); setConsent(false); setVerified(false); }}>
-              <Text style={s.secondaryText}>Vazgeç</Text>
+              <Text style={s.secondaryText}>{localize("Vazgeç", "Cancel")}</Text>
             </TouchableOpacity>
           </View>
         )}
         {photo && !draft && (
           <TouchableOpacity style={[s.secondary, { marginTop: 14, paddingVertical: 14 }]} disabled={busy || loading} onPress={() => setConfirmBg(true)}>
-            <Text style={s.secondaryText}> Arka planı kaldır</Text>
+            <Text style={s.secondaryText}>{localize("Arka planı kaldır", "Remove Background")}</Text>
           </TouchableOpacity>
         )}
         {photo && !draft && (
@@ -220,7 +221,7 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
           <Text style={s.guideTitle}> Daha iyi sonuç için</Text>
           <Text style={s.guideText}>{['• Başın ve ayakların fotoğrafta bulunsun.', '• Net ışıkta, sade bir arka plan seç.', '• Günlük kıyafetler yeterli.', '• Fotoğrafını istediğin zaman değiştirebilir veya silebilirsin.'].join('\n')}</Text>
         </View>
-        <Text style={s.privacy}>🔒 Fotoğrafın hesabına özel saklanır. Fotoğraf kontrolü ve arka plan kaldırma için seçtiğin görsel AI hizmetleriyle işlenir.</Text>
+        <Text style={s.privacy}>{localize("🔒 Fotoğrafın hesabına özel saklanır. Fotoğraf kontrolü ve arka plan kaldırma için seçtiğin görsel AI hizmetleriyle işlenir.", "🔒 Your photo is stored privately for your account. The selected image is processed by AI services for photo checks and background removal.")}</Text>
       </ScrollView>
     </View>
   );

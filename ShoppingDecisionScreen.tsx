@@ -1,3 +1,4 @@
+import { getLanguage, localize } from './language';
 import { Linking } from 'react-native';
 import PrizmaNotice, { type NoticeType } from './PrizmaNotice';
 import React, { useEffect, useState } from 'react';
@@ -172,7 +173,7 @@ export default function ShoppingDecisionScreen({
       const { data, error } = await supabase.functions.invoke(
         'analyze-shopping',
         {
-          body: {
+          body: { language: getLanguage(),
             mode: 'chat',
             message: question,
             previous: result,
@@ -316,7 +317,7 @@ export default function ShoppingDecisionScreen({
       const { data, error } = await supabase.functions.invoke(
         'analyze-shopping',
         {
-          body: {
+          body: { language: getLanguage(),
             imageBase64: base64,
             mimeType: 'image/jpeg',
             price: p,
@@ -375,12 +376,12 @@ export default function ShoppingDecisionScreen({
     >
       {onBack && (
         <TouchableOpacity onPress={onBack}>
-          <Text style={styles.back}>‹ Ana sayfaya dön</Text>
+          <Text style={styles.back}>{localize("‹ Ana sayfaya dön", "‹ Back to Home")}</Text>
         </TouchableOpacity>
       )}
 
       <Text style={styles.eyebrow}>PRİZMA  SMART SHOPPING</Text>
-      <Text style={styles.title}>Almaya değer mi?</Text>
+      <Text style={styles.title}>{localize("Almaya değer mi?", "Is It Worth Buying?")}</Text>
       <Text style={styles.subtitle}>
         Kıyafet, cilt, saç veya makyaj ürünü seç. PRİZMA,
         ürünü kendi kategorisine göre değerlendirsin.
@@ -413,7 +414,7 @@ export default function ShoppingDecisionScreen({
         ) : (
           <View style={styles.placeholder}>
             <Text style={styles.uploadIcon}>◇</Text>
-            <Text style={styles.uploadTitle}>Ürün fotoğrafı yükle</Text>
+            <Text style={styles.uploadTitle}>{localize("Ürün fotoğrafı yükle", "Upload product photo")}</Text>
             <Text style={styles.small}>Galerinden bir fotoğraf seç</Text>
           </View>
         )}
@@ -424,17 +425,17 @@ export default function ShoppingDecisionScreen({
           style={styles.secondary}
           onPress={() => choosePhoto()}
         >
-          <Text style={styles.secondaryText}>Galeriden seç</Text>
+          <Text style={styles.secondaryText}>{localize("Galeriden seç", "Choose from Gallery")}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.secondary}
           onPress={() => choosePhoto(true)}
         >
-          <Text style={styles.secondaryText}>Fotoğraf çek</Text>
+          <Text style={styles.secondaryText}>{localize("Fotoğraf çek", "Take Photo")}</Text>
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.label}>Ürünün fiyatı (₺)</Text>
+      <Text style={styles.label}>{localize("Ürünün fiyatı (₺)", "Product price (₺)")}</Text>
       <TextInput
         style={styles.input}
         placeholder="Örn. 1500"
@@ -443,7 +444,7 @@ export default function ShoppingDecisionScreen({
         onChangeText={v => { setPrice(v); setResult(null); }}
       />
 
-      <Text style={styles.label}>Bu alışveriş için bütçen (₺)</Text>
+      <Text style={styles.label}>{localize("Bu alışveriş için bütçen (₺)", "Your budget (₺)")}</Text>
       <TextInput
         style={styles.input}
         placeholder="Örn. 2000"
@@ -462,8 +463,8 @@ export default function ShoppingDecisionScreen({
       />
 
       <View style={styles.questionsSection}>
-        <Text style={styles.questionsTitle}> Satın Almadan Önce 5 Kısa Soru</Text>
-        <Text style={styles.questionsCaption}>Yanıtların değerlendirmeye eklenir. Emin değilsen bunu belirtebilirsin.</Text>
+        <Text style={styles.questionsTitle}>{localize("Satın Almadan Önce 5 Kısa Soru", "5 Quick Questions Before You Buy")}</Text>
+        <Text style={styles.questionsCaption}>{localize("Yanıtların değerlendirmeye eklenir. Emin değilsen bunu belirtebilirsin.", "Your answers are included in the assessment. You can say if you are unsure.")}</Text>
         {questions.map((question, index) => (
           <View key={question.key} style={styles.questionCard}>
             <Text style={styles.questionTitle}>{index + 1}. {question.label(category)}</Text>
@@ -512,7 +513,7 @@ export default function ShoppingDecisionScreen({
 
       {result && (
         <View style={styles.result}>
-          <Text style={styles.resultLabel}>PRİZMA KARARI</Text>
+          <Text style={styles.resultLabel}>{localize("PRİZMA KARARI", "PRİZMA VERDICT")}</Text>
           <Text style={styles.score}>{result.score}/100</Text>
           <Text style={styles.verdict}>{result.verdict}</Text>
           <Text style={styles.summary}>{result.summary}</Text>
@@ -520,7 +521,7 @@ export default function ShoppingDecisionScreen({
             <Text style={styles.evidenceTitle}>✓ Bildiklerimiz</Text>
             {result.knownFacts?.length ? result.knownFacts.map((fact, i) => (
               <Text key={'fact-' + i} style={styles.evidenceText}>• {fact}</Text>
-            )) : <Text style={styles.evidenceText}>Fotoğrafta görülenler ve girdiğin fiyat/bütçe bilgileri dışında doğrulanmış ürün bilgisi yok.</Text>}
+            )) : <Text style={styles.evidenceText}>{localize("Fotoğrafta görülenler ve girdiğin fiyat/bütçe bilgileri dışında doğrulanmış ürün bilgisi yok.", "The only verified details are what is visible in the photo and the price and budget you entered.")}</Text>}
             <Text style={[styles.evidenceTitle, styles.verifyTitle]}>? Doğrulanması gerekenler</Text>
             {result.toVerify?.length ? result.toVerify.map((fact, i) => (
               <Text key={'verify-' + i} style={styles.evidenceText}>• {fact}</Text>

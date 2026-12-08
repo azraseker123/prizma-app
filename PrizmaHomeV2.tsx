@@ -1,3 +1,4 @@
+import { localizeLabel, localize, getLanguage } from './language';
 import PrizmaCalendar, {readCalendarEvents, type CalendarEvent} from './PrizmaCalendar';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -204,7 +205,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
       }
       const agendaText=agenda[today()]?.trim();
       const context=[agendaText||'Günlük kullanım',weather?weatherLabel(weather.code)+' '+weather.temp+'°C':''].filter(Boolean).join(', ');
-      const {data:result,error:invokeError}=await supabase.functions.invoke('generate-outfits',{body:{occasion:context,style:'Günlük, rahat ve özenli üç ayrı stil önerisi'}});
+      const {data:result,error:invokeError}=await supabase.functions.invoke('generate-outfits',{body:{ language: getLanguage(), occasion:context,style:'Günlük, rahat ve özenli üç ayrı stil önerisi'}});
       if(invokeError)throw invokeError;
       if(result?.error)throw new Error(result.error);
       const validIds=new Set(rows.map(x=>x.id));
@@ -269,20 +270,20 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
       <View style={s.briefDivider}/>
       <TouchableOpacity style={s.briefSection} accessibilityRole="button" onPress={()=>setCityEdit(!cityEdit)}>
         {weatherBusy?<ActivityIndicator size="small" color={PRIZMA.purple}/>:<Text style={s.briefSymbol}>☁</Text>}
-        <Text style={s.briefText} numberOfLines={1}>{weather?weather.name+' '+weather.temp+'°C':city?city:'Hava durumu'}</Text>
+        <Text style={s.briefText} numberOfLines={1}>{weather?weather.name+' '+weather.temp+'°C':city?city:localize("Hava durumu", "Weather")}</Text>
       </TouchableOpacity>
     </View>
     {cityEdit&&<View style={s.inlineEditor}>
        <TextInput style={s.inlineInput} placeholder="Şehir (ör. İstanbul)" value={cityDraft} onChangeText={setCityDraft}/>
-       <TouchableOpacity style={s.inlineSave} onPress={()=>{void saveCity();}}><Text style={s.inlineSaveText}>Kaydet</Text></TouchableOpacity>
+       <TouchableOpacity style={s.inlineSave} onPress={()=>{void saveCity();}}><Text style={s.inlineSaveText}>{localize("Kaydet", "Save")}</Text></TouchableOpacity>
     </View>}
     {agendaEdit&&<View style={s.inlineEditor}>
-       <TextInput style={s.inlineInput} placeholder="Bugünkü planım" value={agendaDraft} onChangeText={setAgendaDraft}/>
-       <TouchableOpacity style={s.inlineSave} onPress={()=>{void saveAgenda();}}><Text style={s.inlineSaveText}>Kaydet</Text></TouchableOpacity>
+       <TextInput style={s.inlineInput} placeholder={localize("Bugünkü planım", "Today’s plan")} value={agendaDraft} onChangeText={setAgendaDraft}/>
+       <TouchableOpacity style={s.inlineSave} onPress={()=>{void saveAgenda();}}><Text style={s.inlineSaveText}>{localize("Kaydet", "Save")}</Text></TouchableOpacity>
     </View>}
     <View style={s.hero}>
       <View style={s.heroHeading}>
-        <Text style={s.heroTitle}>Günün Kombini</Text>
+        <Text style={s.heroTitle}>{localize("Günün Kombini", "Outfit of the Day")}</Text>
         <View style={s.heroControls}>
           <Text style={s.heroCount}>{focus?(outfitIndex+1)+'/'+outfits.length:'0/0'}</Text>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Kombini kaydet" disabled={outfitSaveBusy} onPress={()=>focus?void saveOutfit(focus):onOpen('Gardırop')}>
@@ -290,7 +291,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
           </TouchableOpacity>
         </View>
       </View>
-      <Text style={s.heroCaption}>Günlük planına uygun, senin için seçilen kombin.</Text>
+      <Text style={s.heroCaption}>{localize("Günlük planına uygun, senin için seçilen kombin.", "An outfit selected for your daily plans.")}</Text>
       {!!outfitSaveNotice&&<View accessibilityRole="alert" style={[s.saveFeedback,outfitSaveNotice.kind==='error'&&s.saveFeedbackError]}><Text style={[s.saveFeedbackText,outfitSaveNotice.kind==='error'&&s.saveFeedbackErrorText]}>{outfitSaveNotice.kind==='success'?'✓ ':''}{outfitSaveNotice.text}</Text></View>}
       {outfitBusy&&!outfits.length?<View style={s.heroPending}><ActivityIndicator color={PRIZMA.purple}/><Text style={s.muted}>Kombinlerin hazırlanıyor...</Text></View>:
         focus?<View style={s.heroLook}>
@@ -305,31 +306,31 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
               <View style={s.collagePlaceholder}><Text style={s.collagePlaceholderText}>{item.name}</Text></View>}
             </View>;
           })}
-        </View>:<TouchableOpacity style={s.heroPending} onPress={()=>onOpen('Gardırop')}><Text style={s.muted}>{outfitError||'Kombinlerini görmek için gardırobuna parça ekle.'}</Text><Text style={s.heroLink}>Gardırobuma git ›</Text></TouchableOpacity>}
-      {focus && photoPieces.length===0 && <Text style={s.photoLoadHint}>Fotoğraf önizlemeleri hazırlanıyor. Kombin kaydın korunuyor.</Text>}
+        </View>:<TouchableOpacity style={s.heroPending} onPress={()=>onOpen('Gardırop')}><Text style={s.muted}>{outfitError||'Kombinlerini görmek için gardırobuna parça ekle.'}</Text><Text style={s.heroLink}>{localize("Gardırobuma git ›", "Go to My Wardrobe ›")}</Text></TouchableOpacity>}
+      {focus && photoPieces.length===0 && <Text style={s.photoLoadHint}>{localize("Fotoğraf önizlemeleri hazırlanıyor. Kombin kaydın korunuyor.", "Photo previews are loading. Your outfit remains saved.")}</Text>}
       {focus&&<><View style={s.dots}>{outfits.map((o,i)=><TouchableOpacity key={o.name+i} accessibilityLabel={(i+1)+'. kombini göster'} onPress={()=>setOutfitIndex(i)} style={[s.dot,outfitIndex===i&&s.dotOn]}/>)}</View>
         <Text style={s.focusLabel} numberOfLines={1}>{focus.name} · {focus.description}</Text>
         <View style={s.carouselArrows}>
-          <TouchableOpacity accessibilityRole="button" style={s.navArrow} onPress={()=>setOutfitIndex((outfitIndex+outfits.length-1)%outfits.length)}><Text style={s.navArrowText}>‹ Önceki</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" style={s.navArrow} onPress={()=>setOutfitIndex((outfitIndex+outfits.length-1)%outfits.length)}><Text style={s.navArrowText}>{localize("‹ Önceki", "‹ Previous")}</Text></TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" style={s.navArrow} onPress={()=>setOutfitIndex((outfitIndex+1)%outfits.length)}><Text style={s.navArrowText}>Sonraki ›</Text></TouchableOpacity>
         </View></>}
       <TouchableOpacity style={s.tryOnButton} accessibilityRole="button" onPress={()=>onOpen('Sanal Deneme')}>
-        <PrizmaLineIcon name="scan" size={23} color="#FFFFFF"/><Text style={s.tryOnText}>Üzerimde Dene</Text>
+        <PrizmaLineIcon name="scan" size={23} color="#FFFFFF"/><Text style={s.tryOnText}>{localize("Üzerimde Dene", "Try It On")}</Text>
       </TouchableOpacity>
     </View>
     <View style={s.quickRow}>
       <TouchableOpacity style={s.quickCard} accessibilityRole="button" onPress={()=>onOpen('Bakım Rutini')}>
-        <PrizmaLineIcon name="calendar" size={27}/><Text style={s.quickTitle}>Bugünkü Rutinim  ›</Text>
-        <Text style={s.quickInfo}>{doneCount}/{currentSteps.length} adım tamamlandı</Text>
+        <PrizmaLineIcon name="calendar" size={27}/><Text style={s.quickTitle}>{localize("Bugünkü Rutinim  ›", "Today’s Routine ›")}</Text>
+        <Text style={s.quickInfo}>{localize(`${doneCount}/${currentSteps.length} adım tamamlandı`, `${doneCount}/${currentSteps.length} steps complete`)}</Text>
         <View style={s.quickTrack}><View style={[s.quickFill,{width:(currentSteps.length?doneCount/currentSteps.length*100:0)+'%'}]}/></View>
       </TouchableOpacity>
       <TouchableOpacity style={s.quickCard} accessibilityRole="button" onPress={()=>onOpen('Cilt Danışmanı')}>
         <PrizmaLineIcon name="brush" size={27}/><Text style={s.quickTitle}>Güzellik Danışmanı  ›</Text>
-        <Text style={s.quickInfo}>Bugün neye ihtiyacın var?</Text>
-        <View style={s.categoryRow}><Text style={s.categoryChip}>Cilt</Text><Text style={s.categoryChip}>Saç</Text><Text style={s.categoryChip}>Makyaj</Text></View>
+        <Text style={s.quickInfo}>{localize("Bugün neye ihtiyacın var?", "What do you need today?")}</Text>
+        <View style={s.categoryRow}><Text style={s.categoryChip}>{localize("Cilt", "Skin")}</Text><Text style={s.categoryChip}>{localize("Saç", "Hair")}</Text><Text style={s.categoryChip}>{localize("Makyaj", "Makeup")}</Text></View>
       </TouchableOpacity>
     </View>
-    <View style={s.dayFooter}><TouchableOpacity onPress={()=>{void generateOutfits(true);}}><Text style={s.footerLink}>↻  Kombinleri Yenile</Text></TouchableOpacity>
+    <View style={s.dayFooter}><TouchableOpacity onPress={()=>{void generateOutfits(true);}}><Text style={s.footerLink}>{localize("↻  Kombinleri Yenile", "↻ Refresh Outfits")}</Text></TouchableOpacity>
     </View>
     <View style={s.shortcuts}>
       {([
@@ -340,12 +341,12 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
       ] as const).map(([label, icon, action], index) => (
         <TouchableOpacity key={label} accessibilityRole="button" onPress={action} style={[s.shortcut, index === 0 && s.featuredShortcut]}>
           <PrizmaLineIcon name={icon} size={23}/>
-          <Text style={s.shortcutLabel}>{label}</Text>
+          <Text style={s.shortcutLabel}>{localizeLabel(label)}</Text>
         </TouchableOpacity>
       ))}
     </View>
     <View style={s.weekSummary}>
-      <View style={s.calendarHeading}><Text style={s.sectionTitle}>Haftalık Planım</Text><TouchableOpacity onPress={()=>setCalendarOpen(true)}><Text style={s.calendarLink}>Takvimimi Aç ›</Text></TouchableOpacity></View>
+      <View style={s.calendarHeading}><Text style={s.sectionTitle}>{localize("Haftalık Planım", "Weekly Plan")}</Text><TouchableOpacity onPress={()=>setCalendarOpen(true)}><Text style={s.calendarLink}>{localize("Takvimimi Aç ›", "Open My Calendar ›")}</Text></TouchableOpacity></View>
       <View style={s.weekCard}>{week.map(d=>{const key=dayISO(d);const selected=key===selectedDay;
         const events=calendarEvents.filter(event=>event.date===key);
         return <TouchableOpacity key={key} onPress={()=>{setSelectedDay(key);setCalendarOpen(true);}} style={[s.day,selected&&s.selectedDay]}>
@@ -354,7 +355,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
          {!!events.length&&<View style={[s.calendarDot,selected&&s.calendarDotSelected]}/>}
         </TouchableOpacity>;
       })}</View>
-      <TouchableOpacity onPress={()=>setCalendarOpen(true)} style={s.weekAdd}><Text style={s.calendarLink}>+ Etkinlik Ekle</Text></TouchableOpacity>
+      <TouchableOpacity onPress={()=>setCalendarOpen(true)} style={s.weekAdd}><Text style={s.calendarLink}>{localize("+ Etkinlik Ekle", "+ Add Event")}</Text></TouchableOpacity>
     </View>
   </View>;
 }

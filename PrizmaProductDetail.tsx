@@ -1,3 +1,4 @@
+import { localize } from './language';
 import React,{useState} from 'react';
 import {Image,Linking,ScrollView,StyleSheet,Text,TouchableOpacity,View} from 'react-native';
 import LicensedProductImage from './LicensedProductImage';
@@ -45,7 +46,7 @@ export default function PrizmaProductDetail({product,photoUrl,onBack,onAddCollec
   {!!product.product_cautions&&<View style={s.cautionBox}><Text style={s.sectionTitle}>Dikkat Edilecekler</Text><Text style={s.sectionBody}>{product.product_cautions}</Text></View>}
   <View style={s.buttons}>
     <TouchableOpacity style={s.outline} onPress={onAddCollection||onBack}><Text style={s.outlineText}>Koleksiyonuma Git</Text></TouchableOpacity>
-    <TouchableOpacity style={s.primary} onPress={onAddRoutine}><Text style={s.primaryText}>Rutine Ekle</Text></TouchableOpacity>
+    <TouchableOpacity style={s.primary} onPress={onAddRoutine}><Text style={s.primaryText}>{localize("Rutine Ekle", "Add to Routine")}</Text></TouchableOpacity>
   </View>
   <Text style={s.footnote}>ⓘ PRİZMA AI hata yapabilir. Ürün içeriğini ve kullanım talimatlarını kontrol et.</Text>
  </ScrollView>;

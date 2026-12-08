@@ -1,3 +1,4 @@
+import { localize } from './language';
 import React from 'react';
 import {
   ActivityIndicator,
@@ -64,7 +65,7 @@ export default function PrizmaConfirm({
             disabled={loading}
             onPress={onCancel}
           >
-            <Text style={styles.cancelText}>Vazgeç</Text>
+            <Text style={styles.cancelText}>{localize("Vazgeç", "Cancel")}</Text>
           </TouchableOpacity>
         </View>
       </View>

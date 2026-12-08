@@ -1,3 +1,4 @@
+import { localize } from './language';
 import React from 'react';
 import { Alert, Linking, Text, TouchableOpacity } from 'react-native';
 
@@ -8,8 +9,8 @@ export default function RecommendationLink({ name, brand }: { name: string; bran
   return (
     <TouchableOpacity accessibilityRole="link" accessibilityLabel={name + ' ürününü web’de ara'}
       style={{ minHeight: 44, justifyContent: 'center' }}
-      onPress={() => void Linking.openURL(url).catch(() => Alert.alert('Bağlantı açılamadı.'))}>
-      <Text style={{ color: '#69318A', fontWeight: '700' }}>Ürünü gör · Web’de ara ↗</Text>
+      onPress={() => void Linking.openURL(url).catch(() => Alert.alert(localize("Bağlantı açılamadı.", "Could not open the link.")))}>
+      <Text style={{ color: '#69318A', fontWeight: '700' }}>{localize("Ürünü gör · Web’de ara ↗", "View Product · Search the Web ↗")}</Text>
     </TouchableOpacity>
   );
 }

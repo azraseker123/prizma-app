@@ -1,3 +1,4 @@
+import { localizeLabel, localize } from './language';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import React,{useCallback,useEffect,useState} from 'react';
 import {ActivityIndicator,Image,ScrollView,StyleSheet,Text,TouchableOpacity,View} from 'react-native';
@@ -38,34 +39,34 @@ export default function PrizmaBeautyV2({userId,onOpen,onBeautyCategory}:Props){
  const choose=(category:Category)=>{onBeautyCategory(category);onOpen('Cilt Danışmanı');};
  const preview=products.slice(0,6);
  if(showBeautyProfile)return <View style={s.page}>
-   <TouchableOpacity accessibilityRole="button" style={s.profileBack} onPress={()=>setShowBeautyProfile(false)}><Text style={s.profileBackText}>‹ Güzellik</Text></TouchableOpacity>
+   <TouchableOpacity accessibilityRole="button" style={s.profileBack} onPress={()=>setShowBeautyProfile(false)}><Text style={s.profileBackText}>{localize("‹ Güzellik", "‹ Beauty")}</Text></TouchableOpacity>
    <View style={s.profileHeader}>
-     <Text style={s.editorialTitle}>Güzellik Profilim</Text>
+     <Text style={s.editorialTitle}>{localize("Güzellik Profilim", "My Beauty Profile")}</Text>
      <TouchableOpacity accessibilityRole="button" style={s.profileEdit} onPress={()=>onOpen('Profil')}>
-       <Text style={s.sectionLink}>Düzenle</Text>
+       <Text style={s.sectionLink}>{localize("Düzenle", "Edit")}</Text>
      </TouchableOpacity>
    </View>
-   <Text style={s.sub}>Cilt, saç ve makyaj tercihlerinin özeti</Text>
-   <View style={s.profileDetailRow}><PrizmaLineIcon name="profile" size={30}/><View style={{flex:1}}><Text style={s.profileTitle}>Cilt Profilim</Text><Text style={s.profileText}>{readable(profile.skin_type)}</Text></View></View>
-   <View style={s.profileDetailRow}><PrizmaLineIcon name="brush" size={30}/><View style={{flex:1}}><Text style={s.profileTitle}>Saç Profilim</Text><Text style={s.profileText}>{readable(profile.hair_type)} · {readable(profile.hair_color)}</Text></View></View>
-   <View style={s.profileDetailRow}><PrizmaLineIcon name="lipstick" size={30}/><View style={{flex:1}}><Text style={s.profileTitle}>Makyaj Tercihlerim</Text><Text style={s.profileText}>{readable(profile.makeup_style||profile.makeup_preferences)}</Text></View></View>
+   <Text style={s.sub}>{localize("Cilt, saç ve makyaj tercihlerinin özeti", "A summary of your skin, hair and makeup preferences")}</Text>
+   <View style={s.profileDetailRow}><PrizmaLineIcon name="profile" size={30}/><View style={{flex:1}}><Text style={s.profileTitle}>{localize("Cilt Profilim", "My Skin Profile")}</Text><Text style={s.profileText}>{readable(profile.skin_type)}</Text></View></View>
+   <View style={s.profileDetailRow}><PrizmaLineIcon name="brush" size={30}/><View style={{flex:1}}><Text style={s.profileTitle}>{localize("Saç Profilim", "My Hair Profile")}</Text><Text style={s.profileText}>{readable(profile.hair_type)} · {readable(profile.hair_color)}</Text></View></View>
+   <View style={s.profileDetailRow}><PrizmaLineIcon name="lipstick" size={30}/><View style={{flex:1}}><Text style={s.profileTitle}>{localize("Makyaj Tercihlerim", "My Makeup Preferences")}</Text><Text style={s.profileText}>{readable(profile.makeup_style||profile.makeup_preferences)}</Text></View></View>
    </View>;
  return <View style={s.page}>
-   <Text style={s.heading}>Güzellik Danışmanı</Text>
-   <Text style={s.sub}>Cilt, saç ve makyajda kişisel asistanın.</Text>
+   <Text style={s.heading}>{localize("Güzellik Danışmanı", "Beauty Advisor")}</Text>
+   <Text style={s.sub}>{localize("Cilt, saç ve makyajda kişisel asistanın.", "Your personal assistant for skincare, hair care and makeup.")}</Text>
    <View style={s.categories}>
       {([['skin','bottle','Cilt Bakımı'],['hair','comb','Saç Bakımı'],['makeup','lipstick','Makyaj']] as const).map(([category,icon,label])=>
         <TouchableOpacity key={category} style={s.categoryCard} onPress={()=>choose(category)} accessibilityRole="button">
-          <PrizmaLineIcon name={icon} size={33}/><Text style={s.categoryLabel}>{label}</Text>
+          <PrizmaLineIcon name={icon} size={33}/><Text style={s.categoryLabel}>{localizeLabel(label)}</Text>
         </TouchableOpacity>)}
    </View>
    <TouchableOpacity style={s.profileCard} onPress={()=>setShowBeautyProfile(true)} accessibilityRole="button">
      <View style={s.profileAvatar}><PrizmaLineIcon name="profile" size={29}/></View>
-     <View style={{flex:1}}><Text style={s.profileTitle}>Güzellik Profilin</Text>
-       <Text style={s.profileText} numberOfLines={2}>{readable(profile.skin_type)} Cilt · {readable(profile.hair_type)} Saç</Text></View>
+     <View style={{flex:1}}><Text style={s.profileTitle}>{localize("Güzellik Profilin", "Your Beauty Profile")}</Text>
+       <Text style={s.profileText} numberOfLines={2}>{readable(profile.skin_type)} Cilt · {readable(profile.hair_type)}{localize("Saç", "Hair")}</Text></View>
      <Text style={s.arrow}>›</Text>
    </TouchableOpacity>
-   <View style={s.sectionHeading}><Text style={s.sectionTitle}>Bugün Sana Öneriler</Text><TouchableOpacity onPress={()=>onOpen('Bakım Koleksiyonum')}><Text style={s.sectionLink}>Tümünü Gör ›</Text></TouchableOpacity></View>
+   <View style={s.sectionHeading}><Text style={s.sectionTitle}>{localize("Bugün Sana Öneriler", "Today’s Recommendations")}</Text><TouchableOpacity onPress={()=>onOpen('Bakım Koleksiyonum')}><Text style={s.sectionLink}>{localize("Tümünü Gör ›", "See All ›")}</Text></TouchableOpacity></View>
    {loading?<ActivityIndicator color={PRIZMA.purple} style={{marginVertical:20}}/>:preview.length?<>
      <ScrollView horizontal contentContainerStyle={s.productStrip} showsHorizontalScrollIndicator={false} snapToInterval={129} decelerationRate="fast">
        {preview.map((product,index)=><TouchableOpacity key={product.id} style={s.productCard} onPress={()=>{setActiveProduct(index);onOpen('Bakım Koleksiyonum')}} accessibilityRole="button">
@@ -78,14 +79,14 @@ export default function PrizmaBeautyV2({userId,onOpen,onBeautyCategory}:Props){
      <View style={s.dots}>{preview.slice(0,4).map((p,i)=><View key={p.id} style={[s.dot,i===Math.min(activeProduct,3)&&s.dotSelected]}/>)}</View>
    </>:<TouchableOpacity style={s.empty} onPress={()=>choose('skin')}>
      <Text style={s.emptyHeading}>Senin için ürünler keşfedelim.</Text>
-     <Text style={s.emptySub}>Henüz kayıtlı ürün yok. PRİZMA AI ile kişisel öneriler al.</Text>
-     <Text style={s.sectionLink}>Ürün Önerilerine Git ›</Text>
+     <Text style={s.emptySub}>{localize("Henüz kayıtlı ürün yok. PRİZMA AI ile kişisel öneriler al.", "No saved products yet. Get personalized suggestions from PRİZMA AI.")}</Text>
+     <Text style={s.sectionLink}>{localize("Ürün Önerilerine Git ›", "Go to Product Recommendations ›")}</Text>
    </TouchableOpacity>}
    <TouchableOpacity style={s.actionRow} onPress={()=>onOpen('Bakım Rutini')}>
-     <PrizmaLineIcon name="calendar" size={28}/><View style={{flex:1}}><Text style={s.rowTitle}>Rutinim</Text><Text style={s.rowSubtitle}>Sabah & Akşam bakım adımların</Text></View><Text style={s.arrow}>›</Text>
+     <PrizmaLineIcon name="calendar" size={28}/><View style={{flex:1}}><Text style={s.rowTitle}>Rutinim</Text><Text style={s.rowSubtitle}>{localize("Sabah & Akşam bakım adımların", "Your morning and evening care steps")}</Text></View><Text style={s.arrow}>›</Text>
    </TouchableOpacity>
    <TouchableOpacity style={s.actionRow} onPress={()=>onOpen('Bakım Koleksiyonum')}>
-     <PrizmaLineIcon name="bag" size={28}/><View style={{flex:1}}><Text style={s.rowTitle}>Ürün Koleksiyonum</Text><Text style={s.rowSubtitle}>Kaydettiğin ve favorilediğin ürünler</Text></View><Text style={s.arrow}>›</Text>
+     <PrizmaLineIcon name="bag" size={28}/><View style={{flex:1}}><Text style={s.rowTitle}>{localize("Ürün Koleksiyonum", "My Product Collection")}</Text><Text style={s.rowSubtitle}>Kaydettiğin ve favorilediğin ürünler</Text></View><Text style={s.arrow}>›</Text>
    </TouchableOpacity>
    <TouchableOpacity style={s.cta} onPress={()=>choose('skin')}><Text style={s.ctaText}>PRİZMA AI ile Danış</Text></TouchableOpacity>
    <Text style={s.disclaimer}>ⓘ AI hata yapabilir. Ürün içeriklerini ve kullanım talimatlarını kontrol et.</Text>

@@ -1,3 +1,4 @@
+import { localizeLabel, localize, getLanguage } from './language';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import RecommendationLink from './RecommendationLink';
@@ -40,7 +41,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
       setHistory(rows ? JSON.parse(rows) : []);
       setHistoryOpen(true);
     } catch {
-      setMessage('Öneri geçmişi açılamadı.');
+      setMessage(localize("Öneri geçmişi açılamadı.", "Could not open recommendation history."));
     }
   };
   const [followUp, setFollowUp] = useState('');
@@ -55,7 +56,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
     if (loading) return;
 
     if (!concern.trim()) {
-      setMessage('Önce neye ihtiyacın olduğunu yaz.');
+      setMessage(localize("Önce neye ihtiyacın olduğunu yaz.", "First, tell us what you need."));
       return;
     }
 
@@ -68,7 +69,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
     try {
       const { data, error } = await supabase.functions.invoke(
         'beauty-advisor',
-        { body: { category, concern: [concern.trim(),budget!=='Tümü'?'Bütçem: '+budget:''].filter(Boolean).join('. '),
+        { body: { language: getLanguage(),  category, concern: [concern.trim(),budget!=='Tümü'?'Bütçem: '+budget:''].filter(Boolean).join('. '),
           ...(reply && advice ? { history: [
             { role: 'user', text: concern.trim() },
             { role: 'assistant', text: advice.introduction },
@@ -87,7 +88,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
           } catch {}
         }
 
-        throw new Error(serverMessage || 'AI önerileri alınamadı.');
+        throw new Error(serverMessage || localize("AI önerileri alınamadı.", "Could not get recommendations."));
       }
 
       if (
@@ -95,7 +96,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
         typeof data.introduction !== 'string' ||
         !Array.isArray(data.products)
       ) {
-        throw new Error('Beklenmeyen bir AI yanıtı alındı.');
+        throw new Error(localize("Beklenmeyen bir AI yanıtı alındı.", "The AI returned an unexpected response."));
       }
 
       setAdvice(data as Advice);
@@ -108,14 +109,14 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
           { id: Date.now(), question, category, budget, advice: data }, ...previous,
         ].slice(0, 30)));
       } catch {
-        setMessage('Yanıt hazır. Öneri geçmişine kaydedilemedi.');
+        setMessage(localize("Yanıt hazır. Öneri geçmişine kaydedilemedi.", "Your reply is ready but could not be saved to recommendation history."));
       }
       setFollowUp('');
     } catch (error) {
       setMessage(
         error instanceof Error
           ? error.message
-          : 'Bir sorun oluştu. Tekrar dene.'
+          : localize("Bir sorun oluştu. Tekrar dene.", "Something went wrong. Try again.")
       );
     } finally {
       setLoading(false);
@@ -143,9 +144,9 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
       if (error) throw error;
 
       setSaved((previous) => [...previous, key]);
-      setMessage('✓ Ürün Bakım Koleksiyonum bölümüne kaydedildi.');
+      setMessage(localize("✓ Ürün Bakım Koleksiyonum bölümüne kaydedildi.", "✓ Product saved to My Product Collection."));
     } catch {
-      setMessage('Ürün kaydedilemedi. Tekrar deneyebilirsin.');
+      setMessage(localize("Ürün kaydedilemedi. Tekrar deneyebilirsin.", "Could not save the product. Try again."));
     } finally {
       setSaving(null);
     }
@@ -165,10 +166,10 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
         created.push(result.id);
       }
       setRoutineSaved(old=>[...old,...missing.map(p=>index+':'+p)]);
-      setRoutinePicker(null);setMessage('✓ Ürün seçtiğin rutinine eklendi.');
+      setRoutinePicker(null);setMessage(localize("✓ Ürün seçtiğin rutinine eklendi.", "✓ Product added to your selected routine."));
     }catch{
       for(const id of created)await removeRoutineItem(userId,id).catch(()=>{});
-      setMessage('Rutine eklenemedi. Tekrar deneyebilirsin.');
+      setMessage(localize("Rutine eklenemedi. Tekrar deneyebilirsin.", "Could not add it to your routine. Try again."));
     }finally{setSaving(null);}
   };
 
@@ -177,14 +178,14 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
     category==='hair'?['Nemlendirme','Saç Derisi','Yıpranma','Bukle Belirginliği','Hacim','Isı Koruması']:
     ['Günlük Makyaj','Ten Ürünleri','Dudak','Göz Makyajı','Kalıcılık','Doğal Görünüm'];
   return <><ScrollView style={{backgroundColor:'#FFFFFF'}} contentContainerStyle={v.content} keyboardShouldPersistTaps="handled">
-    <Text style={v.title}>Güzellik Danışmanı</Text>
-    <Text style={v.subtitle}>Cilt, saç ve makyaj ihtiyaçların için sana özel öneriler.</Text>
+    <Text style={v.title}>{localize("Güzellik Danışmanı", "Beauty Advisor")}</Text>
+    <Text style={v.subtitle}>{localize("Cilt, saç ve makyaj ihtiyaçların için sana özel öneriler.", "Personalized recommendations for skin, hair and makeup.")}</Text>
     <TouchableOpacity disabled={loading || saving !== null} onPress={() => void openHistory()} style={{paddingVertical:12}}>
-      <Text style={v.link}>Öneri Geçmişi ›</Text>
+      <Text style={v.link}>{localize("Öneri Geçmişi ›", "Recommendation History ›")}</Text>
     </TouchableOpacity>
     {historyOpen && <View>
-      <TouchableOpacity onPress={() => setHistoryOpen(false)}><Text style={v.link}>Geçmişi Kapat</Text></TouchableOpacity>
-      {history.length === 0 && <Text style={v.smallCaption}>Henüz kayıtlı önerin yok.</Text>}
+      <TouchableOpacity onPress={() => setHistoryOpen(false)}><Text style={v.link}>{localize("Geçmişi Kapat", "Close History")}</Text></TouchableOpacity>
+      {history.length === 0 && <Text style={v.smallCaption}>{localize("Henüz kayıtlı önerin yok.", "No saved recommendations yet.")}</Text>}
       {history.map(entry => <TouchableOpacity key={entry.id} style={{paddingVertical:12}} onPress={() => {
         setCategory(entry.category); setBudget(entry.budget); setConcern(entry.question.split('\n')[0]);
         setResultQuestion(entry.question); setAdvice(entry.advice); setSaved([]); setRoutineSaved([]);
@@ -194,43 +195,43 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
     <View style={v.categoryGrid}>
       {([['skin','bottle','Cilt Bakımı'],['hair','comb','Saç Bakımı'],['makeup','lipstick','Makyaj']] as const).map(([key,icon,label])=>
       <TouchableOpacity key={key} style={[v.categoryTile,category===key&&v.categoryTileActive]} onPress={()=>{setCategory(key);setConcern('');setAdvice(null);setFollowUp('');}} accessibilityRole="tab" accessibilityState={{selected:category===key}}>
-       <PrizmaLineIcon name={icon} size={29}/><Text style={[v.categoryLabel,category===key&&v.categoryLabelActive]}>{label}</Text>
+       <PrizmaLineIcon name={icon} size={29}/><Text style={[v.categoryLabel,category===key&&v.categoryLabelActive]}>{localizeLabel(label)}</Text>
       </TouchableOpacity>)}
     </View>
     <View style={v.profileCard}>
       <PrizmaLineIcon name="profile" size={27}/>
-      <View style={{flex:1}}><Text style={v.profileTitle}>Güzellik Profilin</Text><Text style={v.profileDescription}>İhtiyaçlarına göre rehberli öneriler keşfet.</Text></View>
+      <View style={{flex:1}}><Text style={v.profileTitle}>{localize("Güzellik Profilin", "Your Beauty Profile")}</Text><Text style={v.profileDescription}>{localize("İhtiyaçlarına göre rehberli öneriler keşfet.", "Explore recommendations tailored to your needs.")}</Text></View>
     </View>
     {!advice&&<>
-      <Text style={v.sectionTitle}>Bugün neye ihtiyacın var?</Text>
-      <Text style={v.smallCaption}>Bir konu seç veya kendi ihtiyacını anlat.</Text>
+      <Text style={v.sectionTitle}>{localize("Bugün neye ihtiyacın var?", "What do you need today?")}</Text>
+      <Text style={v.smallCaption}>{localize("Bir konu seç veya kendi ihtiyacını anlat.", "Choose a topic or describe what you need.")}</Text>
       <View style={v.needWrap}>{needs.map(need=><TouchableOpacity key={need} style={[v.needChip,concern===need&&v.needChipSelected]} onPress={()=>setConcern(need)}>
-        <Text style={[v.needText,concern===need&&v.needTextSelected]}>{need}</Text>
+        <Text style={[v.needText,concern===need&&v.needTextSelected]}>{localizeLabel(need)}</Text>
       </TouchableOpacity>)}</View>
-      <Text style={v.sectionTitle}>Bütçe Tercihin</Text>
-      <View style={v.needWrap}>{(['Tümü','500 TL altı','500–1000 TL','1000 TL üzeri'] as const).map(value=><TouchableOpacity key={value} onPress={()=>setBudget(value)} style={[v.needChip,budget===value&&v.needChipSelected]}><Text style={[v.needText,budget===value&&v.needTextSelected]}>{value}</Text></TouchableOpacity>)}</View>
-      <TextInput value={concern} onChangeText={setConcern} multiline maxLength={300} style={v.input} placeholder="İhtiyacını biraz daha anlatabilirsin..." placeholderTextColor="#8B858E"/>
-      <TouchableOpacity onPress={()=>{void analyze();}} disabled={loading||!concern.trim()} style={v.primary}>{loading?<ActivityIndicator color="#69318A"/>:<Text style={v.primaryText}>Önerilerimi Gör  →</Text>}</TouchableOpacity>
+      <Text style={v.sectionTitle}>{localize("Bütçe Tercihin", "Your Budget")}</Text>
+      <View style={v.needWrap}>{(['Tümü','500 TL altı','500–1000 TL','1000 TL üzeri'] as const).map(value=><TouchableOpacity key={value} onPress={()=>setBudget(value)} style={[v.needChip,budget===value&&v.needChipSelected]}><Text style={[v.needText,budget===value&&v.needTextSelected]}>{localizeLabel(value)}</Text></TouchableOpacity>)}</View>
+      <TextInput value={concern} onChangeText={setConcern} multiline maxLength={300} style={v.input} placeholder={localize("İhtiyacını biraz daha anlatabilirsin...", "Tell us a little more about what you need...")} placeholderTextColor="#8B858E"/>
+      <TouchableOpacity onPress={()=>{void analyze();}} disabled={loading||!concern.trim()} style={v.primary}>{loading?<ActivityIndicator color="#69318A"/>:<Text style={v.primaryText}>{localize("Önerilerimi Gör  →", "See My Recommendations →")}</Text>}</TouchableOpacity>
     </>}
     {!!message&&<Text style={v.feedback}>{message}</Text>}
     {advice&&<View>
-      <View style={v.resultHeading}><Text style={v.sectionTitle}>Bugün Sana Önerilerim</Text><TouchableOpacity onPress={()=>{setAdvice(null);setFollowUp('');}}><Text style={v.link}>Yeni Arama ›</Text></TouchableOpacity></View>
+      <View style={v.resultHeading}><Text style={v.sectionTitle}>{localize("Bugün Sana Önerilerim", "Today’s Recommendations")}</Text><TouchableOpacity onPress={()=>{setAdvice(null);setFollowUp('');}}><Text style={v.link}>{localize("Yeni Arama ›", "New Search ›")}</Text></TouchableOpacity></View>
       <View style={v.userBubble}><Text style={v.userBubbleText}>{resultQuestion}</Text></View>
       <View style={v.adviceBubble}><Text style={v.link}>PRİZMA</Text><Text style={v.smallCaption}>{advice.introduction}</Text></View>
       {advice.products.length === 0 && <>
         <TextInput style={v.input} value={followUp} onChangeText={setFollowUp} multiline maxLength={300}
-          placeholder="Yanıtını yaz…" accessibilityLabel="Danışmanın sorusuna yanıt" />
+          placeholder={localize("Yanıtını yaz…", "Write your reply…")} accessibilityLabel="Danışmanın sorusuna yanıt" />
         <TouchableOpacity style={[v.primary, { opacity: loading || !followUp.trim() ? 0.5 : 1 }]}
           disabled={loading || !followUp.trim()} onPress={() => void analyze(followUp.trim())}>
-          {loading ? <ActivityIndicator color="#69318A"/> : <Text style={v.primaryText}>Yanıtı Gönder</Text>}
+          {loading ? <ActivityIndicator color="#69318A"/> : <Text style={v.primaryText}>{localize("Yanıtı Gönder", "Send Reply")}</Text>}
         </TouchableOpacity>
       </>}
       {advice.products.map((p,i)=><View key={p.name+i} style={v.productCard}>
         <RecommendationLink name={p.name} brand={p.brand}/>
           <View style={{flex:2}}><Text style={v.productBrand}>{p.brand}</Text><Text style={v.productName}>{p.name}</Text><Text style={v.productReason} numberOfLines={3}>{p.reason}</Text></View>
         <View style={v.productActions}>
-          <TouchableOpacity style={v.outline} disabled={saving!==null||saved.includes(String(i))} onPress={()=>{void saveProduct(p,i);}}><Text style={v.outlineText}>{saved.includes(String(i))?'✓ Koleksiyonda':'Koleksiyona Ekle'}</Text></TouchableOpacity>
-          <TouchableOpacity style={v.fill} disabled={saving!==null} onPress={()=>setRoutinePicker(i)}><Text style={v.fillText}>Rutine Ekle</Text></TouchableOpacity>
+          <TouchableOpacity style={v.outline} disabled={saving!==null||saved.includes(String(i))} onPress={()=>{void saveProduct(p,i);}}><Text style={v.outlineText}>{saved.includes(String(i))?'✓ Koleksiyonda':localize("Koleksiyona Ekle", "Add to Collection")}</Text></TouchableOpacity>
+          <TouchableOpacity style={v.fill} disabled={saving!==null} onPress={()=>setRoutinePicker(i)}><Text style={v.fillText}>{localize("Rutine Ekle", "Add to Routine")}</Text></TouchableOpacity>
         </View>
 
         <TouchableOpacity onPress={()=>setExpandedRecommendation(expandedRecommendation===i?null:i)} style={v.accordion}><Text style={v.accordionText}>Neden önerildi? {expandedRecommendation===i?'⌃':'⌄'}</Text></TouchableOpacity>
@@ -243,7 +244,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
   <Text style={v.sheetTitle}>Hangi rutinine ekleyelim?</Text>
   <Text style={v.smallCaption}>Ürünün kullanım talimatlarını kontrol et.</Text>
   {(['Sabah','Akşam','Her İkisi'] as const).map(period=><TouchableOpacity key={period} style={v.sheetOption} disabled={saving!==null} onPress={()=>{const index=routinePicker;if(index!==null&&advice?.products[index])void saveToRoutine(advice.products[index],index,period);}}><Text style={v.sheetOptionLabel}>{period}</Text><Text style={v.sheetOptionArrow}>›</Text></TouchableOpacity>)}
-  <TouchableOpacity style={v.sheetCancel} onPress={()=>setRoutinePicker(null)}><Text style={v.sheetCancelText}>Vazgeç</Text></TouchableOpacity>
+  <TouchableOpacity style={v.sheetCancel} onPress={()=>setRoutinePicker(null)}><Text style={v.sheetCancelText}>{localize("Vazgeç", "Cancel")}</Text></TouchableOpacity>
   </View></View></Modal></>;
 }
 

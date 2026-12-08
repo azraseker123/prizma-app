@@ -1,3 +1,4 @@
+import { localize, setLanguage, useLanguage } from './language';
 import React, { useEffect, useRef, useState } from 'react';
 import * as ExpoLinking from 'expo-linking';
 import {
@@ -32,6 +33,7 @@ const COLORS = {
 };
 
 export default function AuthScreen() {
+  const language = useLanguage();
   const [mode, setMode] = useState<ScreenMode>('welcome');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -55,8 +57,8 @@ export default function AuthScreen() {
 
     if (!cleanEmail || !password) {
       Alert.alert(
-        'Eksik bilgi',
-        'Lütfen e-posta adresini ve şifreni gir.'
+        localize("Eksik bilgi", "Missing information"),
+        localize("Lütfen e-posta adresini ve şifreni gir.", "Enter your email address and password.")
       );
       return;
     }
@@ -64,16 +66,16 @@ export default function AuthScreen() {
     if (mode === 'register') {
       if (password.length < 6) {
         Alert.alert(
-          'Şifre çok kısa',
-          'Şifren en az 6 karakter olmalı.'
+          localize("Şifre çok kısa", "Password too short"),
+          localize("Şifren en az 6 karakter olmalı.", "Use at least 6 characters.")
         );
         return;
       }
 
       if (password !== confirmPassword) {
         Alert.alert(
-          'Şifreler uyuşmuyor',
-          'Lütfen şifrelerini kontrol et.'
+          localize("Şifreler uyuşmuyor", "Passwords do not match"),
+          localize("Lütfen şifrelerini kontrol et.", "Check both passwords.")
         );
         return;
       }
@@ -99,15 +101,15 @@ export default function AuthScreen() {
 
         if (!data.session) {
           Alert.alert(
-            'E-postanı kontrol et 💌',
-            'Kaydını tamamlamak için e-postana gelen doğrulama bağlantısına tıkla.'
+            localize("E-postanı kontrol et 💌", "Check your email"),
+            localize("Kaydını tamamlamak için e-postana gelen doğrulama bağlantısına tıkla.", "Open the verification link in your email to finish signing up.")
           );
         }
       }
     } catch (error: any) {
       Alert.alert(
-        'İşlem tamamlanamadı',
-        error?.message || 'Lütfen tekrar dene.'
+        localize("İşlem tamamlanamadı", "Unable to continue"),
+        error?.message || localize("Lütfen tekrar dene.", "Please try again.")
       );
     } finally {
       setLoading(false);
@@ -126,7 +128,7 @@ export default function AuthScreen() {
       if(!data?.url)throw new Error('Google giriş bağlantısı oluşturulamadı.');
       await Linking.openURL(data.url);
     }catch(error:any){
-      Alert.alert('Google girişi açılamadı',error?.message||'Google bağlantısı kontrol edilmeli.');
+      Alert.alert(localize("Google girişi açılamadı", "Unable to open Google sign-in"),error?.message||localize("Google bağlantısı kontrol edilmeli.", "Check your Google connection."));
     }finally{setLoading(false);}
   };
   useEffect(()=>{
@@ -139,7 +141,7 @@ export default function AuthScreen() {
         const params=new URLSearchParams(hash);
         const access_token=params.get('access_token'),refresh_token=params.get('refresh_token');
         if(access_token&&refresh_token){const {error}=await supabase.auth.setSession({access_token,refresh_token});if(error)throw error;}
-      }catch(error:any){Alert.alert('Google oturumu açılamadı',error?.message||'Tekrar deneyebilirsin.');}
+      }catch(error:any){Alert.alert(localize("Google oturumu açılamadı", "Unable to sign in with Google"),error?.message||localize("Tekrar deneyebilirsin.", "Please try again."));}
     };
     const subscription=Linking.addEventListener('url',event=>{void process(event.url);});
     void Linking.getInitialURL().then(url=>{if(url)void process(url);});
@@ -151,8 +153,8 @@ export default function AuthScreen() {
 
     if (!cleanEmail) {
       Alert.alert(
-        'E-posta gerekli',
-        'Şifre sıfırlama bağlantısını gönderebilmemiz için e-posta adresini gir.'
+        localize("E-posta gerekli", "Email required"),
+        localize("Şifre sıfırlama bağlantısını gönderebilmemiz için e-posta adresini gir.", "Enter your email address to receive a reset link.")
       );
       return;
     }
@@ -170,15 +172,15 @@ export default function AuthScreen() {
       if (error) throw error;
 
       Alert.alert(
-        'E-postanı kontrol et 💌',
-        'Bu adrese kayıtlı bir hesap varsa şifre sıfırlama bağlantısı gönderilecektir.'
+        localize("E-postanı kontrol et 💌", "Check your email"),
+        localize("Bu adrese kayıtlı bir hesap varsa şifre sıfırlama bağlantısı gönderilecektir.", "If an account exists for this address, you’ll receive a reset link.")
       );
 
       changeMode('login');
     } catch (error: any) {
       Alert.alert(
-        'İşlem tamamlanamadı',
-        error?.message || 'Lütfen tekrar dene.'
+        localize("İşlem tamamlanamadı", "Unable to continue"),
+        error?.message || localize("Lütfen tekrar dene.", "Please try again.")
       );
     } finally {
       setLoading(false);
@@ -230,7 +232,7 @@ export default function AuthScreen() {
                 changeMode(isReset ? 'login' : 'welcome')
               }
             >
-              <Text style={styles.backText}>‹  Geri</Text>
+              <Text style={styles.backText}>{localize("‹  Geri", "‹ Back")}</Text>
             </TouchableOpacity>
           )}
 
@@ -255,20 +257,17 @@ export default function AuthScreen() {
             />
           </View>
 
+          <TouchableOpacity accessibilityRole="button" onPress={() => setLanguage(language === "tr" ? "en" : "tr")} style={{padding:12}}><Text style={styles.backText}>{language === "tr" ? "English" : "Türkçe"}</Text></TouchableOpacity>
           {isWelcome ? (
             <View style={styles.welcomeActions}>
-              <Text style={styles.welcomeDescription}>
-                Stilini keşfet. Güzelliğini yansıt.
-              </Text>
+              <Text style={styles.welcomeDescription}>{localize("Stilini keşfet. Güzelliğini yansıt.", "Discover your style. Express your beauty.")}</Text>
 
               <TouchableOpacity
                 style={styles.primaryButton}
                 onPress={() => changeMode('login')}
                 activeOpacity={0.85}
               >
-                <Text style={styles.primaryButtonText}>
-                  Giriş Yap
-                </Text>
+                <Text style={styles.primaryButtonText}>{localize("Giriş Yap", "Sign in")}</Text>
 
                 <Text style={styles.primaryArrow}>→</Text>
               </TouchableOpacity>
@@ -278,37 +277,32 @@ export default function AuthScreen() {
                 onPress={() => changeMode('register')}
                 activeOpacity={0.85}
               >
-                <Text style={styles.outlineButtonText}>
-                  Hesap Oluştur
-                </Text>
+                <Text style={styles.outlineButtonText}>{localize("Hesap Oluştur", "Create account")}</Text>
               </TouchableOpacity>
 
               <Text style={styles.legalText}>
-                Devam ederek Kullanım Şartları'nı ve
-                {'\n'}Gizlilik Politikası'nı kabul etmiş olursun.
+                {localize("Devam ederek Kullanım Şartları'nı ve Gizlilik Politikası'nı kabul etmiş olursun.", "By continuing, you agree to the Terms of Use and Privacy Policy.")}
               </Text>
             </View>
           ) : (
             <View style={styles.form}>
               <Text style={styles.formTitle}>
                 {isReset
-                  ? 'Şifreni yenile'
+                  ? localize("Şifreni yenile", "Reset your password")
                   : isLogin
-                    ? 'Tekrar hoş geldin'
-                    : 'Aramıza katıl'}
+                    ? localize("Tekrar hoş geldin", "Welcome back")
+                    : localize("Aramıza katıl", "Join PRİZMA")}
               </Text>
 
               <Text style={styles.formSubtitle}>
                 {isReset
-                  ? 'E-posta adresine şifre sıfırlama bağlantısı gönderelim.'
+                  ? localize("E-posta adresine şifre sıfırlama bağlantısı gönderelim.", "We’ll email you a password reset link.")
                   : isLogin
-                    ? 'Stil ve güzellik dünyan seni bekliyor.'
-                    : 'PRİZMA yolculuğun burada başlıyor.'}
+                    ? localize("Stil ve güzellik dünyan seni bekliyor.", "Your style and beauty space is waiting.")
+                    : localize("PRİZMA yolculuğun burada başlıyor.", "Your PRİZMA journey starts here.")}
               </Text>
 
-              <Text style={styles.inputLabel}>
-                E-posta adresi
-              </Text>
+              <Text style={styles.inputLabel}>{localize("E-posta adresi", "Email address")}</Text>
 
               <TextInput
                 style={styles.input}
@@ -324,17 +318,15 @@ export default function AuthScreen() {
 
               {!isReset && (
                 <>
-                  <Text style={styles.inputLabel}>
-                    Şifre
-                  </Text>
+                  <Text style={styles.inputLabel}>{localize("Şifre", "Password")}</Text>
 
                   <View style={styles.passwordContainer}>
                     <TextInput
                       style={styles.passwordInput}
                       placeholder={
                         isRegister
-                          ? 'En az 6 karakter'
-                          : 'Şifreni gir'
+                          ? localize("En az 6 karakter", "At least 6 characters")
+                          : localize("Şifreni gir", "Enter your password")
                       }
                       placeholderTextColor="#AAA6C6"
                       value={password}
@@ -355,20 +347,18 @@ export default function AuthScreen() {
                       }
                     >
                       <Text style={styles.eyeText}>
-                        {showPassword ? 'Gizle' : 'Göster'}
+                        {showPassword ? localize("Gizle", "Hide") : localize("Göster", "Show")}
                       </Text>
                     </TouchableOpacity>
                   </View>
 
                   {isRegister && (
                     <>
-                      <Text style={styles.inputLabel}>
-                        Şifre tekrar
-                      </Text>
+                      <Text style={styles.inputLabel}>{localize("Şifre tekrar", "Confirm password")}</Text>
 
                       <TextInput
                         style={styles.input}
-                        placeholder="Şifreni tekrar gir"
+                        placeholder={localize("Şifreni tekrar gir", "Re-enter your password")}
                         placeholderTextColor="#AAA6C6"
                         value={confirmPassword}
                         onChangeText={setConfirmPassword}
@@ -386,7 +376,7 @@ export default function AuthScreen() {
                       onPress={() => changeMode('reset')}
                     >
                       <Text style={styles.forgotText}>
-                        Şifremi unuttum
+                        {localize("Şifremi unuttum", "Forgot password?")}
                       </Text>
                     </TouchableOpacity>
                   )}
@@ -412,10 +402,10 @@ export default function AuthScreen() {
                   <>
                     <Text style={styles.primaryButtonText}>
                       {isReset
-                        ? 'Bağlantı Gönder'
+                        ? localize("Bağlantı Gönder", "Send link")
                         : isLogin
-                          ? 'Giriş Yap'
-                          : 'Hesap Oluştur'}
+                          ? localize("Giriş Yap", "Sign in")
+                          : localize("Hesap Oluştur", "Create account")}
                     </Text>
 
                     <Text style={styles.primaryArrow}>→</Text>
@@ -424,7 +414,7 @@ export default function AuthScreen() {
               </TouchableOpacity>
 
               {!isReset&&<TouchableOpacity style={styles.googleButton} disabled={loading} onPress={()=>{void handleGoogleLogin();}} accessibilityRole="button">
-                <Text style={styles.googleGlyph}>G</Text><Text style={styles.googleButtonLabel}>Google ile Devam Et</Text>
+                <Text style={styles.googleGlyph}>G</Text><Text style={styles.googleButtonLabel}>{localize("Google ile Devam Et", "Continue with Google")}</Text>
               </TouchableOpacity>}
               <TouchableOpacity
                 style={styles.switchButton}
@@ -441,16 +431,16 @@ export default function AuthScreen() {
               >
                 <Text style={styles.switchText}>
                   {isReset
-                    ? '← Giriş ekranına dön'
+                    ? localize("← Giriş ekranına dön", "← Back to sign in")
                     : isLogin
-                      ? 'Hesabın yok mu? '
-                      : 'Zaten hesabın var mı? '}
+                      ? localize("Hesabın yok mu? ", "New here? ")
+                      : localize("Zaten hesabın var mı? ", "Already have an account? ")}
 
                   {!isReset && (
                     <Text style={styles.switchHighlight}>
                       {isLogin
-                        ? 'Hesap oluştur'
-                        : 'Giriş yap'}
+                        ? localize("Hesap oluştur", "Create account")
+                        : localize("Giriş yap", "Sign in")}
                     </Text>
                   )}
                 </Text>

@@ -1,3 +1,4 @@
+import { localize, useLanguage } from './language';
 import PrizmaBeautyV2 from './PrizmaBeautyV2';
 import PrizmaNavIcon from './PrizmaNavIcon';
 import PrizmaHomeV2 from './PrizmaHomeV2';
@@ -97,7 +98,10 @@ function EditorialCard({
   );
 }
 
+const englishNavigation: Record<string, string> = {"Ana Sayfa": "Home", "Gardırop": "Wardrobe", "PRİZMA AI": "PRİZMA AI", "Güzellik": "Beauty", "Profil": "Profile"};
+
 export default function App() {
+  useLanguage();
 
   const [logoutVisible, setLogoutVisible] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
@@ -834,7 +838,7 @@ export default function App() {
                   active && styles.tabLabelActive,
                 ]}
               >
-                {item.name}
+                {localize(item.name, englishNavigation[item.name] ?? item.name)}
               </Text>
             </TouchableOpacity>
           );

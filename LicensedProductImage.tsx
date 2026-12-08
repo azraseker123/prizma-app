@@ -1,3 +1,4 @@
+import { localize } from './language';
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { PRIZMA } from './prizmaTheme';
@@ -17,7 +18,7 @@ export default function LicensedProductImage({ url, licenseStatus, alt, height =
   if (!approved) {
     return <View style={[styles.placeholder, { height }]} accessibilityLabel={alt + ' için lisanslı görsel bulunmuyor'}>
       <Text style={styles.icon}>▢</Text>
-      <Text style={styles.caption}>Ürün Görseli</Text>
+      <Text style={styles.caption}>{localize("Ürün Görseli", "Product Image")}</Text>
     </View>;
   }
   return <Image source={{ uri: url! }} style={[styles.image, { height }]} resizeMode="contain" accessibilityLabel={alt}/>;

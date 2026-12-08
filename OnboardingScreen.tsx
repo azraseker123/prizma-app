@@ -1,3 +1,4 @@
+import { localize } from './language';
 import SkinTypeGuide from './SkinTypeGuide';
 import UndertoneGuide from './UndertoneGuide';
 import React, { useState } from 'react';
@@ -671,7 +672,7 @@ export default function OnboardingScreen({
               style={styles.next}
               onPress={() => setUndertoneGuideOpen(false)}
             >
-              <Text style={styles.nextText}>Anladım </Text>
+              <Text style={styles.nextText}>{localize("Anladım", "Got it")}</Text>
             </TouchableOpacity>
           </ScrollView>
         </SafeAreaView>
@@ -698,7 +699,7 @@ export default function OnboardingScreen({
               style={styles.next}
               onPress={() => setGuideOpen(false)}
             >
-              <Text style={styles.nextText}>Anladım </Text>
+              <Text style={styles.nextText}>{localize("Anladım", "Got it")}</Text>
             </TouchableOpacity>
           </ScrollView>
         </SafeAreaView>

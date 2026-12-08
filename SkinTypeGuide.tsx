@@ -1,3 +1,4 @@
+import { localize } from './language';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
@@ -18,7 +19,7 @@ export default function SkinTypeGuide() {
   return (
     <View style={styles.container}>
       <Text style={styles.brand}>PRİZMA  SKIN GUIDE</Text>
-      <Text style={styles.heading}>Cilt Tipini Keşfet</Text>
+      <Text style={styles.heading}>{localize("Cilt Tipini Keşfet", "Discover Your Skin Type")}</Text>
       <Text style={styles.subtitle}>3 basit adımda cildini daha iyi tanı.</Text>
 
       <View style={styles.steps}>

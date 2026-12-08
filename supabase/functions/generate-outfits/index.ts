@@ -1,3 +1,4 @@
+import { withLocalizedErrors } from "../_shared/localized-response.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -23,7 +24,7 @@ type Item = {
   notes: string | null;
 };
 
-Deno.serve(async (req) => {
+Deno.serve(withLocalizedErrors(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: cors });
   }
@@ -234,7 +235,7 @@ Deno.serve(async (req) => {
     }));
 
     const instruction = `
-Sen PRİZMA uygulamasının Türkçe stil danışmanısın.
+Sen PRİZMA uygulamasının ${body.language === "en" ? "İngilizce" : "Türkçe"} stil danışmanısın.
 
 Kullanıcının etkinliği:
 ${occasion}
@@ -278,7 +279,7 @@ Kurallar:
 - Bir kombinin içinde aynı ID tekrarlanamaz.
 - Kombinleri yalnızca farklı sırayla tekrar etme.
 - Uygun kombin oluşturulamıyorsa boş outfits dizisi döndür.
-- Açıklamalar kısa, doğal ve Türkçe olsun.
+- Açıklamalar kısa, doğal ve ${body.language === "en" ? "İngilizce" : "Türkçe"} olsun. Kombin başlıkları da aynı dilde olsun.
 - Yalnızca istenen JSON biçiminde cevap ver.
 `;
 
@@ -405,4 +406,4 @@ Kurallar:
       error: "Kombin oluşturulurken sunucu hatası oluştu.",
     }, 500);
   }
-});
+}));

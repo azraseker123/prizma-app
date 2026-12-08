@@ -1,3 +1,4 @@
+import { localize } from './language';
 import SkinTypeGuide from './SkinTypeGuide';
 import React, { useEffect, useState } from 'react';
 import {
@@ -122,7 +123,7 @@ export default function SkinAnalysisScreen({ userId }: Props) {
       contentContainerStyle={styles.content}
     >
       <Text style={styles.eyebrow}>PRİZMA BEAUTY </Text>
-      <Text style={styles.title}>Cilt Profilim</Text>
+      <Text style={styles.title}>{localize("Cilt Profilim", "My Skin Profile")}</Text>
       <Text style={styles.description}>
         Cilt tipini ve hassasiyetini istediğin zaman güncelleyebilirsin.
       </Text>
@@ -138,7 +139,7 @@ export default function SkinAnalysisScreen({ userId }: Props) {
             style={styles.guideButton}
             onPress={() => setShowGuide(false)}
           >
-            <Text style={styles.guideButtonText}>Anladım </Text>
+            <Text style={styles.guideButtonText}>{localize("Anladım", "Got it")}</Text>
           </TouchableOpacity>
         </View>
       ) : (

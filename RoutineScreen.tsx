@@ -1,3 +1,4 @@
+import { getLanguage, localize } from './language';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
@@ -82,7 +83,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
       const selected = source === 'gallery' ? await selectBeautyPhoto() : await captureBeautyPhoto('routine');
       if (selected) setPhoto(selected);
     } catch (error) {
-      setFeedback(error instanceof Error ? error.message : 'Fotoğraf alınamadı.');
+      setFeedback(error instanceof Error ? error.message : localize("Fotoğraf alınamadı.", "Could not load the photo."));
     } finally { setPhotoBusy(false); }
   };
 
@@ -93,7 +94,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
   const makeTransparent = async () => {
     if (!photo || busy || photoBusy) return;
     setPhotoBusy(true);
-    setBackgroundRemoving(true);setFeedback('Arka plan kaldırılıyor...');
+    setBackgroundRemoving(true);setFeedback(localize("Arka plan kaldırılıyor...", "Removing background..."));
     try {
       const result = await removeBeautyBackground(photo);
       setPhoto(result);
@@ -137,7 +138,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
   };
   const removeEditedBackground=async()=>{
     if(!editingPhoto||photoBusy||busy)return;
-    setPhotoBusy(true);setBackgroundRemoving(true);setFeedback('Arka plan kaldırılıyor...');
+    setPhotoBusy(true);setBackgroundRemoving(true);setFeedback(localize("Arka plan kaldırılıyor...", "Removing background..."));
     try{const result=await removeBeautyBackground(editingPhoto);setEditingPhoto(result);setFeedback('✓ Arka plan kaldırıldı.');}
     catch(error){setFeedback(error instanceof Error?error.message:'Arka plan kaldırma başarısız.');}
     finally{setPhotoBusy(false);setBackgroundRemoving(false);}
@@ -156,7 +157,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
       setFeedback('Rutin adımı eklendi ');
     } catch (error) {
       if (uploadedPath) void deleteBeautyPhoto(uploadedPath).catch(() => {});
-      setFeedback(error instanceof Error ? error.message : 'Kaydedilemedi. Tekrar dene.');
+      setFeedback(error instanceof Error ? error.message : localize("Kaydedilemedi. Tekrar dene.", "Could not save. Try again."));
     } finally { setBusy(false); }
   };
 
@@ -178,7 +179,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
     setReviewBusy(true);setFeedback('');setReview(null);
     try{
       const {data,error}=await supabase.functions.invoke('review-routine',{
-        body:{category,period,steps:visibleItems.filter(x=>(x.category||'skin')===category).map(x=>x.title)},
+        body:{ language: getLanguage(), category,period,steps:visibleItems.filter(x=>(x.category||'skin')===category).map(x=>x.title)},
       });
       if(error)throw new Error('AI rutin değerlendirmesi alınamadı.');
       if(data?.error)throw new Error(data.error);
@@ -199,7 +200,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
       }else{
         await addRoutineItem(userId,{title:suggestion.title,period,category,source:'ai-suggestion',note:suggestion.reason});
         await refresh();
-        setFeedback('Öneri onayınla rutinine eklendi.');
+        setFeedback(localize("Öneri onayınla rutinine eklendi.", "The approved recommendation was added to your routine."));
       }
       setReview(old=>old?{...old,suggestions:old.suggestions.filter(x=>x!==suggestion)}:null);
     }catch{setFeedback('Adım eklenemedi.');}
@@ -225,7 +226,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
     <View style={s2.photoFrame}><Image source={{uri:photoUrls[item.id]}} resizeMode="cover" style={s2.itemPhoto}/></View>:
     <View style={s2.photoPlaceholder}><PrizmaLineIcon name="bottle" size={31} color="#69318A"/></View>;
   return <ScrollView style={{flex:1,backgroundColor:'#FFFFFF'}} contentContainerStyle={s2.page} keyboardShouldPersistTaps="handled">
-    <Text style={s2.title}>{editingSteps?'Rutini Düzenle':'Bakım Rutinim'}</Text>
+    <Text style={s2.title}>{editingSteps?'Rutini Düzenle':localize("Bakım Rutinim", "My Care Routine")}</Text>
     <View style={s2.periodBar}>
       {(['Sabah','Akşam'] as const).map(p=><TouchableOpacity key={p} onPress={()=>{setPeriod(p);setReview(null);}} accessibilityRole="tab" accessibilityState={{selected:period===p}} style={[s2.periodButton,period===p&&s2.periodSelected]}>
         <Text style={[s2.periodLabel,period===p&&s2.periodLabelSelected]}>{p} {p==='Sabah'?'☼':'☾'}</Text>
@@ -233,11 +234,11 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
     </View>
     {!editingSteps?<>
       <View style={s2.progressCard}>
-        <View style={s2.progressLine}><Text style={s2.progressTitle}>{period} Rutinim</Text><Text style={s2.progressCount}>{completedCount} / {visibleItems.length} tamamlandı</Text></View>
+        <View style={s2.progressLine}><Text style={s2.progressTitle}>{localize(period + " Rutinim", period === "Sabah" ? "My Morning Routine" : "My Evening Routine")}</Text><Text style={s2.progressCount}>{localize(`${completedCount} / ${visibleItems.length} tamamlandı`, `${completedCount} / ${visibleItems.length} complete`)}</Text></View>
         <View style={s2.progressTrack}><View style={[s2.progressFill,{width:`${completionPercent}%` as `${number}%`}]}/></View>
       </View>
       <View style={s2.stepList}>
-        {visibleItems.length===0&&<View style={s2.empty}><Text style={s2.emptyTitle}>Henüz bir bakım adımı eklenmedi.</Text><Text style={s2.muted}>Rutini Düzenle'den ilk ürününü ekle.</Text></View>}
+        {visibleItems.length===0&&<View style={s2.empty}><Text style={s2.emptyTitle}>{localize("Henüz bir bakım adımı eklenmedi.", "No routine steps yet.")}</Text><Text style={s2.muted}>Rutini Düzenle'den ilk ürününü ekle.</Text></View>}
         {visibleItems.map(item=><View key={item.id} style={s2.stepRow}><TouchableOpacity hitSlop={8} accessibilityRole="checkbox" accessibilityState={{checked:completedIds.includes(item.id)}} onPress={()=>toggleCompleted(item.id)}>
           <View style={[s2.check,completedIds.includes(item.id)&&s2.checked]}><Text style={s2.checkMark}>{completedIds.includes(item.id)?'✓':''}</Text></View></TouchableOpacity>
           {preview(item)}
@@ -245,10 +246,10 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
           <TouchableOpacity accessibilityRole="button" accessibilityLabel={item.title + " seçenekleri"} hitSlop={8} onPress={()=>setEditingSteps(true)}><Text style={s2.stepMenu}>···</Text></TouchableOpacity>
         </View>)}
       </View>
-      <TouchableOpacity onPress={()=>setEditingSteps(true)} style={s2.primary}><Text style={s2.primaryLabel}>✎  Rutini Düzenle</Text></TouchableOpacity>
+      <TouchableOpacity onPress={()=>setEditingSteps(true)} style={s2.primary}><Text style={s2.primaryLabel}>{localize("✎  Rutini Düzenle", "✎ Edit Routine")}</Text></TouchableOpacity>
       <Text style={s2.disclaimer}>ⓘ PRİZMA AI tarafından oluşturulan rutinlerde hata olabilir. Ürün talimatlarını kontrol et.</Text>
     </>:<>
-      <Text style={s2.editDescription}>Adımları düzenle, sırala veya yeni ürün ekle.</Text>
+      <Text style={s2.editDescription}>{localize("Adımları düzenle, sırala veya yeni ürün ekle.", "Edit, reorder or add steps to your routine.")}</Text>
       <View style={s2.stepList}>
         {visibleItems.map((item,index)=><View key={item.id} style={s2.editRow}>
           <View style={s2.sortButtons}>
@@ -263,24 +264,24 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
       {editingImageId&&<View style={s2.editorBox}>
         <Text style={s2.boxTitle}>Ürün Fotoğrafını Düzenle</Text>
         {(editingPhoto?.uri||photoUrls[editingImageId])?<Image source={{uri:editingPhoto?.uri||photoUrls[editingImageId]}} resizeMode="contain" style={s2.editImagePreview}/>:<Text style={s2.muted}>Bu ürün için henüz fotoğraf yok.</Text>}
-        <View style={s2.photoActions}><TouchableOpacity style={s2.photoAction} onPress={()=>{void selectEditedPhoto('gallery');}}><Text style={s2.actionLabel}>Galeriden Seç</Text></TouchableOpacity>
+        <View style={s2.photoActions}><TouchableOpacity style={s2.photoAction} onPress={()=>{void selectEditedPhoto('gallery');}}><Text style={s2.actionLabel}>{localize("Galeriden Seç", "Choose from Gallery")}</Text></TouchableOpacity>
           <TouchableOpacity style={s2.photoAction} onPress={()=>{void selectEditedPhoto('camera');}}><Text style={s2.actionLabel}>Kamera</Text></TouchableOpacity>
-          {!!editingPhoto&&<TouchableOpacity style={s2.photoAction} disabled={photoBusy} onPress={()=>{void removeEditedBackground();}}><Text style={s2.actionLabel}>{backgroundRemoving?'Arka plan kaldırılıyor...':'Arka Planı Kaldır'}</Text></TouchableOpacity>}
+          {!!editingPhoto&&<TouchableOpacity style={s2.photoAction} disabled={photoBusy} onPress={()=>{void removeEditedBackground();}}><Text style={s2.actionLabel}>{backgroundRemoving?localize("Arka plan kaldırılıyor...", "Removing background..."):localize("Arka Planı Kaldır", "Remove Background")}</Text></TouchableOpacity>}
         </View>
         {!!editingPhoto&&<TouchableOpacity style={s2.secondary} disabled={busy||photoBusy} onPress={()=>{void saveEditedImage();}}><Text style={s2.secondaryLabel}>Fotoğrafı Kaydet</Text></TouchableOpacity>}
-        {!!items.find(x=>x.id===editingImageId)?.imagePath&&<TouchableOpacity style={s2.outline} disabled={busy||photoBusy} onPress={()=>{void clearEditedImage();}}><Text style={s2.outlineText}>Fotoğrafı Kaldır</Text></TouchableOpacity>}
-        <TouchableOpacity style={s2.cancel} onPress={()=>{setEditingImageId(null);setEditingPhoto(null);}}><Text style={s2.muted}>Vazgeç</Text></TouchableOpacity>
+        {!!items.find(x=>x.id===editingImageId)?.imagePath&&<TouchableOpacity style={s2.outline} disabled={busy||photoBusy} onPress={()=>{void clearEditedImage();}}><Text style={s2.outlineText}>{localize("Fotoğrafı Kaldır", "Remove Photo")}</Text></TouchableOpacity>}
+        <TouchableOpacity style={s2.cancel} onPress={()=>{setEditingImageId(null);setEditingPhoto(null);}}><Text style={s2.muted}>{localize("Vazgeç", "Cancel")}</Text></TouchableOpacity>
       </View>}
-      {renameStepId&&<View style={s2.editorBox}><Text style={s2.boxTitle}>Adımın Adı</Text><TextInput style={s2.input} value={renameDraft} onChangeText={setRenameDraft} maxLength={100}/><TouchableOpacity style={s2.outline} onPress={()=>{void saveStepTitle();}}><Text style={s2.outlineText}>Adı Kaydet</Text></TouchableOpacity><TouchableOpacity onPress={()=>setRenameStepId(null)} style={s2.cancel}><Text style={s2.muted}>Vazgeç</Text></TouchableOpacity></View>}
+      {renameStepId&&<View style={s2.editorBox}><Text style={s2.boxTitle}>Adımın Adı</Text><TextInput style={s2.input} value={renameDraft} onChangeText={setRenameDraft} maxLength={100}/><TouchableOpacity style={s2.outline} onPress={()=>{void saveStepTitle();}}><Text style={s2.outlineText}>{localize("Adı Kaydet", "Save Name")}</Text></TouchableOpacity><TouchableOpacity onPress={()=>setRenameStepId(null)} style={s2.cancel}><Text style={s2.muted}>{localize("Vazgeç", "Cancel")}</Text></TouchableOpacity></View>}
       <View style={s2.editorBox}>
-        <Text style={s2.boxTitle}>+ Ürün Ekle</Text>
+        <Text style={s2.boxTitle}>{localize("+ Ürün Ekle", "+ Add Product")}</Text>
         <TextInput value={title} onChangeText={setTitle} maxLength={100} style={s2.input} placeholder="Örn. Temizleyici veya nemlendirici" placeholderTextColor="#888"/>
         <View style={s2.categoryRow}>{categories.map(c=><TouchableOpacity onPress={()=>setCategory(c.key)} style={[s2.categoryChip,category===c.key&&s2.categorySelected]} key={c.key}><Text style={[s2.categoryText,category===c.key&&s2.categoryActiveText]}>{c.label}</Text></TouchableOpacity>)}</View>
         {photo&&<Image source={{uri:photo.uri}} resizeMode="contain" style={s2.newPhoto}/>}
         <View style={s2.photoActions}>
           <TouchableOpacity onPress={()=>{void choosePhoto('gallery');}} style={s2.photoAction}><PrizmaLineIcon name="image" size={22}/><Text style={s2.actionLabel}>Galeri</Text></TouchableOpacity>
           <TouchableOpacity onPress={()=>{void choosePhoto('camera');}} style={s2.photoAction}><PrizmaLineIcon name="camera" size={22}/><Text style={s2.actionLabel}>Kamera</Text></TouchableOpacity>
-          {!!photo&&<TouchableOpacity onPress={()=>{void makeTransparent();}} style={s2.photoAction}><Text style={s2.actionLabel}>{backgroundRemoving?'Arka plan kaldırılıyor...':'Arka Planı Kaldır'}</Text></TouchableOpacity>}
+          {!!photo&&<TouchableOpacity onPress={()=>{void makeTransparent();}} style={s2.photoAction}><Text style={s2.actionLabel}>{backgroundRemoving?localize("Arka plan kaldırılıyor...", "Removing background..."):localize("Arka Planı Kaldır", "Remove Background")}</Text></TouchableOpacity>}
         </View>
         <TouchableOpacity style={s2.secondary} disabled={!title.trim()||busy||photoBusy} onPress={()=>{void add();}}><Text style={s2.secondaryLabel}>{busy?'Ekleniyor...':'+ Ürünü Rutinime Ekle'}</Text></TouchableOpacity>
       </View>
@@ -290,7 +291,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
       <TouchableOpacity style={s2.primary} onPress={()=>{setEditingSteps(false);setReview(null);}}><Text style={s2.primaryLabel}>Kaydet ve Rutine Dön</Text></TouchableOpacity>
     </>}
     {!!feedback&&<Text accessibilityRole="alert" style={s2.feedback}>{feedback}</Text>}
-    <Text style={s2.storageNote}>Rutinler bu cihazda saklanır; uygulamayı silersen kayıtlar kaybolabilir.</Text>
+    <Text style={s2.storageNote}>{localize("Rutinler bu cihazda saklanır; uygulamayı silersen kayıtlar kaybolabilir.", "Routines are stored on this device. Uninstalling the app may remove them.")}</Text>
   </ScrollView>;
 }
 

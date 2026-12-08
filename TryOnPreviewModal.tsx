@@ -1,3 +1,4 @@
+import { localize } from './language';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { readTryOnPhoto } from './TryOnPhotoStore';
@@ -35,13 +36,13 @@ export default function TryOnPreviewModal({ visible, userId, item, onClose, onSe
     <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
       <View style={s.root}>
         <View style={s.header}>
-          <TouchableOpacity onPress={onClose}><Text style={s.back}>‹ Gardıroba dön</Text></TouchableOpacity>
-          <Text style={s.headerTitle}>Sanal Deneme </Text>
+          <TouchableOpacity onPress={onClose}><Text style={s.back}>{localize("‹ Gardıroba dön", "‹ Back to Wardrobe")}</Text></TouchableOpacity>
+          <Text style={s.headerTitle}>{localize("Sanal Deneme", "Virtual Try-On")}</Text>
         </View>
         <ScrollView contentContainerStyle={s.content}>
           <Text style={s.eyebrow}>PRİZMA FITTING ROOM</Text>
-          <Text style={s.title}>Üzerimde Dene</Text>
-          <Text style={s.subtitle}>Gardırobundaki kıyafet ile kayıtlı boydan fotoğrafın hazır olduğunda sanal deneme oluşturabileceksin.</Text>
+          <Text style={s.title}>{localize("Üzerimde Dene", "Try It On")}</Text>
+          <Text style={s.subtitle}>{localize("Gardırobundaki kıyafet ile kayıtlı boydan fotoğrafın hazır olduğunda sanal deneme oluşturabileceksin.", "You can create a virtual try-on once you select a wardrobe item and save a full-body photo.")}</Text>
           <View style={s.images}>
             <View style={s.pictureCard}>
               <Text style={s.pictureLabel}>BENİM FOTOĞRAFIM</Text>
@@ -75,7 +76,7 @@ export default function TryOnPreviewModal({ visible, userId, item, onClose, onSe
           <View style={[s.disabledButton]}>
             <Text style={s.disabledText}>AI ile Üzerimde Dene · Yakında</Text>
           </View>
-          <Text style={s.note}>AI sanal deneme fotoğrafını bir dış hizmete göndererek işler; bu aşama etkinleştirilmeden önce bilgilendirme ve onay akışını ekleyeceğiz. Görüntüler gerçek beden/kalıp uyumunu garanti etmez.</Text>
+          <Text style={s.note}>{localize("AI sanal deneme fotoğrafını bir dış hizmete göndererek işler; bu aşama etkinleştirilmeden önce bilgilendirme ve onay akışını ekleyeceğiz. Görüntüler gerçek beden/kalıp uyumunu garanti etmez.", "AI virtual try-on sends your photo to an external service for processing. We will add information and consent steps before enabling this stage. Images do not guarantee real-world sizing or fit.")}</Text>
         </ScrollView>
       </View>
     </Modal>

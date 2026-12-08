@@ -1,9 +1,10 @@
+import { withLocalizedErrors } from "../_shared/localized-response.ts";
 import {createClient} from "npm:@supabase/supabase-js@2";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}});
 type Candidate={name:string;brand:string;image:string;source_page:string;license_name:string;license_url:string;inci:string};
 const normalize=(value:string)=>value.toLocaleLowerCase("tr-TR").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9ıüöşğç]+/g," ").trim();
-Deno.serve(async(request)=>{
+Deno.serve(withLocalizedErrors(async(request)=>{
  if(request.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(request.method!=="POST")return reply({error:"POST gerekli."},405);
  try{
@@ -68,4 +69,4 @@ Deno.serve(async(request)=>{
   console.error("beauty lookup",error instanceof Error?error.message:"unknown");
   return reply({error:"Ürün görseli aranamadı."},500);
  }
-});
+}));

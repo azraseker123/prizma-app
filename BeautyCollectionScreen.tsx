@@ -1,3 +1,4 @@
+import { localize } from './language';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import PrizmaProductDetail from './PrizmaProductDetail';
@@ -202,7 +203,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
     const source = selectedPhoto || (editing && !removePhoto ? photoUrls[editing.id] : null);
     if (!source) return;
     setPhotoBusy(true);setBackgroundRemoving(true);
-    setMessage('Arka plan kaldırılıyor...');
+    setMessage(localize("Arka plan kaldırılıyor...", "Removing background..."));
     try {
       const photo = await removeBeautyBackground(source);
       setSelectedPhoto(photo);
@@ -320,7 +321,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
     finally{setLookupLoading(false);}
   };
   const chooseRoutine = (product: Product) => {
-    Alert.alert('Rutine Ekle', product.product_name, [
+    Alert.alert(localize("Rutine Ekle", "Add to Routine"), product.product_name, [
       {text:'Vazgeç',style:'cancel'},
       {text:'Sabah',onPress:()=>void addCollectionToRoutine(product,'Sabah')},
       {text:'Akşam',onPress:()=>void addCollectionToRoutine(product,'Akşam')},
@@ -367,7 +368,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
       keyboardShouldPersistTaps="handled"
     >
       <Text style={styles.eyebrow}>PRİZMA BEAUTY </Text>
-      <Text style={styles.title}>Ürün Koleksiyonum</Text>
+      <Text style={styles.title}>{localize("Ürün Koleksiyonum", "My Product Collection")}</Text>
       <Text style={styles.description}>
         Sahip olduğun ve almak istediğin güzellik ürünlerini düzenle.
       </Text>
@@ -376,10 +377,10 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
         <View style={styles.lookupOverlay}>
           <View style={styles.lookupSheet}>
             <View style={styles.lookupHeading}>
-              <Text style={styles.lookupTitle}>Ürün Görseli Bul</Text>
+              <Text style={styles.lookupTitle}>{localize("Ürün Görseli Bul", "Find a Product Image")}</Text>
               <TouchableOpacity onPress={()=>setLookupProduct(null)} accessibilityRole="button"><Text style={styles.lookupClose}>×</Text></TouchableOpacity>
             </View>
-            <Text style={styles.lookupInfo}>Yalnızca Open Beauty Facts kaynağından gelen görseller. Ürün ve ambalajın tam eşleştiğini kontrol et.</Text>
+            <Text style={styles.lookupInfo}>{localize("Yalnızca Open Beauty Facts kaynağından gelen görseller. Ürün ve ambalajın tam eşleştiğini kontrol et.", "Images come from Open Beauty Facts. Check that the product and packaging match exactly.")}</Text>
             {lookupLoading&&<ActivityIndicator color="#69318A" style={{margin:16}}/>}
             {!!lookupMessage&&<Text style={styles.lookupMessage}>{lookupMessage}</Text>}
             <ScrollView style={{maxHeight:470}}>
@@ -391,7 +392,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
                   <Text style={styles.lookupSelect}>Bu Görseli Kullan ›</Text></View>
               </TouchableOpacity>)}
             </ScrollView>
-            <Text style={styles.lookupTerms}>Kaynağı ve lisansı ürün detayında gösterilir. Görseldeki marka ambalajına ilişkin başka haklar bulunabilir.</Text>
+            <Text style={styles.lookupTerms}>{localize("Kaynağı ve lisansı ürün detayında gösterilir. Görseldeki marka ambalajına ilişkin başka haklar bulunabilir.", "The product details show the source and license. Separate rights may apply to the branded packaging shown.")}</Text>
           </View>
         </View>
       </Modal>
@@ -424,60 +425,60 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
             setFormOpen(true);
           }}
         >
-          <Text style={styles.addButtonText}>＋ Yeni Ürün Ekle</Text>
+          <Text style={styles.addButtonText}>{localize("＋ Yeni Ürün Ekle", "＋ Add New Product")}</Text>
         </TouchableOpacity>
       )}
 
       {formOpen && (
         <View style={styles.card}>
           <Text style={styles.editorialTitle}>
-            {editing ? 'Ürünü Düzenle' : 'Yeni Ürün'}
+            {editing ? localize("Ürünü Düzenle", "Edit Product") : localize("Yeni Ürün", "New Product")}
           </Text>
 
-          <Text style={styles.label}>Ürün fotoğrafı (isteğe bağlı)</Text>
+          <Text style={styles.label}>{localize("Ürün fotoğrafı (isteğe bağlı)", "Product photo (optional)")}</Text>
           {(selectedPhoto?.uri || (editing && !removePhoto ? photoUrls[editing.id] : null)) ? (
             <Image source={{ uri: selectedPhoto?.uri || photoUrls[editing!.id] }} style={styles.photoPreview} resizeMode="contain" />
           ) : (
-            <TouchableOpacity accessibilityRole="button" disabled={photoBusy || saving} style={styles.photoPlaceholder} onPress={() => void chooseBeautyPhoto()}><PrizmaLineIcon name="camera" size={24}/><Text style={styles.photoPlaceholderText}>Fotoğraf Ekle</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" disabled={photoBusy || saving} style={styles.photoPlaceholder} onPress={() => void chooseBeautyPhoto()}><PrizmaLineIcon name="camera" size={24}/><Text style={styles.photoPlaceholderText}>{localize("Fotoğraf Ekle", "Add Photo")}</Text></TouchableOpacity>
           )}
           <View style={styles.photoActionRow}>
             <TouchableOpacity style={styles.photoButton} disabled={photoBusy || saving} onPress={() => void chooseBeautyPhoto()}>
-              <Text style={styles.photoButtonText}>{photoBusy ? 'İşleniyor...' : 'Galeriden Seç'}</Text>
+              <Text style={styles.photoButtonText}>{photoBusy ? 'İşleniyor...' : localize("Galeriden Seç", "Choose from Gallery")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.photoButton} disabled={photoBusy || saving} onPress={() => void takeBeautyPhoto()}>
-              <Text style={styles.photoButtonText}>{photoBusy ? 'İşleniyor...' : 'Fotoğraf Çek'}</Text>
+              <Text style={styles.photoButtonText}>{photoBusy ? 'İşleniyor...' : localize("Fotoğraf Çek", "Take Photo")}</Text>
             </TouchableOpacity>
           </View>
           {(selectedPhoto || (editing && editing.image_path && !removePhoto)) && (
             <View style={styles.photoActionRow}>
               <TouchableOpacity style={styles.backgroundButton} disabled={photoBusy || saving} onPress={() => void applyBackgroundRemoval()}>
-                <Text style={styles.backgroundButtonText}>{backgroundRemoving?'Arka plan kaldırılıyor...':'Arka Planı Kaldır'}</Text>
+                <Text style={styles.backgroundButtonText}>{backgroundRemoving?localize("Arka plan kaldırılıyor...", "Removing background..."):localize("Arka Planı Kaldır", "Remove Background")}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.removePhotoButton} disabled={photoBusy || saving} onPress={() => { setSelectedPhoto(null); setRemovePhoto(true); }}>
-                <Text style={styles.removePhotoText}>Fotoğrafı Kaldır</Text>
+                <Text style={styles.removePhotoText}>{localize("Fotoğrafı Kaldır", "Remove Photo")}</Text>
               </TouchableOpacity>
             </View>
           )}
 
-          {backgroundRemoving&&<View style={{flexDirection:'row',gap:8,alignItems:'center',justifyContent:'center',padding:9}}><ActivityIndicator color="#69318A" size="small"/><Text style={{fontSize:12,color:'#69318A'}}>Arka plan kaldırılıyor...</Text></View>}
-          <Text style={styles.label}>Ürün adı *</Text>
+          {backgroundRemoving&&<View style={{flexDirection:'row',gap:8,alignItems:'center',justifyContent:'center',padding:9}}><ActivityIndicator color="#69318A" size="small"/><Text style={{fontSize:12,color:'#69318A'}}>{localize("Arka plan kaldırılıyor...", "Removing background...")}</Text></View>}
+          <Text style={styles.label}>{localize("Ürün adı *", "Product name *")}</Text>
           <TextInput
             style={styles.input}
             value={name}
             onChangeText={setName}
-            placeholder="Örn. Nemlendirici krem"
+            placeholder={localize("Örn. Nemlendirici krem", "E.g. moisturizer")}
             maxLength={200}
           />
 
-          <Text style={styles.label}>Marka (isteğe bağlı)</Text>
+          <Text style={styles.label}>{localize("Marka (isteğe bağlı)", "Brand (optional)")}</Text>
           <TextInput
             style={styles.input}
             value={brand}
             onChangeText={setBrand}
-            placeholder="Marka adı"
+            placeholder={localize("Marka adı", "Brand name")}
           />
 
-          <Text style={styles.label}>Alışveriş durumun</Text>
+          <Text style={styles.label}>{localize("Alışveriş durumun", "Shopping status")}</Text>
           <View style={styles.statusRow}>
             {([
               { key: 'owned' as Status, label: 'Sahibim' },
@@ -497,7 +498,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
             ))}
           </View>
 
-          <Text style={styles.label}>Notların (isteğe bağlı)</Text>
+          <Text style={styles.label}>{localize("Notların (isteğe bağlı)", "Your notes (optional)")}</Text>
           <TextInput
             style={[styles.input, styles.notesInput]}
             value={notes}
@@ -513,11 +514,11 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
           >
             {saving
               ? <ActivityIndicator color="#FFFFFF" />
-              : <Text style={styles.addButtonText}>Kaydet </Text>}
+              : <Text style={styles.addButtonText}>{localize("Kaydet", "Save")}</Text>}
           </TouchableOpacity>
 
           <TouchableOpacity onPress={resetForm}>
-            <Text style={styles.cancelText}>Vazgeç</Text>
+            <Text style={styles.cancelText}>{localize("Vazgeç", "Cancel")}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -552,8 +553,8 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
                 <Text style={styles.findImageText}>▧  Ürün Görseli Bul</Text>
               </TouchableOpacity>}
               <View style={styles.productActions}>
-                <TouchableOpacity style={styles.productAction} onPress={()=>startEdit(product)}><Text style={styles.actionText}>Düzenle</Text></TouchableOpacity>
-                <TouchableOpacity style={styles.productAction} onPress={()=>deleteProduct(product)}><Text style={styles.deleteText}>Sil</Text></TouchableOpacity>
+                <TouchableOpacity style={styles.productAction} onPress={()=>startEdit(product)}><Text style={styles.actionText}>{localize("Düzenle", "Edit")}</Text></TouchableOpacity>
+                <TouchableOpacity style={styles.productAction} onPress={()=>deleteProduct(product)}><Text style={styles.deleteText}>{localize("Sil", "Delete")}</Text></TouchableOpacity>
               </View>
             </View>
           ))}
@@ -586,7 +587,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
                 disabled={deleting}
                 onPress={() => setProductToDelete(null)}
               >
-                <Text style={styles.modalCancelText}>Vazgeç</Text>
+                <Text style={styles.modalCancelText}>{localize("Vazgeç", "Cancel")}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity

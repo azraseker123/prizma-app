@@ -1,3 +1,4 @@
+import { getLanguage, localize } from './language';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import PrizmaLineIcon from './PrizmaLineIcon';
@@ -49,7 +50,7 @@ export default function PrizmaPackingScreen({ userId, onBack, onOpenWardrobe }: 
       }
 
       const { data, error: generationError } = await supabase.functions.invoke('generate-outfits', {
-        body: {
+        body: { language: getLanguage(),
           occasion: [place, days + ' günlük seyahat', details.trim()].filter(Boolean).join(' · '),
           style: 'Valize az parça koyarak seyahat için tekrar kullanılabilen, birbiriyle uyumlu kombinler öner. Bilinmeyen hava koşullarını varsayma.',
         },
@@ -97,22 +98,22 @@ export default function PrizmaPackingScreen({ userId, onBack, onOpenWardrobe }: 
     <View style={s.page}>
       <TouchableOpacity onPress={onBack} accessibilityRole="button"><Text style={s.link}>‹ Geri</Text></TouchableOpacity>
       <PrizmaLineIcon name="suitcase" size={36}/>
-      <Text style={s.heading}>Valiz AI</Text>
-      <Text style={s.body}>Seyahatine uygun kombinler ve işaretleyebileceğin bir valiz listesi hazırla.</Text>
+      <Text style={s.heading}>{localize("Valiz AI", "Packing AI")}</Text>
+      <Text style={s.body}>{localize("Seyahatine uygun kombinler ve işaretleyebileceğin bir valiz listesi hazırla.", "Plan outfits for your trip and create a packing checklist.")}</Text>
       <Text style={s.label}>Nereye gidiyorsun?</Text>
       <TextInput accessibilityLabel="Seyahat yeri" style={s.input} value={destination} onChangeText={setDestination} maxLength={70} placeholder="Örn. İzmir" editable={!loading}/>
       <Text style={s.label}>Kaç gün kalacaksın?</Text>
       <TextInput accessibilityLabel="Gün sayısı" style={s.input} value={duration} onChangeText={setDuration} keyboardType="number-pad" maxLength={2} placeholder="Örn. 3" editable={!loading}/>
-      <Text style={s.label}>Etkinlikler ve hava durumu (isteğe bağlı)</Text>
-      <TextInput accessibilityLabel="Seyahat ayrıntıları" style={s.input} value={details} onChangeText={setDetails} maxLength={180} placeholder="Örn. Akşam yemeği ve yağmurlu hava" editable={!loading} multiline/>
+      <Text style={s.label}>{localize("Etkinlikler ve hava durumu (isteğe bağlı)", "Events and weather (optional)")}</Text>
+      <TextInput accessibilityLabel="Seyahat ayrıntıları" style={s.input} value={details} onChangeText={setDetails} maxLength={180} placeholder={localize("Örn. Akşam yemeği ve yağmurlu hava", "E.g. dinner and rainy weather")} editable={!loading} multiline/>
       <TouchableOpacity style={s.button} accessibilityRole="button" disabled={loading} onPress={() => void generatePlan()}>
-        {loading ? <ActivityIndicator color={P.white}/> : <Text style={s.buttonText}>Valiz Planı Oluştur</Text>}
+        {loading ? <ActivityIndicator color={P.white}/> : <Text style={s.buttonText}>{localize("Valiz Planı Oluştur", "Create Packing Plan")}</Text>}
       </TouchableOpacity>
       {!!error && <Text accessibilityRole="alert" style={s.body}>{error}</Text>}
       {needsClothes && <TouchableOpacity onPress={onOpenWardrobe} accessibilityRole="button"><Text style={s.link}>Gardırobu Aç ›</Text></TouchableOpacity>}
       {plan && <>
-        <Text style={s.heading}>{plan.destination} · {plan.days} gün</Text>
-        <Text style={s.label}>Gardırobundan kombin önerileri</Text>
+        <Text style={s.heading}>{plan.destination} · {localize(`${plan.days} gün`, `${plan.days} ${plan.days === 1 ? "day" : "days"}`)}</Text>
+        <Text style={s.label}>{localize("Gardırobundan kombin önerileri", "Outfit ideas from your wardrobe")}</Text>
         {plan.looks.map((look, index) => (
           <View key={index} style={s.card}>
             <Text style={s.label}>{look.name}</Text>

@@ -1,3 +1,4 @@
+import { localizeLabel, localize } from './language';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, Image, PanResponder, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -78,14 +79,14 @@ export default function PrizmaOutfitEditor({items,availableItems=[],onAddItem,on
  };
  return <View style={s.container}>
   <Text style={s.headerTitle}>Kombin Stüdyosu</Text>
-  <Text style={s.headerSubtitle}>Kendi stilini oluştur, düzenle veya AI'dan ilham al.</Text>
+  <Text style={s.headerSubtitle}>{localize("Kendi stilini oluştur, düzenle veya AI'dan ilham al.", "Create and edit outfits or get inspiration from AI.")}</Text>
   <View style={s.modeTabs}>
-    {(['Akıllı Eşleştirme','Stil Editörü'] as const).map(key=><TouchableOpacity key={key} onPress={()=>setMode(key)} style={[s.modeTab,mode===key&&s.modeActive]}><Text style={[s.modeLabel,mode===key&&s.modeLabelActive]}>{key}</Text></TouchableOpacity>)}
+    {(['Akıllı Eşleştirme','Stil Editörü'] as const).map(key=><TouchableOpacity key={key} onPress={()=>setMode(key)} style={[s.modeTab,mode===key&&s.modeActive]}><Text style={[s.modeLabel,mode===key&&s.modeLabelActive]}>{localizeLabel(key)}</Text></TouchableOpacity>)}
   </View>
   <View style={s.canvasRow}>
     <View style={s.categoryRail}>
       {([['Üst','♧'],['Alt','▥'],['Dış','▤'],['Ayakkabı','⌁'],['Çanta','▢'],['Aksesuar','○']] as const).map(([name,icon])=><TouchableOpacity accessibilityRole="button" accessibilityState={{selected:selectedCategory===name}} onPress={()=>setSelectedCategory(name)} key={name} style={[s.railButton,selectedCategory===name&&s.railSelected]}>
-       <PrizmaLineIcon name={name==='Üst'?'shirt':name==='Alt'?'layers':name==='Dış'?'hanger':name==='Ayakkabı'?'scan':name==='Çanta'?'bag':'palette'} size={23}/><Text style={s.railLabel}>{name}</Text>
+       <PrizmaLineIcon name={name==='Üst'?'shirt':name==='Alt'?'layers':name==='Dış'?'hanger':name==='Ayakkabı'?'scan':name==='Çanta'?'bag':'palette'} size={23}/><Text style={s.railLabel}>{localizeLabel(name)}</Text>
       </TouchableOpacity>)}
     </View>
     <View style={s.board}>
@@ -96,9 +97,9 @@ export default function PrizmaOutfitEditor({items,availableItems=[],onAddItem,on
     </View>
   </View>
   <View style={s.pickerSection}>
-    <Text style={s.pickerTitle}>{selectedCategory} · Gardırobumdaki Parçalar</Text>
+    <Text style={s.pickerTitle}>{localizeLabel(selectedCategory)} · {localize("Gardırobumdaki Parçalar", "Items in My Wardrobe")}</Text>
     <View style={s.pickerList}>
-      {categoryItems.length===0?<Text style={s.pickerEmpty}>Bu kategoride henüz parça yok.</Text>:categoryItems.map(item=>{
+      {categoryItems.length===0?<Text style={s.pickerEmpty}>{localize("Bu kategoride henüz parça yok.", "There are no items in this category yet.")}</Text>:categoryItems.map(item=>{
        const chosen=items.some(x=>x.id===item.id);
        return <TouchableOpacity key={item.id} onPress={()=>chosen?onRemoveItem?.(item.id):onAddItem?.(item.id)} style={[s.pickerCard,chosen&&s.pickerChosen]} accessibilityRole="button" accessibilityLabel={item.name+(chosen?' çıkar':' ekle')}>
         {item.imageUrl?<Image source={{uri:item.imageUrl}} resizeMode="contain" style={s.pickerImage}/>:<Text style={s.fallback}>▢</Text>}
@@ -106,7 +107,7 @@ export default function PrizmaOutfitEditor({items,availableItems=[],onAddItem,on
        </TouchableOpacity>;
       })}
     </View>
-    <Text style={s.helperText}>Parçayı sürükle; iki parmağınla büyüt veya küçült.</Text>
+    <Text style={s.helperText}>{localize("Parçayı sürükle; iki parmağınla büyüt veya küçült.", "Drag the item. Pinch with two fingers to resize it.")}</Text>
   </View>
   <View style={s.featureRow}>
     {(['Renk Uyumu','Stil Filtresi','Alternatifler','Hava Durumu','Ortam Seç'] as const).map((label,index)=><TouchableOpacity key={label} style={s.featureButton} accessibilityRole="button" onPress={()=>{if(onAiComplete)onAiComplete(label);}}>
@@ -114,9 +115,9 @@ export default function PrizmaOutfitEditor({items,availableItems=[],onAddItem,on
     </TouchableOpacity>)}
   </View>
   <TouchableOpacity disabled={aiBusy||!onAiComplete} onPress={()=>onAiComplete?.()} style={s.aiComplete}>
-    <Text style={s.aiCompleteText}>{aiBusy?'Alternatifler hazırlanıyor...':'PRİZMA AI ile Tamamla'}</Text>
+    <Text style={s.aiCompleteText}>{aiBusy?'Alternatifler hazırlanıyor...':localize("PRİZMA AI ile Tamamla", "Complete with PRİZMA AI")}</Text>
   </TouchableOpacity>
-  <Text style={s.note}>AI eşleştirmesi yalnızca seçtiğin gardırop parçalarından öneri oluşturur.</Text>
+  <Text style={s.note}>{localize("AI eşleştirmesi yalnızca seçtiğin gardırop parçalarından öneri oluşturur.", "AI matching suggests outfits using only your selected wardrobe items.")}</Text>
  </View>;
 }
 const s=StyleSheet.create({

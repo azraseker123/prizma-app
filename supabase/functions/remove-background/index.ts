@@ -1,3 +1,4 @@
+import { withLocalizedErrors } from "../_shared/localized-response.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -21,7 +22,7 @@ function toBase64(bytes: Uint8Array): string {
   return btoa(result);
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withLocalizedErrors(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -174,4 +175,4 @@ Deno.serve(async (req) => {
     console.error("Background removal error:", error);
     return json({ error: "İşlem sırasında bir hata oluştu." }, 500);
   }
-});
+}));

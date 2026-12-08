@@ -1,3 +1,4 @@
+import { localizeLabel, localize, getLanguage } from './language';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator, Platform, ToastAndroid,
@@ -216,7 +217,7 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
     try {
       const { data, error } = await supabase.functions.invoke(
         'generate-outfits',
-        { body: { occasion: occasion.trim(), style: style.trim() } }
+        { body: { language: getLanguage(),  occasion: occasion.trim(), style: style.trim() } }
       );
 
       if (error) throw error;
@@ -261,33 +262,33 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.editorialTitle}>Bugün ne giyiyoruz?</Text>
+        <Text style={styles.editorialTitle}>{localize("Bugün ne giyiyoruz?", "What are we wearing today?")}</Text>
         <Text style={styles.subtitle}>
           Kendi gardırobundan sana özel kombinler oluştur.
         </Text>
 
         <View style={styles.card}>
-          <Text style={styles.label}>Etkinlik</Text>
+          <Text style={styles.label}>{localize("Etkinlik", "Occasion")}</Text>
           <TextInput
             style={styles.input}
-            placeholder="Örn. Arkadaşlarımla kafeye"
+            placeholder={localize("Örn. Arkadaşlarımla kafeye", "E.g. coffee with friends")}
             placeholderTextColor="#9B91AD"
             value={occasion}
             onChangeText={setOccasion}
           />
 
-          <Text style={styles.label}>Stil Tercihim</Text>
+          <Text style={styles.label}>{localize("Stil Tercihim", "My Style Preference")}</Text>
           <View style={styles.styleChoices}>
             {outfitStyles.map(option => (
               <TouchableOpacity key={option} accessibilityRole="button" accessibilityState={{selected: style === option}}
                 style={[styles.styleChoice, style === option && styles.styleChoiceSelected]} onPress={() => setStyle(option)}>
-                <Text style={[styles.actionLabel, style === option && styles.styleChoiceSelectedText]}>{option}</Text>
+                <Text style={[styles.actionLabel, style === option && styles.styleChoiceSelectedText]}>{localizeLabel(option)}</Text>
               </TouchableOpacity>
             ))}
           </View>
           <TextInput
             style={[styles.input, styles.multiline]}
-            placeholder="Örn. Şık ama rahat, koyu tonlarda..."
+            placeholder={localize("Örn. Şık ama rahat, koyu tonlarda...", "E.g. dressy but comfortable, in dark colors...")}
             placeholderTextColor="#9B91AD"
             multiline
             value={style}
@@ -305,9 +306,7 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
             {generating ? (
               <ActivityIndicator color="#69318A" />
             ) : (
-              <Text style={styles.actionLabel}>
-                Kombinlerimi Oluştur  →
-              </Text>
+              <Text style={styles.actionLabel}>{localize("Kombinlerimi Oluştur  →", "Create My Outfits →")}</Text>
             )}
           </TouchableOpacity>
 
@@ -431,7 +430,7 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
                     ]}>✕  Bana göre değil</Text>
                   </TouchableOpacity>
                 </View>
-                <Text style={styles.preferenceHint}>PRİZMA bu seçimleri sonraki kombin önerilerinde dikkate alır.</Text>
+                <Text style={styles.preferenceHint}>{localize("PRİZMA bu seçimleri sonraki kombin önerilerinde dikkate alır.", "PRİZMA considers these choices in future outfit recommendations.")}</Text>
                 <TouchableOpacity
                   onPress={() => void saveOutfit(index)}
                   disabled={
@@ -460,7 +459,7 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
                       fontSize: 14,
                     }}>
                       {savedOutfits.includes(index)
-                        ? '✓ Kaydedildi'
+                        ? localize("✓ Kaydedildi", "✓ Saved")
                         : '♡ Kombini Kaydet'}
                     </Text>
                   )}

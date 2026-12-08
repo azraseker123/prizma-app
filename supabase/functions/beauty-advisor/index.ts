@@ -1,3 +1,4 @@
+import { withLocalizedErrors } from "../_shared/localized-response.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -78,7 +79,7 @@ async function askGemini(key: string, prompt: string, photo?:{mimeType:string;im
   throw new Error("AI provider unavailable");
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withLocalizedErrors(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: cors });
   }
@@ -229,7 +230,7 @@ Deno.serve(async (req) => {
     }
 
     const prompt = `
-Sen PRİZMA uygulamasında Türkçe güzellik ürünleri hakkında bilgi veren AI danışmanısın.
+Sen PRİZMA uygulamasında ${body.language === "en" ? "İngilizce" : "Türkçe"} güzellik ürünleri hakkında bilgi veren AI danışmanısın.
 Bu bir tıbbi değerlendirme değildir.
 
 Danışmanlık kategorisi: ${JSON.stringify(
@@ -295,4 +296,4 @@ Kurallar:
     console.error("beauty-advisor:", String(error));
     return reply({ error: "Öneriler şu anda alınamıyor. Daha sonra tekrar dene." }, 502);
   }
-});
+}));

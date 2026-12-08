@@ -1,7 +1,8 @@
+import { withLocalizedErrors } from "../_shared/localized-response.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}});
-Deno.serve(async(req)=>{
+Deno.serve(withLocalizedErrors(async(req)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return reply({error:"POST gerekli."},405);
  try{
@@ -29,7 +30,7 @@ Deno.serve(async(req)=>{
   const {error:usageError}=await admin.from("routine_ai_review_usage").insert({user_id:auth.user.id});
   if(usageError)return reply({error:"Kullanım kaydı oluşturulamadı."},503);
   const instruction=[
-   "Sen PRİZMA Türkçe kozmetik bakım rutini danışmanısın.",
+   body?.language === "en" ? "Write all user-facing routine advice in English. Preserve JSON keys and enum values." : "Sen PRİZMA Türkçe kozmetik bakım rutini danışmanısın.",
    "Yalnızca düşük riskli genel bakım önerileri ver; tanı koyma veya ilaç reçete etme.",
    "Cilt hastalıkları için tıbbi teşhis ve güçlü aktif içerik kullanımı önermeden bir uzmana danışmayı öner.",
    "Fotoğraf, cilt tanısı veya doğrulanmamış ürün içeriği bildiğini iddia etme.",
@@ -58,4 +59,4 @@ Deno.serve(async(req)=>{
     .slice(0,3).map(x=>({title:x.title.slice(0,100),reason:x.reason.slice(0,250)}));
   return reply({summary:typeof obj.summary==="string"?obj.summary.slice(0,550):"Rutinin değerlendirildi.",suggestions});
  }catch(error){console.error("routine review failed",error instanceof Error?error.message:"unknown");return reply({error:"AI değerlendirme yapılamadı."},500);}
-});
+}));

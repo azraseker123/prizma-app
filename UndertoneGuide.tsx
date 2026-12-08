@@ -1,3 +1,4 @@
+import { localize } from './language';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
@@ -18,7 +19,7 @@ export default function UndertoneGuide() {
   return (
     <View style={s.container}>
       <Text style={s.brand}>PRİZMA  SKIN GUIDE</Text>
-      <Text style={s.heading}>Cilt Alt Tonunu Keşfet</Text>
+      <Text style={s.heading}>{localize("Cilt Alt Tonunu Keşfet", "Discover Your Undertone")}</Text>
       <Text style={s.subtitle}>Bileğindeki damarların rengine bakarak başlayabilirsin.</Text>
 
       <View style={s.steps}>
@@ -50,9 +51,9 @@ export default function UndertoneGuide() {
 
       <View style={s.note}>
         <Text style={s.noteTitle}>♡ Küçük bir hatırlatma</Text>
-        <Text style={s.noteText}>Damar rengi tek başına alt tonunu kesin belirlemez. Işık ve ten rengi damarların görünümünü değiştirebilir. Kararsızsan “Emin değilim” seçmen yeterli.</Text>
+        <Text style={s.noteText}>{localize("Damar rengi tek başına alt tonunu kesin belirlemez. Işık ve ten rengi damarların görünümünü değiştirebilir. Kararsızsan “Emin değilim” seçmen yeterli.", "Vein color alone cannot determine your undertone. Lighting and skin tone can affect how veins look. Choose “Not sure” if you’re unsure.")}</Text>
       </View>
-      <Text style={s.footer}>Bu rehber yalnızca kozmetik renk seçimleri için genel ipuçları verir.</Text>
+      <Text style={s.footer}>{localize("Bu rehber yalnızca kozmetik renk seçimleri için genel ipuçları verir.", "This guide offers general tips for choosing cosmetic shades.")}</Text>
     </View>
   );
 }

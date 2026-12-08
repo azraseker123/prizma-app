@@ -1,3 +1,4 @@
+import { getLanguage, localize } from './language';
 import RecommendationLink from './RecommendationLink';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -63,15 +64,15 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
         const captured=await captureBeautyPhoto('chat');
         if(captured)setPendingPhoto(await prepareChatImage(captured.uri));
       }
-    }catch(error){setFeedback(error instanceof Error?error.message:'Fotoğraf alınamadı.');}
+    }catch(error){setFeedback(error instanceof Error?error.message:localize("Fotoğraf alınamadı.", "Could not load the photo."));}
     finally{setPhotoLoading(false);}
   };
   useEffect(()=>{
     if(!recoveredCameraUri)return;
     let active=true;
     setPhotoLoading(true);
-    void prepareChatImage(recoveredCameraUri).then(image=>{if(active){setPendingPhoto(image);setFeedback('Kamera fotoğrafı geri yüklendi. Mesajınla gönderebilirsin.');}})
-     .catch(error=>{if(active)setFeedback(error instanceof Error?error.message:'Fotoğraf geri yüklenemedi.');})
+    void prepareChatImage(recoveredCameraUri).then(image=>{if(active){setPendingPhoto(image);setFeedback(localize("Kamera fotoğrafı geri yüklendi. Mesajınla gönderebilirsin.", "Camera photo restored. You can send it with your message."));}})
+     .catch(error=>{if(active)setFeedback(error instanceof Error?error.message:localize("Fotoğraf geri yüklenemedi.", "Could not restore the photo."));})
      .finally(()=>{if(active){setPhotoLoading(false);onRecoveredCameraHandled?.();}});
     return()=>{active=false;};
   },[recoveredCameraUri]);
@@ -99,7 +100,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
       setChats(old=>old.map(x=>x.id===renameId?{...x,title:renameDraft.trim().slice(0,80)}:x));
       setRenameId(null);
       setRenameDraft('');
-    }catch{setFeedback('Sohbet adı değiştirilemedi.');}
+    }catch{setFeedback(localize("Sohbet adı değiştirilemedi.", "Could not rename the chat."));}
     finally{setBusyAction(null);}
   };
   const filteredChats=chats.filter(x=>x.title.toLocaleLowerCase('tr-TR').includes(archiveQuery.toLocaleLowerCase('tr-TR')))
@@ -114,7 +115,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
     setHistoryLoading(true);
     void listChatHistory(userId).then(records => {
       if (alive) setChats(records);
-    }).catch(() => { if (alive) setFeedback('Geçmiş sohbetler yüklenemedi.'); })
+    }).catch(() => { if (alive) setFeedback(localize("Geçmiş sohbetler yüklenemedi.", "Could not load past chats.")); })
       .finally(() => { if (alive) setHistoryLoading(false); });
     return () => { alive = false; };
   }, [userId]);
@@ -147,8 +148,8 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
       setChats(old => old.filter(chat => chat.id !== id));
       if (activeChatId === id) { setActiveChatId(null); setMessages([]); }
       setConfirmDelete(null);
-      setFeedback('Sohbet silindi.');
-    } catch { setFeedback('Sohbet silinemedi.'); }
+      setFeedback(localize("Sohbet silindi.", "Chat deleted."));
+    } catch { setFeedback(localize("Sohbet silinemedi.", "Could not delete the chat.")); }
     finally { setBusyAction(null); }
   };
 
@@ -164,7 +165,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
       return;
     }
     if (messages.filter(m => m.role === 'user').length >= 10) {
-      setFeedback('Bu sohbet için 10 mesaj sınırına ulaştın. Yeni sohbet açabilirsin.');
+      setFeedback(localize("Bu sohbet için 10 mesaj sınırına ulaştın. Yeni sohbet açabilirsin.", "You reached the 10-message limit. Start a new chat to continue."));
       return;
     }
     const id = Date.now();
@@ -187,7 +188,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
       }
       await saveChatMessages(userId, chatId, nextMessages);
     } catch {
-      setFeedback('Mesaj kaydedilemedi. İnternet bağlantını kontrol edip yeniden dene.');
+      setFeedback(localize("Mesaj kaydedilemedi. İnternet bağlantını kontrol edip yeniden dene.", "Could not save your message. Check your connection and try again."));
       setDraft(question);
       setMessages(messages);
       setLoading(false);
@@ -196,12 +197,12 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
     let answer: Message;
     try {
       const { data, error } = await supabase.functions.invoke('beauty-advisor', {
-        body: { category: requestCategory, concern: question.slice(0, 300), history,
+        body: { language: getLanguage(),  category: requestCategory, concern: question.slice(0, 300), history,
           ...(photoToSend?{photo:{mimeType:'image/jpeg',imageBase64:photoToSend.base64}}:{}) },
       });
-      if (error) throw new Error('AI servisine şu an ulaşılamıyor. Biraz sonra tekrar dene.');
+      if (error) throw new Error(localize("AI servisine şu an ulaşılamıyor. Biraz sonra tekrar dene.", "The AI service is unavailable. Try again shortly."));
       if (!data || typeof data.introduction !== 'string' || !Array.isArray(data.products)) {
-        throw new Error('AI yanıtı beklenen biçimde gelmedi.');
+        throw new Error(localize("AI yanıtı beklenen biçimde gelmedi.", "The AI response was not in the expected format."));
       }
       const products: Product[] = data.products.slice(0, 5).filter(
         (p: unknown): p is Product => !!p && typeof p === 'object' &&
@@ -214,7 +215,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
         category: requestCategory, products };
     } catch (error) {
       answer = { id: id + 1, role: 'assistant',
-        text: error instanceof Error ? error.message : 'Yanıt alınamadı. Tekrar deneyebilirsin.',
+        text: error instanceof Error ? error.message : localize("Yanıt alınamadı. Tekrar deneyebilirsin.", "Could not get a reply. Please try again."),
         category: requestCategory };
     }
     if(photoToSend)setPendingPhoto(null);
@@ -223,7 +224,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
     try {
       await saveChatMessages(userId, chatId!, completed);
       setChats(old => old.map(chat => chat.id === chatId ? { ...chat, messages: completed, updated_at: new Date().toISOString() } : chat));
-    } catch { setFeedback('AI yanıtı görünüyor ama kaydedilemedi. Yeni sohbete geçmeden kontrol et.'); }
+    } catch { setFeedback(localize("AI yanıtı görünüyor ama kaydedilemedi. Yeni sohbete geçmeden kontrol et.", "Your AI reply is visible but could not be saved. Check it before starting another chat.")); }
     finally { setLoading(false); }
   };
 
@@ -233,19 +234,19 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
     try{
       const occasion=(requestedOccasion||draft.trim()||messages.filter(x=>x.role==='user').slice(-1)[0]?.text||'Günlük kullanım').slice(0,300);
       const {data,error}=await supabase.functions.invoke('generate-outfits',{
-        body:{occasion,style:'Gardıroptan birbiriyle uyumlu farklı stil önerileri'},
+        body:{ language: getLanguage(), occasion,style:'Gardıroptan birbiriyle uyumlu farklı stil önerileri'},
       });
-      if(error)throw new Error('Kombin AI servisine ulaşılamadı.');
+      if(error)throw new Error(localize("Kombin AI servisine ulaşılamadı.", "The outfit service is unavailable."));
       if(data?.error)throw new Error(data.error);
       const valid=(Array.isArray(data?.outfits)?data.outfits:[]).filter((x:any)=>x&&typeof x.name==='string'&&Array.isArray(x.item_ids)&&x.item_ids.length>=2&&typeof x.description==='string').slice(0,3);
-      if(!valid.length)throw new Error('Kombin oluşturulamadı. Gardırobuna daha fazla parça ekle.');
+      if(!valid.length)throw new Error(localize("Kombin oluşturulamadı. Gardırobuna daha fazla parça ekle.", "Could not create an outfit. Add more items to your wardrobe."));
       const allIds=[...new Set(valid.flatMap((x:any)=>x.item_ids))].filter((x):x is string=>typeof x==='string');
       const {data:wardrobe,error:wardrobeError}=await supabase.from('wardrobe_items')
         .select('id,name,image_path').eq('user_id',userId).in('id',allIds);
       if(wardrobeError)throw wardrobeError;
       const ownedIds=new Set((wardrobe||[]).map(x=>x.id));
       const secure=valid.filter((x:any)=>x.item_ids.every((id:string)=>ownedIds.has(id)));
-      if(!secure.length)throw new Error('Kombin parçaları doğrulanamadı.');
+      if(!secure.length)throw new Error(localize("Kombin parçaları doğrulanamadı.", "Could not verify the outfit items."));
       const images=await Promise.all((wardrobe||[]).map(async x=>{
         const {data:photo}=x.image_path?await supabase.storage.from('wardrobe').createSignedUrl(x.image_path,1800):{data:null};
         return [x.id,{name:x.name,url:photo?.signedUrl||null}] as const;
@@ -255,7 +256,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
       setSavedLookIndices([]);
       setLookIdeas(secure);
     }catch(error){
-      setFeedback(error instanceof Error?error.message:'Kombin üretilemedi.');
+      setFeedback(error instanceof Error?error.message:localize("Kombin üretilemedi.", "Could not generate outfits."));
     }finally{setLookBusy(false);}
   };
   const saveChatLook = async(index:number) => {
@@ -268,8 +269,8 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
       const {error}=await supabase.from('wardrobe_outfits').insert({user_id:userId,name,item_ids:idea.item_ids});
       if(error)throw error;
       setSavedLookIndices(old=>[...old,index]);
-      setFeedback('Kombin gardırobuna kaydedildi.');
-    }catch(e){setFeedback(e instanceof Error?e.message:'Kombin kaydedilemedi.');}
+      setFeedback(localize("Kombin gardırobuna kaydedildi.", "Outfit saved to your wardrobe."));
+    }catch(e){setFeedback(e instanceof Error?e.message:localize("Kombin kaydedilemedi.", "Could not save the outfit."));}
     finally{setBusyAction(null);}
   };
 
@@ -316,12 +317,12 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
           await saveChatMessages(userId, activeChatId, updated);
           setChats(old => old.map(chat => chat.id === activeChatId ? { ...chat, messages: updated } : chat));
         } catch {
-          setFeedback('Ürün eklendi ancak sohbetin kayıt durumu güncellenemedi.');
+          setFeedback(localize("Ürün eklendi ancak sohbetin kayıt durumu güncellenemedi.", "The product was added, but the chat could not update its saved status."));
           return;
         }
       }
-      setFeedback(action === 'collection' ? '✓ Koleksiyona eklendi.' : selectedPeriod === 'Her İkisi' ? '✓ Sabah ve akşam rutinlerine eklendi.' : '✓ ' + selectedPeriod + ' rutinine eklendi.');
-    } catch { setFeedback('Kaydedilemedi. Tekrar dene.'); }
+      setFeedback(action === 'collection' ? localize("✓ Koleksiyona eklendi.", "✓ Added to collection.") : selectedPeriod === 'Her İkisi' ? localize("✓ Sabah ve akşam rutinlerine eklendi.", "✓ Added to your morning and evening routines.") : localize(`✓ ${selectedPeriod} rutinine eklendi.`, selectedPeriod === "Sabah" ? "✓ Added to your morning routine." : "✓ Added to your evening routine."));
+    } catch { setFeedback(localize("Kaydedilemedi. Tekrar dene.", "Could not save. Try again.")); }
     finally { setBusyAction(null); }
   };
 
@@ -334,7 +335,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
           <TouchableOpacity accessibilityRole="button" onPress={()=>setShowChats(true)} style={s.aiHistoryIcon}><Text style={s.aiHistoryGlyph}>⋮</Text></TouchableOpacity>
         </View>
         {!showChats&&<View style={s.aiCircleShell}><View style={s.aiCircleInner}/></View>}
-        <Text style={s.aiSubtitle}>Stil, güzellik ve bakım danışmanın.</Text>
+        <Text style={s.aiSubtitle}>{localize("Stil, güzellik ve bakım danışmanın.", "Your style, beauty and personal care advisor.")}</Text>
       </View>
       <>
 
@@ -352,24 +353,24 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
           </View>
           <View style={s.aiActionGrid}>
             <TouchableOpacity style={[s.aiActionCard,s.aiActionPrimary]} accessibilityRole="button" onPress={()=>{void suggestChatLooks();}}>
-              <PrizmaLineIcon name="hanger" size={28} color="#FFFFFF"/><Text style={s.aiActionActiveText}>Kombin Oluştur</Text>
+              <PrizmaLineIcon name="hanger" size={28} color="#FFFFFF"/><Text style={s.aiActionActiveText}>{localize("Kombin Oluştur", "Create an Outfit")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={()=>{setCategory('skin');setDraft('Cilt tipime uygun ürün önerir misin?');}}>
-              <PrizmaLineIcon name="bag" size={28}/><Text style={s.aiActionLabel}>Ürün Önerisi</Text>
+              <PrizmaLineIcon name="bag" size={28}/><Text style={s.aiActionLabel}>{localize("Ürün Önerisi", "Product Recommendation")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={onOpenPacking}>
               <PrizmaLineIcon name="suitcase" size={28}/><Text style={s.aiActionLabel}>Valiz Planla</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={()=>{setCategory('skin');setDraft('Cilt bakım rutinimi iyileştirmek için önerilerin neler?');}}>
-              <PrizmaLineIcon name="bottle" size={28}/><Text style={s.aiActionLabel}>Cilt Bakım Rutini</Text>
+              <PrizmaLineIcon name="bottle" size={28}/><Text style={s.aiActionLabel}>{localize("Cilt Bakım Rutini", "Skincare Routine")}</Text>
             </TouchableOpacity>
           </View>
-          <Text style={s.aiDiscoverTitle}>Senin İçin Öneriler</Text>
+          <Text style={s.aiDiscoverTitle}>{localize("Senin İçin Öneriler", "Suggestions for You")}</Text>
           <View style={s.aiDiscoverRow}>
-            <TouchableOpacity style={s.aiDiscoverCard} onPress={()=>{void suggestChatLooks();}}><PrizmaLineIcon name="calendar" size={24}/><Text style={s.aiDiscoverLabel}>Günlük kombin önerileri</Text></TouchableOpacity>
-            <TouchableOpacity style={s.aiDiscoverCard} onPress={()=>{setCategory('skin');setDraft('Cilt tipime göre bakım rutini önerir misin?');}}><PrizmaLineIcon name="checklist" size={24}/><Text style={s.aiDiscoverLabel}>Cilt tipine göre rutin</Text></TouchableOpacity>
+            <TouchableOpacity style={s.aiDiscoverCard} onPress={()=>{void suggestChatLooks();}}><PrizmaLineIcon name="calendar" size={24}/><Text style={s.aiDiscoverLabel}>{localize("Günlük kombin önerileri", "Daily outfit ideas")}</Text></TouchableOpacity>
+            <TouchableOpacity style={s.aiDiscoverCard} onPress={()=>{setCategory('skin');setDraft('Cilt tipime göre bakım rutini önerir misin?');}}><PrizmaLineIcon name="checklist" size={24}/><Text style={s.aiDiscoverLabel}>{localize("Cilt tipine göre rutin", "Routine for your skin type")}</Text></TouchableOpacity>
           </View>
-          <Text style={s.aiSmallDisclaimer}>AI hata yapabilir. Ürün içeriklerini ve önerileri kontrol et.</Text>
+          <Text style={s.aiSmallDisclaimer}>{localize("AI hata yapabilir. Ürün içeriklerini ve önerileri kontrol et.", "AI can make mistakes. Check product ingredients and recommendations.")}</Text>
         </View>}
         {messages.map(m => (
           <View key={m.id} style={[s.bubble, m.role === 'user' ? s.userBubble : s.aiBubble]}>
@@ -402,7 +403,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
         {!!feedback && <Text style={s.feedback}>{feedback}</Text>}
         <Text style={s.aiSmallDisclaimer}>ⓘ AI hata yapabilir. Ürün içeriğini ve kullanım talimatlarını kontrol et.</Text>
         {lookIdeas.length > 0 && <View style={s.lookCards}>
-          <Text style={s.lookSheetTitle}>PRİZMA AI Kombin Önerileri</Text>
+          <Text style={s.lookSheetTitle}>{localize("PRİZMA AI Kombin Önerileri", "PRİZMA AI Outfit Recommendations")}</Text>
               {lookIdeas.map((idea,index)=><View key={index} style={s.lookCard}>
                 <View style={s.lookGarmentRow}>{idea.item_ids.slice(0,4).map(id=>(
                   <View key={id} style={s.lookGarment}>
@@ -414,18 +415,18 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
                 <Text style={s.lookDescription} numberOfLines={3}>{idea.description}</Text>
                 <TouchableOpacity disabled={!!busyAction||savedLookIndices.includes(index)}
                   style={s.lookSaveButton} onPress={()=>{void saveChatLook(index);}}>
-                  <Text style={s.lookSaveText}>{savedLookIndices.includes(index)?'✓ Kaydedildi':'Kombini Kaydet'}</Text>
+                  <Text style={s.lookSaveText}>{savedLookIndices.includes(index)?localize("✓ Kaydedildi", "✓ Saved"):localize("Kombini Kaydet", "Save Outfit")}</Text>
                 </TouchableOpacity>
               </View>)}
-          <TouchableOpacity onPress={onOutfit} style={s.lookStudioButton}><Text style={s.lookStudioText}>Kombin Editörüne Git ›</Text></TouchableOpacity>
+          <TouchableOpacity onPress={onOutfit} style={s.lookStudioButton}><Text style={s.lookStudioText}>{localize("Kombin Editörüne Git ›", "Go to the Outfit Editor ›")}</Text></TouchableOpacity>
         </View>}
       </ScrollView>
 
-      {!!pendingPhoto&&<View style={s.photoPreviewStrip}><Image source={{uri:pendingPhoto.uri}} resizeMode="contain" style={s.photoPreviewImage}/><View style={{flex:1}}><Text style={s.photoPreviewTitle}>Fotoğraf eklendi</Text><Text style={s.photoPreviewHint}>Yalnızca mesajı gönderince AI analiz eder.</Text></View><TouchableOpacity onPress={()=>setPendingPhoto(null)} accessibilityLabel="Fotoğrafı kaldır"><Text style={s.photoDismiss}>×</Text></TouchableOpacity></View>}
+      {!!pendingPhoto&&<View style={s.photoPreviewStrip}><Image source={{uri:pendingPhoto.uri}} resizeMode="contain" style={s.photoPreviewImage}/><View style={{flex:1}}><Text style={s.photoPreviewTitle}>Fotoğraf eklendi</Text><Text style={s.photoPreviewHint}>{localize("Yalnızca mesajı gönderince AI analiz eder.", "AI analyzes the photo when you send your message.")}</Text></View><TouchableOpacity onPress={()=>setPendingPhoto(null)} accessibilityLabel="Fotoğrafı kaldır"><Text style={s.photoDismiss}>×</Text></TouchableOpacity></View>}
       {photoLoading&&<View style={s.photoPreviewStrip}><ActivityIndicator color={C.lavender}/><Text style={s.photoPreviewHint}>Fotoğraf hazırlanıyor...</Text></View>}
       <View style={s.composer}>
         <TouchableOpacity style={s.aiComposerPlus} onPress={()=>setPhotoMenu(true)} accessibilityRole="button" accessibilityLabel="Fotoğraf ekle"><Text style={s.aiComposerPlusText}>＋</Text></TouchableOpacity>
-        <TextInput style={s.input} multiline maxLength={300} placeholder="PRİZMA'ya yaz..." placeholderTextColor="#87839A" value={draft} onChangeText={setDraft} editable={!loading} />
+        <TextInput style={s.input} multiline maxLength={300} placeholder={localize("PRİZMA'ya yaz...", "Message PRİZMA...")} placeholderTextColor="#87839A" value={draft} onChangeText={setDraft} editable={!loading} />
         <TouchableOpacity style={[s.send, (!draft.trim() && !pendingPhoto || loading || historyLoading || !!busyAction || photoLoading) && s.sendDisabled]} onPress={() => { void send(); }} disabled={(!draft.trim()&&!pendingPhoto)||loading||historyLoading||!!busyAction||photoLoading}>
           <Text style={s.sendText}>➤</Text>
         </TouchableOpacity>
@@ -433,11 +434,11 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
 
       <Modal visible={photoMenu} transparent animationType="slide" onRequestClose={()=>setPhotoMenu(false)}>
         <View style={s.photoSheetScrim}><View style={s.photoSheet}>
-          <Text style={s.photoSheetTitle}>Sohbete Fotoğraf Ekle</Text>
-          <Text style={s.photoSheetInfo}>Fotoğrafı yalnızca mesajı gönderdiğinde AI inceler. Görsel sohbet geçmişine kaydedilmez. Fotoğraflı mesaj hakkı günde 3'tür.</Text>
-          <TouchableOpacity style={s.photoSheetOption} onPress={()=>{void chooseChatImage('gallery');}}><Text style={s.photoSheetOptionText}>Galeriden Seç</Text></TouchableOpacity>
+          <Text style={s.photoSheetTitle}>{localize("Sohbete Fotoğraf Ekle", "Add Photo to Chat")}</Text>
+          <Text style={s.photoSheetInfo}>{localize("Fotoğrafı yalnızca mesajı gönderdiğinde AI inceler. Görsel sohbet geçmişine kaydedilmez. Fotoğraflı mesaj hakkı günde 3'tür.", "AI checks the photo only when you send your message. The photo is not saved in chat history. You can send up to three photo messages a day.")}</Text>
+          <TouchableOpacity style={s.photoSheetOption} onPress={()=>{void chooseChatImage('gallery');}}><Text style={s.photoSheetOptionText}>{localize("Galeriden Seç", "Choose from Gallery")}</Text></TouchableOpacity>
           <TouchableOpacity style={s.photoSheetOption} onPress={()=>{void chooseChatImage('camera');}}><Text style={s.photoSheetOptionText}>Kamera</Text></TouchableOpacity>
-          <TouchableOpacity style={s.photoSheetCancel} onPress={()=>setPhotoMenu(false)}><Text style={s.photoSheetCancelText}>Vazgeç</Text></TouchableOpacity>
+          <TouchableOpacity style={s.photoSheetCancel} onPress={()=>setPhotoMenu(false)}><Text style={s.photoSheetCancelText}>{localize("Vazgeç", "Cancel")}</Text></TouchableOpacity>
         </View></View>
       </Modal>
       <Modal transparent animationType="slide" visible={routinePicker!==null} onRequestClose={()=>setRoutinePicker(null)}>
@@ -449,7 +450,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
             const m=messages.find(x=>x.id===item.messageId);const product=m?.products?.[item.index];
             setRoutinePicker(null);if(m&&product)void saveProduct(m,product,item.index,'routine',period);
           }}><Text style={s.routinePickerOptionText}>{period}</Text><Text style={s.routinePickerOptionText}>›</Text></TouchableOpacity>)}
-          <TouchableOpacity style={s.routinePickerCancel} onPress={()=>setRoutinePicker(null)}><Text style={s.routinePickerHint}>Vazgeç</Text></TouchableOpacity>
+          <TouchableOpacity style={s.routinePickerCancel} onPress={()=>setRoutinePicker(null)}><Text style={s.routinePickerHint}>{localize("Vazgeç", "Cancel")}</Text></TouchableOpacity>
         </View></View>
       </Modal>
 
@@ -457,8 +458,8 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
         <View style={s.drawerOverlay}>
           <TouchableOpacity style={s.drawerScrim} onPress={()=>setShowChats(false)} accessibilityRole="button" accessibilityLabel="Sohbet arşivini kapat"/>
         <View style={s.sidePanel}>
-        <View style={s.drawerHeading}><Text style={s.archiveTitle}>Sohbet Geçmişi</Text><TouchableOpacity onPress={()=>setShowChats(false)}><Text style={s.drawerClose}>×</Text></TouchableOpacity></View>
-        <TextInput style={s.archiveInput} placeholder="Sohbetlerinde ara..." placeholderTextColor={C.muted} value={archiveQuery} onChangeText={setArchiveQuery}/>
+        <View style={s.drawerHeading}><Text style={s.archiveTitle}>{localize("Sohbet Geçmişi", "Chat History")}</Text><TouchableOpacity onPress={()=>setShowChats(false)}><Text style={s.drawerClose}>×</Text></TouchableOpacity></View>
+        <TextInput style={s.archiveInput} placeholder={localize("Sohbetlerinde ara...", "Search your chats...")} placeholderTextColor={C.muted} value={archiveQuery} onChangeText={setArchiveQuery}/>
         <TouchableOpacity style={s.drawerNewChat} onPress={startNewChat} accessibilityRole="button"><Text style={s.drawerNewText}>＋  Yeni Sohbet</Text></TouchableOpacity>
         <ScrollView style={s.chatList} contentContainerStyle={s.chatListContent} keyboardShouldPersistTaps="handled">
           {historyLoading && <ActivityIndicator color={C.lavender} />}
@@ -479,22 +480,22 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
                     <Text style={s.deleteConfirm}>Evet, sil</Text>
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => setConfirmDelete(null)}>
-                    <Text style={s.deleteCancel}>Vazgeç</Text>
+                    <Text style={s.deleteCancel}>{localize("Vazgeç", "Cancel")}</Text>
                   </TouchableOpacity>
                 </View>
               ) : (
                 <TouchableOpacity onPress={() => setConfirmDelete(chat.id)} disabled={!!busyAction}>
-                  <Text style={s.deleteText}>Sil</Text>
+                  <Text style={s.deleteText}>{localize("Sil", "Delete")}</Text>
                 </TouchableOpacity>
               )}
             </View>
           ))}
         </ScrollView>
         {renameId && <View style={s.renameBox}>
-          <TextInput value={renameDraft} onChangeText={setRenameDraft} maxLength={80} style={s.archiveInput} placeholder="Yeni sohbet adı"/>
+          <TextInput value={renameDraft} onChangeText={setRenameDraft} maxLength={80} style={s.archiveInput} placeholder={localize("Yeni sohbet adı", "New chat name")}/>
           <View style={s.renameActions}>
-            <TouchableOpacity onPress={()=>setRenameId(null)} accessibilityRole="button"><Text style={s.archiveActionText}>Vazgeç</Text></TouchableOpacity>
-            <TouchableOpacity onPress={()=>{void commitRename();}} disabled={!!busyAction} accessibilityRole="button"><Text style={s.archiveActionText}>Kaydet</Text></TouchableOpacity>
+            <TouchableOpacity onPress={()=>setRenameId(null)} accessibilityRole="button"><Text style={s.archiveActionText}>{localize("Vazgeç", "Cancel")}</Text></TouchableOpacity>
+            <TouchableOpacity onPress={()=>{void commitRename();}} disabled={!!busyAction} accessibilityRole="button"><Text style={s.archiveActionText}>{localize("Kaydet", "Save")}</Text></TouchableOpacity>
           </View>
         </View>}
         </View>

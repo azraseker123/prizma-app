@@ -1,3 +1,4 @@
+import { withLocalizedErrors } from "../_shared/localized-response.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -10,7 +11,7 @@ const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{
 });
 const categories=["Üst Giyim","Alt Giyim","Dış Giyim","Elbise","Ayakkabı","Çanta","Aksesuar","Diğer"];
 const seasons=["Dört Mevsim","İlkbahar","Yaz","Sonbahar","Kış"];
-Deno.serve(async(req)=>{
+Deno.serve(withLocalizedErrors(async(req)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return reply({error:"Yalnızca POST destekleniyor."},405);
  try{
@@ -40,7 +41,7 @@ Deno.serve(async(req)=>{
   if((count||0)>=10)return reply({error:"Bugünkü 10 fotoğraf analizi hakkın doldu."},429);
   const {error:usageError}=await admin.from("garment_analysis_usage").insert({user_id:auth.user.id});
   if(usageError)return reply({error:"AI kullanım kaydı oluşturulamadı."},503);
-  const instruction="Bu fotoğrafta bir kıyafet/aksesuar varsa yalnızca ürünü analiz et. Kişileri tanımlama, yüzleri veya vücutları değerlendirme. Emin değilsen kategori Diğer seç. Görünmeyen renk, kumaş, marka ve etiket uydurma. Türkçe kısa bir kıyafet adı (en fazla 60 karakter), kategorilerden biri, baskın renk adı ve mevsimlerden biri döndür. Fotoğrafta insan varsa bile yalnızca kıyafete odaklan.";
+  const instruction="Bu fotoğrafta bir kıyafet/aksesuar varsa yalnızca ürünü analiz et. Kişileri tanımlama, yüzleri veya vücutları değerlendirme. Emin değilsen kategori Diğer seç. Görünmeyen renk, kumaş, marka ve etiket uydurma. "+(body.language === "en" ? "İngilizce" : "Türkçe")+" kısa bir kıyafet adı (en fazla 60 karakter), kategorilerden biri, baskın renk adı ve mevsimlerden biri döndür. Fotoğrafta insan varsa bile yalnızca kıyafete odaklan.";
   const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
    method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":gemini},
    body:JSON.stringify({contents:[{role:"user",parts:[{text:instruction},{inline_data:{mime_type:mime,data:base64}}]}],
@@ -59,4 +60,4 @@ Deno.serve(async(req)=>{
   return reply({name:typeof parsed.name==="string"?parsed.name.trim().slice(0,60):"Yeni parça",category,
    color:typeof parsed.color==="string"?parsed.color.trim().slice(0,32):"",season});
  }catch(error){console.error("garment analysis error",error instanceof Error?error.message:"unknown");return reply({error:"Fotoğraf analiz edilemedi."},500);}
-});
+}));

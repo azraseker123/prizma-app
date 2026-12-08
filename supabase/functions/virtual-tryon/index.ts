@@ -1,9 +1,10 @@
+import { withLocalizedErrors } from "../_shared/localized-response.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization,x-client-info,apikey,content-type","Access-Control-Allow-Methods":"POST,OPTIONS"};
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json"}});
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-Deno.serve(async(req)=>{
+Deno.serve(withLocalizedErrors(async(req)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return json({error:"Geçersiz istek."},405);
  const access=req.headers.get("authorization")?.replace(/^Bearer\s+/i,"");
@@ -185,4 +186,4 @@ Deno.serve(async(req)=>{
   if(signed.error||!signed.data?.signedUrl)return json({error:"Sonuç açılamadı."},503);
   return json({status:"completed",url:signed.data.signedUrl});
  }catch(error){console.error("Bria status error",String(error));return json({error:"Sonuç kontrolü gerçekleştirilemedi."},503);}
-});
+}));

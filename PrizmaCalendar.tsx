@@ -1,3 +1,4 @@
+import { getLanguage, localize } from './language';
 import React,{useCallback,useEffect,useMemo,useState} from 'react';
 import {ActivityIndicator,Image,ScrollView,StyleSheet,Text,TextInput,TouchableOpacity,View} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -86,7 +87,7 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
      setWardrobe(rows.map(row=>({...row,imageUrl:null})));
      const occasion=[chosen.title,chosen.category,chosen.date,chosen.time,chosen.notes].filter(Boolean).join(' · ').slice(0,300);
      const {data,error}=await supabase.functions.invoke('generate-outfits',{
-       body:{occasion,style:'Bu takvim etkinliğine uygun; gardıroptaki gerçek parçalarla üç farklı kullanılabilir kombin. Hava veya kıyafet kodu bilinmiyorsa varsayma.'},
+       body:{ language: getLanguage(), occasion,style:'Bu takvim etkinliğine uygun; gardıroptaki gerçek parçalarla üç farklı kullanılabilir kombin. Hava veya kıyafet kodu bilinmiyorsa varsayma.'},
      });
      if(error)throw error;
      if(data?.error)throw new Error(String(data.error));
@@ -136,7 +137,7 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
  };
  const suggestionPanel=()=>suggestions.length?<View style={s.suggestionPanel}>
    <Text style={s.suggestionTitle}>Etkinliğine Özel Kombinler</Text>
-   <Text style={s.muted}>PRİZMA AI bunları gardırobundaki parçalardan önerdi. Beğendiğin kombini etkinliğine ekleyebilirsin.</Text>
+   <Text style={s.muted}>{localize("PRİZMA AI bunları gardırobundaki parçalardan önerdi. Beğendiğin kombini etkinliğine ekleyebilirsin.", "PRİZMA AI suggested these looks using your wardrobe. Add your favorite outfit to the event.")}</Text>
    {suggestions.map((look,index)=><View key={index} style={s.suggestionCard}>
       <View style={s.suggestionPhotos}>{look.item_ids.slice(0,4).map(id=>{
        const piece=wardrobe.find(row=>row.id===id);
@@ -187,16 +188,16 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
    </TouchableOpacity><TouchableOpacity disabled={generating} style={s.eventSuggestionLink} onPress={()=>{startEdit(event);void recommend(event);}}><Text style={s.eventSuggestionText}>PRİZMA AI ile bu etkinlik için kombin öner ›</Text></TouchableOpacity></View>)}
    {adding&&<View style={s.form}>
     <Text style={s.formTitle}>{editing?'Etkinliği Düzenle':'Yeni Etkinlik'}</Text>
-    <Text style={s.fieldLabel}>Etkinlik adı</Text>
+    <Text style={s.fieldLabel}>{localize("Etkinlik adı", "Event name")}</Text>
     <TextInput style={s.input} placeholder="Örn. Akşam yemeği" placeholderTextColor={MUTED} value={title} onChangeText={setTitle} maxLength={90}/>
-    <Text style={s.fieldLabel}>Saat (isteğe bağlı)</Text>
+    <Text style={s.fieldLabel}>{localize("Saat (isteğe bağlı)", "Time (optional)")}</Text>
     <TextInput style={s.input} placeholder="18:30" placeholderTextColor={MUTED} keyboardType="numbers-and-punctuation" value={time} onChangeText={setTime} maxLength={5}/>
     <Text style={s.fieldLabel}>Kategori</Text>
     <View style={s.chips}>{categories.map(c=><TouchableOpacity key={c} style={[s.chip,category===c&&s.chipActive]} onPress={()=>setCategory(c)}><Text style={[s.chipText,category===c&&s.chipTextActive]}>{c}</Text></TouchableOpacity>)}</View>
-    <Text style={s.fieldLabel}>Not (isteğe bağlı)</Text><TextInput style={[s.input,s.notes]} placeholder="Küçük bir hatırlatma..." value={notes} onChangeText={setNotes} multiline maxLength={350}/>
+    <Text style={s.fieldLabel}>{localize("Not (isteğe bağlı)", "Note (optional)")}</Text><TextInput style={[s.input,s.notes]} placeholder="Küçük bir hatırlatma..." value={notes} onChangeText={setNotes} multiline maxLength={350}/>
     <Text style={s.fieldLabel}>Etkinlik kombini (isteğe bağlı)</Text>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
-      <TouchableOpacity style={[s.chip,!outfitId&&s.chipActive]} onPress={()=>setOutfitId(null)}><Text style={[s.chipText,!outfitId&&s.chipTextActive]}>Seçilmedi</Text></TouchableOpacity>
+      <TouchableOpacity style={[s.chip,!outfitId&&s.chipActive]} onPress={()=>setOutfitId(null)}><Text style={[s.chipText,!outfitId&&s.chipTextActive]}>{localize("Seçilmedi", "Not selected")}</Text></TouchableOpacity>
       {outfits.map(o=><TouchableOpacity key={o.id} style={[s.chip,outfitId===o.id&&s.chipActive]} onPress={()=>setOutfitId(o.id)}><Text style={[s.chipText,outfitId===o.id&&s.chipTextActive]}>{o.name}</Text></TouchableOpacity>)}
     </ScrollView>
     <TouchableOpacity style={s.recommendButton} disabled={generating||busy} onPress={()=>{void recommend();}}><Text style={s.recommendText}>{generating?'Kombinlerin hazırlanıyor…':'PRİZMA AI ile Etkinliğime Kombin Öner'}</Text></TouchableOpacity>
@@ -206,12 +207,12 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
     {!!feedback&&<Text style={s.feedback}>{feedback}</Text>}
     <TouchableOpacity style={s.primary} disabled={busy} onPress={()=>{void save();}}><Text style={s.primaryText}>{busy?'Kaydediliyor…':'Etkinliği Kaydet'}</Text></TouchableOpacity>
     <View style={s.formFoot}>{!!editing&&<TouchableOpacity disabled={busy} onPress={()=>{void remove(editing);}}><Text style={s.deleteText}>Etkinliği Sil</Text></TouchableOpacity>}
-    <TouchableOpacity onPress={reset}><Text style={s.cancelText}>Vazgeç</Text></TouchableOpacity></View>
+    <TouchableOpacity onPress={reset}><Text style={s.cancelText}>{localize("Vazgeç", "Cancel")}</Text></TouchableOpacity></View>
    </View>}
    {!adding&&!!recommendationError&&<Text style={s.feedback}>{recommendationError}</Text>}
    {!adding&&suggestionPanel()}
-   {!adding&&selectedEvents.length===0&&!busy&&<View style={s.empty}><Text style={s.emptyText}>Bugün için henüz planın yok. Bir etkinlik ekleyebilirsin.</Text></View>}
-   <Text style={s.footer}>Etkinlikler bu cihazda hesabına özel saklanır. Farklı bir cihaza otomatik aktarılmaz.</Text>
+   {!adding&&selectedEvents.length===0&&!busy&&<View style={s.empty}><Text style={s.emptyText}>{localize("Bugün için henüz planın yok. Bir etkinlik ekleyebilirsin.", "You have no plans for today yet. You can add an event.")}</Text></View>}
+   <Text style={s.footer}>{localize("Etkinlikler bu cihazda hesabına özel saklanır. Farklı bir cihaza otomatik aktarılmaz.", "Events are stored on this device for your account and do not transfer automatically to other devices.")}</Text>
  </View>;
 }
 const s=StyleSheet.create({
