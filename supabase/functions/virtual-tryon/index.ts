@@ -103,15 +103,28 @@ Deno.serve(withLocalizedErrors(async(req)=>{
   if(profileErr||!profile?.photo_path||!profile.photo_path.startsWith(user.id+"/"))return json({error:"Önce deneme fotoğrafını kaydet."},400);
   const {data:personSigned,error:personErr}=await admin.storage.from("tryon-avatars").createSignedUrl(profile.photo_path,300);
   if(personErr||!personSigned?.signedUrl)return json({error:"Deneme fotoğrafı açılamadı."},503);
-  let garmentImage:string|undefined;
-  if(typeof body.wardrobeItemId==="string"&&uuid.test(body.wardrobeItemId)){
-    const {data:item,error}=await admin.from("wardrobe_items").select("image_path,category").eq("user_id",user.id).eq("id",body.wardrobeItemId).maybeSingle();
-    if(error||!item?.image_path)return json({error:"Gardırop kıyafeti bulunamadı."},400);
-    const signed=await admin.storage.from("wardrobe").createSignedUrl(item.image_path,300);
-    if(signed.error||!signed.data?.signedUrl)return json({error:"Kıyafet fotoğrafı açılamadı."},503);
-    garmentImage=signed.data.signedUrl;
+  const garmentImages: string[] = [];
+  const rawIds: unknown[] = Array.isArray(body.wardrobeItemIds)
+    ? body.wardrobeItemIds
+    : body.wardrobeItemId === undefined ? [] : [body.wardrobeItemId];
+  if(rawIds.length){
+    if(rawIds.length>3 || !rawIds.every((id):id is string=>typeof id==="string"&&uuid.test(id))){
+      return json({error:"Sanal deneme için en fazla üç parça seç."},400);
+    }
+    const ids = [...new Set(rawIds)];
+    const {data:items,error}=await admin.from("wardrobe_items").select("id,image_path")
+      .eq("user_id",user.id).in("id",ids);
+    if(error||items?.length!==ids.length)return json({error:"Gardırop kıyafeti bulunamadı."},400);
+    const signed=await Promise.all(ids.map(id=>{
+      const path=items.find(item=>item.id===id)?.image_path;
+      return path ? admin.storage.from("wardrobe").createSignedUrl(path,300) : null;
+    }));
+    for(const image of signed){
+      if(!image?.data?.signedUrl)return json({error:"Kıyafet fotoğrafı açılamadı."},503);
+      garmentImages.push(image.data.signedUrl);
+    }
   }else if(typeof body.garmentBase64==="string"&&body.garmentBase64.length>100&&body.garmentBase64.length<=2800000&&/^[A-Za-z0-9+/]+={0,2}$/.test(body.garmentBase64)){
-    garmentImage=body.garmentBase64;
+    garmentImages.push(body.garmentBase64);
   }else return json({error:"Denemek istediğin kıyafeti seç."},400);
   const {data:jobId,error:reserveErr}=await admin.rpc("reserve_tryon_job",{p_user_id:user.id});
   if(reserveErr)return json({error:reserveErr.message.includes("TRYON_LIMIT_REACHED")?"Aylık sanal deneme hakkın doldu.":reserveErr.message.includes("PREMIUM_REQUIRED")?"Sanal deneme yalnızca aktif Premium üyelerde kullanılabilir.":"Sanal deneme başlatılamadı."},reserveErr.message.includes("PREMIUM_REQUIRED")?403:429);
@@ -121,7 +134,7 @@ Deno.serve(withLocalizedErrors(async(req)=>{
       method:"POST",
       headers:{"api_token":briaToken,"Content-Type":"application/json"},
       body:JSON.stringify({
-        person_image:personSigned.signedUrl,garment_images:[garmentImage],
+        person_image:personSigned.signedUrl,garment_images:garmentImages,
         sync:false,output_type:"jpeg",visual_output_content_moderation:true
       }),
       signal:AbortSignal.timeout(20000)
