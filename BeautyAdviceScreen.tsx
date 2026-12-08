@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import LicensedProductImage from './LicensedProductImage';
 import { addRoutineItem, removeRoutineItem, type RoutinePeriod } from './RoutineStore';
@@ -29,6 +30,19 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
   const [expandedRecommendation,setExpandedRecommendation]=useState<number|null>(null);
   const [concern, setConcern] = useState('');
   const [loading, setLoading] = useState(false);
+  const historyKey = 'prizma:beauty-advice:' + userId;
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [history, setHistory] = useState<{ id: number; question: string; category: typeof category; budget: typeof budget; advice: Advice }[]>([]);
+  const [resultQuestion, setResultQuestion] = useState('');
+  const openHistory = async () => {
+    try {
+      const rows = await AsyncStorage.getItem(historyKey);
+      setHistory(rows ? JSON.parse(rows) : []);
+      setHistoryOpen(true);
+    } catch {
+      setMessage('Öneri geçmişi açılamadı.');
+    }
+  };
   const [followUp, setFollowUp] = useState('');
   const [advice, setAdvice] = useState<Advice | null>(null);
   const [message, setMessage] = useState('');
@@ -108,6 +122,17 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
       }
 
       setAdvice(data as Advice);
+      const question = reply ? resultQuestion + '\n' + reply : concern.trim();
+      setResultQuestion(question);
+      try {
+        const rows = await AsyncStorage.getItem(historyKey);
+        const previous = rows ? JSON.parse(rows) : [];
+        await AsyncStorage.setItem(historyKey, JSON.stringify([
+          { id: Date.now(), question, category, budget, advice: data }, ...previous,
+        ].slice(0, 30)));
+      } catch {
+        setMessage('Yanıt hazır. Öneri geçmişine kaydedilemedi.');
+      }
       setFollowUp('');
     } catch (error) {
       setMessage(
@@ -177,6 +202,18 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
   return <><ScrollView style={{backgroundColor:'#FFFFFF'}} contentContainerStyle={v.content} keyboardShouldPersistTaps="handled">
     <Text style={v.title}>Güzellik Danışmanı</Text>
     <Text style={v.subtitle}>Cilt, saç ve makyaj ihtiyaçların için sana özel öneriler.</Text>
+    <TouchableOpacity disabled={loading || saving !== null} onPress={() => void openHistory()} style={{paddingVertical:12}}>
+      <Text style={v.link}>Öneri Geçmişi ›</Text>
+    </TouchableOpacity>
+    {historyOpen && <View>
+      <TouchableOpacity onPress={() => setHistoryOpen(false)}><Text style={v.link}>Geçmişi Kapat</Text></TouchableOpacity>
+      {history.length === 0 && <Text style={v.smallCaption}>Henüz kayıtlı önerin yok.</Text>}
+      {history.map(entry => <TouchableOpacity key={entry.id} style={{paddingVertical:12}} onPress={() => {
+        setCategory(entry.category); setBudget(entry.budget); setConcern(entry.question.split('\n')[0]);
+        setResultQuestion(entry.question); setAdvice(entry.advice); setSaved([]); setRoutineSaved([]);
+        setFollowUp(''); setMessage(''); setExpandedRecommendation(null); setHistoryOpen(false);
+      }}><Text style={v.link} numberOfLines={2}>{entry.question}</Text></TouchableOpacity>)}
+    </View>}
     <View style={v.categoryGrid}>
       {([['skin','bottle','Cilt Bakımı'],['hair','comb','Saç Bakımı'],['makeup','lipstick','Makyaj']] as const).map(([key,icon,label])=>
       <TouchableOpacity key={key} style={[v.categoryTile,category===key&&v.categoryTileActive]} onPress={()=>{setCategory(key);setConcern('');setAdvice(null);setFollowUp('');}} accessibilityRole="tab" accessibilityState={{selected:category===key}}>
@@ -201,7 +238,8 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
     {!!message&&<Text style={v.feedback}>{message}</Text>}
     {advice&&<View>
       <View style={v.resultHeading}><Text style={v.sectionTitle}>Bugün Sana Önerilerim</Text><TouchableOpacity onPress={()=>{setAdvice(null);setFollowUp('');}}><Text style={v.link}>Yeni Arama ›</Text></TouchableOpacity></View>
-      <Text style={v.smallCaption} >{advice.introduction}</Text>
+      <View style={v.userBubble}><Text style={v.userBubbleText}>{resultQuestion}</Text></View>
+      <View style={v.adviceBubble}><Text style={v.link}>PRİZMA</Text><Text style={v.smallCaption}>{advice.introduction}</Text></View>
       {advice.products.length === 0 && <>
         <TextInput style={v.input} value={followUp} onChangeText={setFollowUp} multiline maxLength={300}
           placeholder="Yanıtını yaz…" accessibilityLabel="Danışmanın sorusuna yanıt" />
@@ -335,6 +373,9 @@ const styles = StyleSheet.create({
 });
 
 const v=StyleSheet.create({
+ userBubble:{alignSelf:'flex-end',maxWidth:'88%',backgroundColor:'#69318A',borderRadius:16,padding:13,marginVertical:10},
+ userBubbleText:{color:'#FFFFFF',fontSize:14},
+ adviceBubble:{alignSelf:'flex-start',backgroundColor:'#F5EFF9',borderRadius:16,padding:13,marginBottom:12},
  compactProductImage:{height:115,width:120,alignItems:'center',justifyContent:'center'},licensedImage:{width:112,height:92},photoCredit:{fontSize:8,color:'#6E6872',textAlign:'center',marginTop:3},
  sheetOverlay:{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(36,33,36,.35)'},sheet:{backgroundColor:'#FFFFFF',borderTopLeftRadius:22,borderTopRightRadius:22,padding:20,paddingBottom:32},sheetTitle:{fontSize:18,fontWeight:'700',color:'#242124',marginBottom:9},sheetOption:{minHeight:50,borderWidth:1,borderColor:'#D8D6DC',borderRadius:13,flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:15,marginTop:9},sheetOptionLabel:{fontSize:14,color:'#69318A',fontWeight:'700'},sheetOptionArrow:{fontSize:23,color:'#69318A'},sheetCancel:{minHeight:48,alignItems:'center',justifyContent:'center'},sheetCancelText:{fontSize:13,color:'#6E6872'},
 

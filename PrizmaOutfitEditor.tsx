@@ -97,15 +97,15 @@ export default function PrizmaOutfitEditor({items,availableItems=[],onAddItem,on
   </View>
   <View style={s.pickerSection}>
     <Text style={s.pickerTitle}>{selectedCategory} · Gardırobumdaki Parçalar</Text>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.pickerList}>
+    <View style={s.pickerList}>
       {categoryItems.length===0?<Text style={s.pickerEmpty}>Bu kategoride henüz parça yok.</Text>:categoryItems.map(item=>{
        const chosen=items.some(x=>x.id===item.id);
        return <TouchableOpacity key={item.id} onPress={()=>chosen?onRemoveItem?.(item.id):onAddItem?.(item.id)} style={[s.pickerCard,chosen&&s.pickerChosen]} accessibilityRole="button" accessibilityLabel={item.name+(chosen?' çıkar':' ekle')}>
         {item.imageUrl?<Image source={{uri:item.imageUrl}} resizeMode="contain" style={s.pickerImage}/>:<Text style={s.fallback}>▢</Text>}
-        <Text style={s.pickerBadge}>{chosen?'✓':'+'}</Text>
+        <Text numberOfLines={1} style={{fontSize:10,maxWidth:'100%',color:PRIZMA.ink}}>{item.name}</Text><Text style={s.pickerBadge}>{chosen?'✓':'+'}</Text>
        </TouchableOpacity>;
       })}
-    </ScrollView>
+    </View>
     <Text style={s.helperText}>Parçayı sürükle; iki parmağınla büyüt veya küçült.</Text>
   </View>
   <View style={s.featureRow}>
@@ -120,7 +120,7 @@ export default function PrizmaOutfitEditor({items,availableItems=[],onAddItem,on
  </View>;
 }
 const s=StyleSheet.create({
- pickerSection:{marginTop:13,marginBottom:12},pickerTitle:{fontSize:13,fontWeight:'700',color:PRIZMA.ink,marginBottom:9},pickerList:{gap:8,paddingBottom:4},pickerCard:{width:72,height:92,borderWidth:1,borderColor:PRIZMA.border,borderRadius:12,padding:5,backgroundColor:'#FFFFFF',alignItems:'center'},pickerChosen:{borderColor:PRIZMA.purple,borderWidth:2},pickerImage:{width:61,height:66},pickerBadge:{fontSize:15,color:PRIZMA.purple,fontWeight:'700'},pickerEmpty:{fontSize:12,color:PRIZMA.muted,padding:10},helperText:{fontSize:10,color:PRIZMA.muted,marginTop:8},
+ pickerSection:{marginTop:13,marginBottom:12},pickerTitle:{fontSize:13,fontWeight:'700',color:PRIZMA.ink,marginBottom:9},pickerList:{flexDirection:'row',flexWrap:'wrap',gap:8,paddingBottom:4},pickerCard:{width:80,minHeight:112,borderWidth:1,borderColor:PRIZMA.border,borderRadius:12,padding:5,backgroundColor:'#FFFFFF',alignItems:'center'},pickerChosen:{borderColor:PRIZMA.purple,borderWidth:2},pickerImage:{width:61,height:66},pickerBadge:{fontSize:15,color:PRIZMA.purple,fontWeight:'700'},pickerEmpty:{fontSize:12,color:PRIZMA.muted,padding:10},helperText:{fontSize:10,color:PRIZMA.muted,marginTop:8},
 
  headerTitle:{fontSize:24,fontWeight:'700',color:PRIZMA.ink,marginBottom:6},
  headerSubtitle:{fontSize:12,color:PRIZMA.muted,lineHeight:18,marginBottom:16},

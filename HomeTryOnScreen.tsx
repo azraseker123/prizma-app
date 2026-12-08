@@ -1,3 +1,4 @@
+import PrizmaLineIcon from './PrizmaLineIcon';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { supabase } from './supabase';
@@ -243,10 +244,10 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
     </TouchableOpacity>
 
     <View style={s.buttonRow}>
-     <TouchableOpacity style={s.secondary} disabled={busy} onPress={()=>void chooseGarment(true)}><Text style={s.secondaryText}>📷 Fotoğraf çek</Text></TouchableOpacity>
-     <TouchableOpacity style={s.secondary} disabled={busy} onPress={()=>void chooseGarment(false)}><Text style={s.secondaryText}>▧ Galeriden seç</Text></TouchableOpacity>
+     <TouchableOpacity style={s.secondary} disabled={busy} onPress={()=>void chooseGarment(true)}><PrizmaLineIcon name="camera" size={18}/><Text style={s.secondaryText}>Fotoğraf çek</Text></TouchableOpacity>
+     <TouchableOpacity style={s.secondary} disabled={busy} onPress={()=>void chooseGarment(false)}><PrizmaLineIcon name="image" size={18}/><Text style={s.secondaryText}>Galeriden seç</Text></TouchableOpacity>
     </View>
-    <TouchableOpacity style={s.wardrobeButton} disabled={busy} onPress={()=>void loadWardrobe()}><Text style={s.wardrobeText}>◇ Gardırobumdan seç</Text></TouchableOpacity>
+    <TouchableOpacity style={s.wardrobeButton} disabled={busy} onPress={()=>void loadWardrobe()}><PrizmaLineIcon name="hanger" size={18}/><Text style={s.wardrobeText}>Gardırobumdan seç</Text></TouchableOpacity>
     {pendingGarment&&<View style={s.pendingCard}>
       <Image source={{uri:pendingGarment.uri}} style={s.pendingPhoto} resizeMode="contain"/>
       <Text style={s.small}>Fotoğrafın hazır ancak henüz doğrulanmadı; yeniden çekmen gerekmiyor.</Text>
@@ -385,9 +386,9 @@ const s=StyleSheet.create({
  consent:{backgroundColor:'#F8F4FC',borderRadius:12,padding:12,marginTop:12},
  consentText:{color:'#503B65',fontSize:12,fontWeight:'700',lineHeight:20},
  buttonRow:{flexDirection:'row',gap:9,marginTop:14},
- secondary:{flex:1,backgroundColor:'#EDE4F5',borderRadius:12,alignItems:'center',paddingVertical:14},
+ secondary:{flex:1,flexDirection:'row',justifyContent:'center',gap:6,backgroundColor:'#EDE4F5',borderRadius:12,alignItems:'center',paddingVertical:14},
  secondaryText:{color:'#6F4798',fontWeight:'800',fontSize:12},
- wardrobeButton:{borderColor:'#DCC8EB',borderWidth:1,borderRadius:12,paddingVertical:13,alignItems:'center',marginTop:10},
+ wardrobeButton:{flexDirection:'row',justifyContent:'center',gap:6,borderColor:'#DCC8EB',borderWidth:1,borderRadius:12,paddingVertical:13,alignItems:'center',marginTop:10},
  wardrobeText:{color:'#70489A',fontWeight:'800',fontSize:12},
  wardrobeList:{marginTop:18,borderTopWidth:1,borderColor:'#EEE5F4',paddingTop:15},
  wardrobeRow:{flexDirection:'row',alignItems:'center',gap:12,paddingVertical:9,borderBottomWidth:1,borderColor:'#F0EBF5'},

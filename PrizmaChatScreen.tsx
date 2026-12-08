@@ -399,6 +399,24 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
         {loading && <View style={s.loading}><ActivityIndicator color={C.lavender}/><Text style={s.loadingText}>PRİZMA düşünüyor...</Text></View>}
         {!!feedback && <Text style={s.feedback}>{feedback}</Text>}
         <Text style={s.aiSmallDisclaimer}>ⓘ AI hata yapabilir. Ürün içeriğini ve kullanım talimatlarını kontrol et.</Text>
+        {lookIdeas.length > 0 && <View style={s.lookCards}>
+          <Text style={s.lookSheetTitle}>PRİZMA AI Kombin Önerileri</Text>
+              {lookIdeas.map((idea,index)=><View key={index} style={s.lookCard}>
+                <View style={s.lookGarmentRow}>{idea.item_ids.slice(0,4).map(id=>(
+                  <View key={id} style={s.lookGarment}>
+                    {lookItems[id]?.url?<Image source={{uri:lookItems[id].url!}} resizeMode="contain" style={s.lookPhoto}/>:<Text style={s.lookFallback}>♧</Text>}
+                    <Text style={s.lookItemLabel} numberOfLines={1}>{lookItems[id]?.name||'Parça'}</Text>
+                  </View>
+                ))}</View>
+                <TextInput style={s.lookNameInput} maxLength={100} value={lookDraftNames[index]??idea.name} onChangeText={value=>setLookDraftNames(old=>({...old,[index]:value}))}/>
+                <Text style={s.lookDescription} numberOfLines={3}>{idea.description}</Text>
+                <TouchableOpacity disabled={!!busyAction||savedLookIndices.includes(index)}
+                  style={s.lookSaveButton} onPress={()=>{void saveChatLook(index);}}>
+                  <Text style={s.lookSaveText}>{savedLookIndices.includes(index)?'✓ Kaydedildi':'Kombini Kaydet'}</Text>
+                </TouchableOpacity>
+              </View>)}
+          <TouchableOpacity onPress={onOutfit} style={s.lookStudioButton}><Text style={s.lookStudioText}>Kombin Editörüne Git ›</Text></TouchableOpacity>
+        </View>}
       </ScrollView>
 
       {!!pendingPhoto&&<View style={s.photoPreviewStrip}><Image source={{uri:pendingPhoto.uri}} resizeMode="contain" style={s.photoPreviewImage}/><View style={{flex:1}}><Text style={s.photoPreviewTitle}>Fotoğraf eklendi</Text><Text style={s.photoPreviewHint}>Yalnızca mesajı gönderince AI analiz eder.</Text></View><TouchableOpacity onPress={()=>setPendingPhoto(null)} accessibilityLabel="Fotoğrafı kaldır"><Text style={s.photoDismiss}>×</Text></TouchableOpacity></View>}
@@ -432,34 +450,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
           <TouchableOpacity style={s.routinePickerCancel} onPress={()=>setRoutinePicker(null)}><Text style={s.routinePickerHint}>Vazgeç</Text></TouchableOpacity>
         </View></View>
       </Modal>
-      <Modal visible={lookIdeas.length>0} transparent animationType="slide" onRequestClose={()=>setLookIdeas([])}>
-        <View style={s.lookOverlay}>
-          <View style={s.lookSheet}>
-            <View style={s.lookSheetHeader}>
-              <Text style={s.lookSheetTitle}>PRİZMA AI Kombin Önerileri</Text>
-              <TouchableOpacity onPress={()=>setLookIdeas([])} accessibilityRole="button"><Text style={s.lookClose}>×</Text></TouchableOpacity>
-            </View>
-            <Text style={s.lookSheetDesc}>Gardırobundaki gerçek parçalardan oluşturuldu. Dilersen adını düzenleyerek kaydet.</Text>
-            <ScrollView contentContainerStyle={s.lookCards} keyboardShouldPersistTaps="handled">
-              {lookIdeas.map((idea,index)=><View key={index} style={s.lookCard}>
-                <View style={s.lookGarmentRow}>{idea.item_ids.slice(0,4).map(id=>(
-                  <View key={id} style={s.lookGarment}>
-                    {lookItems[id]?.url?<Image source={{uri:lookItems[id].url!}} resizeMode="contain" style={s.lookPhoto}/>:<Text style={s.lookFallback}>♧</Text>}
-                    <Text style={s.lookItemLabel} numberOfLines={1}>{lookItems[id]?.name||'Parça'}</Text>
-                  </View>
-                ))}</View>
-                <TextInput style={s.lookNameInput} maxLength={100} value={lookDraftNames[index]??idea.name} onChangeText={value=>setLookDraftNames(old=>({...old,[index]:value}))}/>
-                <Text style={s.lookDescription} numberOfLines={3}>{idea.description}</Text>
-                <TouchableOpacity disabled={!!busyAction||savedLookIndices.includes(index)}
-                  style={s.lookSaveButton} onPress={()=>{void saveChatLook(index);}}>
-                  <Text style={s.lookSaveText}>{savedLookIndices.includes(index)?'✓ Kaydedildi':'Kombini Kaydet'}</Text>
-                </TouchableOpacity>
-              </View>)}
-            </ScrollView>
-            <TouchableOpacity onPress={()=>{setLookIdeas([]);onOutfit();}} style={s.lookStudioButton}><Text style={s.lookStudioText}>Kombin Editörüne Git ›</Text></TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+
       {showChats && (
         <View style={s.drawerOverlay}>
           <TouchableOpacity style={s.drawerScrim} onPress={()=>setShowChats(false)} accessibilityRole="button" accessibilityLabel="Sohbet arşivini kapat"/>
