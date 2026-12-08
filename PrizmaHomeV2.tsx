@@ -351,7 +351,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
       <View style={s.weekCard}>{week.map(d=>{const key=dayISO(d);const selected=key===selectedDay;
         const events=calendarEvents.filter(event=>event.date===key);
         return <TouchableOpacity key={key} onPress={()=>{setSelectedDay(key);setCalendarOpen(true);}} style={[s.day,selected&&s.selectedDay]}>
-         <Text style={[s.dayName,selected&&s.selectedDayText]}>{d.toLocaleDateString('tr-TR',{weekday:'short'})}</Text>
+         <Text style={[s.dayName,selected&&s.selectedDayText]}>{d.toLocaleDateString(localize('tr-TR','en-US'),{weekday:'short'})}</Text>
          <Text style={[s.dayNumber,selected&&s.selectedDayText]}>{d.getDate()}</Text>
          {!!events.length&&<View style={[s.calendarDot,selected&&s.calendarDotSelected]}/>}
         </TouchableOpacity>;

@@ -1,3 +1,4 @@
+import { localizeLabel } from './language';
 import { localize } from './language';
 import SkinTypeGuide from './SkinTypeGuide';
 import UndertoneGuide from './UndertoneGuide';
@@ -446,8 +447,8 @@ export default function OnboardingScreen({
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.brand}>PRİZMA</Text>
-        <Text style={styles.title}>{question.id === "style" ? localize(question.title, "Choose Your Style") : question.title}</Text>
-        <Text style={styles.subtitle}>{question.id === "style" ? localize(question.subtitle, "Which styles feel most like you?") : question.subtitle}</Text>
+        <Text style={styles.title}>{localizeLabel(question.title)} </Text>
+        <Text style={styles.subtitle}>{localizeLabel(question.subtitle)} </Text>
 
         {question.multi && (
           <View style={styles.hint}>
@@ -463,7 +464,7 @@ export default function OnboardingScreen({
 
             return (
               <TouchableOpacity
-                key={question.id === "style" ? localize(option.name, ({ Romantik: "Romantic", Klasik: "Classic", Bohem: "Bohemian", Sportif: "Sporty" } as Record<string, string>)[option.name] ?? option.name) : option.name}
+                key={option.name}
                 activeOpacity={0.85}
                 onPress={() => toggle(option.name)}
                 style={[
@@ -528,10 +529,10 @@ export default function OnboardingScreen({
 
                 <View style={styles.cardBody}>
                   <Text style={styles.cardTitle}>
-                    {question.id === "style" ? localize(option.name, ({ Romantik: "Romantic", Klasik: "Classic", Bohem: "Bohemian", Sportif: "Sporty" } as Record<string, string>)[option.name] ?? option.name) : option.name}
+                    {localizeLabel(option.name)}
                   </Text>
                   <Text style={styles.cardSubtitle}>
-                    {question.id === "style" ? localize(option.subtitle, ({ "Sade ve zamansız": "Simple and timeless", "Zarif ve yumuşak": "Elegant and soft", "Şık ve zamansız": "Polished and timeless", "Güncel ve dinamik": "Contemporary and dynamic", "Doğal ve özgür": "Natural and free-spirited", "Rahat ve enerjik": "Relaxed and energetic" } as Record<string, string>)[option.subtitle] ?? option.subtitle) : option.subtitle}
+                    {localizeLabel(option.subtitle)}
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -541,12 +542,8 @@ export default function OnboardingScreen({
 
         {question.id === 'skin_type' && (
           <View style={styles.sensitivityBox}>
-            <Text style={styles.sensitivityTitle}>
-              Cildin hassas mı?
-            </Text>
-            <Text style={styles.sensitivityDescription}>
-              Cildin kolayca kızarıyor, yanıyor veya tahriş oluyor mu?
-            </Text>
+            <Text style={styles.sensitivityTitle}>{localize("Cildin hassas mı?", "Is your skin sensitive?")}</Text>
+            <Text style={styles.sensitivityDescription}>{localize("Cildin kolayca kızarıyor, yanıyor veya tahriş oluyor mu?", "Does your skin easily become red, sting or feel irritated?")}</Text>
             <View style={styles.sensitivityChoices}>
               {[
                 ['Evet', 'Hassas'],
@@ -571,7 +568,7 @@ export default function OnboardingScreen({
                       styles.sensitivityChoiceText,
                       active && styles.sensitivityChoiceTextActive,
                     ]}>
-                      {active ? '✓  ' : ''}{label}
+                      {active ? '✓  ' : ''}{localizeLabel(label)}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -586,9 +583,7 @@ export default function OnboardingScreen({
               style={styles.guideLink}
               onPress={() => setGuideOpen(true)}
             >
-              <Text style={styles.guideLinkText}>
-                ⓘ  Cilt tipimi nasıl öğrenirim?  ›
-              </Text>
+              <Text style={styles.guideLinkText}>{localize("ⓘ  Cilt tipimi nasıl öğrenirim?  ›", "ⓘ How do I find my skin type? ›")}</Text>
             </TouchableOpacity>
 
             <Text style={styles.note}>
@@ -605,22 +600,18 @@ export default function OnboardingScreen({
             accessibilityRole="button"
             accessibilityLabel="Cilt alt tonumu nasıl öğrenirim?"
           >
-            <Text style={styles.guideLinkText}>
-              ⓘ  Cilt alt tonumu nasıl öğrenirim?  ›
-            </Text>
+            <Text style={styles.guideLinkText}>{localize("ⓘ  Cilt alt tonumu nasıl öğrenirim?  ›", "ⓘ How do I find my undertone? ›")}</Text>
           </TouchableOpacity>
         )}
 
         {question.id === 'makeup' && (
-          <Text style={styles.note}>
-            Makyaj yapmıyorsan bu soruyu atlayabilirsin.
-          </Text>
+          <Text style={styles.note}>{localize("Makyaj yapmıyorsan bu soruyu atlayabilirsin.", "You can skip this question if you do not wear makeup.")}</Text>
         )}
 
         {question.multi && selected.length > 0 && (
           <View style={styles.count}>
             <Text style={styles.countText}>
-              ✓  {selected.length} seçenek seçildi
+              ✓ {localize(`${selected.length} seçenek seçildi`, `${selected.length} selected`)}
             </Text>
           </View>
         )}
@@ -632,7 +623,7 @@ export default function OnboardingScreen({
             disabled={saving}
           >
             <Text style={styles.editSaveText}>
-              {saving ? 'Kaydediliyor...' : 'Değişiklikleri Kaydet ✓'}
+              {saving ? localize("Kaydediliyor...", "Saving...") : localize("Değişiklikleri Kaydet ✓", "Save Changes ✓")}
             </Text>
           </TouchableOpacity>
         )}
@@ -645,9 +636,9 @@ export default function OnboardingScreen({
           <Text style={styles.nextText}>
             {step === questions.length - 1
               ? editing
-                ? 'Değişiklikleri Kaydet ✓'
-                : 'PRİZMA’ya Başla '
-              : 'Devam Et '}
+                ? localize("Değişiklikleri Kaydet ✓", "Save Changes ✓")
+                : localize("PRİZMA’ya Başla ", "Get Started")
+              : localize("Devam Et ", "Continue")}
           </Text>
         </TouchableOpacity>
       </ScrollView>

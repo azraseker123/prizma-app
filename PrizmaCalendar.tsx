@@ -1,3 +1,4 @@
+import { localizeLabel } from './language';
 import { getLanguage, localize } from './language';
 import React,{useCallback,useEffect,useMemo,useState} from 'react';
 import {ActivityIndicator,Image,ScrollView,StyleSheet,Text,TextInput,TouchableOpacity,View} from 'react-native';
@@ -60,7 +61,7 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
    onPlanChange?.(today,text);
  };
  const save=async()=>{
-  if(!title.trim()){setFeedback('Etkinlik adını yaz.');return;}
+  if(!title.trim()){setFeedback(localize("Etkinlik adını yaz.", "Enter an event name."));return;}
   if(time.trim()&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time.trim())){setFeedback('Saat için SS:DD biçimini kullan (ör. 18:30).');return;}
   setBusy(true);
   try{
@@ -68,10 +69,10 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
    const next=editing?events.map(e=>e.id===editing?newEvent:e):[...events,newEvent];
    await persist(next);reset();
    if(!newEvent.outfitId){void recommend(newEvent);}
-  }catch{setFeedback('Etkinlik kaydedilemedi.');}finally{setBusy(false);}
+  }catch{setFeedback(localize("Etkinlik kaydedilemedi.", "Could not save the event."));}finally{setBusy(false);}
  };
  const remove=async(id:string)=>{
-  setBusy(true);try{await persist(events.filter(e=>e.id!==id));reset();}catch{setFeedback('Etkinlik silinemedi.');}finally{setBusy(false);}
+  setBusy(true);try{await persist(events.filter(e=>e.id!==id));reset();}catch{setFeedback(localize("Etkinlik silinemedi.", "Could not delete the event."));}finally{setBusy(false);}
  };
  const recommend=async(event?:CalendarEvent)=>{
    if(generating||savingLook!==null)return;
@@ -160,11 +161,11 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
    <Text style={s.subtitle}>Planların, etkinliklerin ve kombinlerin bir arada.</Text>
    <View style={s.monthHead}>
     <TouchableOpacity style={s.monthArrow} onPress={()=>changeMonth(-1)} accessibilityLabel="Önceki ay"><Text style={s.monthArrowText}>‹</Text></TouchableOpacity>
-    <Text style={s.monthLabel}>{month.toLocaleDateString('tr-TR',{month:'long',year:'numeric'})}</Text>
+    <Text style={s.monthLabel}>{month.toLocaleDateString(localize('tr-TR','en-US'),{month:'long',year:'numeric'})}</Text>
     <TouchableOpacity style={s.monthArrow} onPress={()=>changeMonth(1)} accessibilityLabel="Sonraki ay"><Text style={s.monthArrowText}>›</Text></TouchableOpacity>
    </View>
    <View style={s.calendarBox}>
-    <View style={s.weekRow}>{['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(x=><Text key={x} style={s.weekName}>{x}</Text>)}</View>
+    <View style={s.weekRow}>{['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(x=><Text key={x} style={s.weekName}>{localizeLabel(x)}</Text>)}</View>
     <View style={s.days}>{dates.map(({date,key:day,inMonth})=>{
      const count=events.filter(e=>e.date===day).length;
      return <TouchableOpacity key={day} accessibilityRole="button" accessibilityLabel={day+' '+count+' etkinlik'} style={[s.day,selected===day&&s.dayActive]} onPress={()=>{setSelected(day);setMonth(new Date(date.getFullYear(),date.getMonth(),1));reset();}}>
@@ -174,39 +175,39 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
     })}</View>
    </View>
    <View style={s.agendaHeading}>
-    <View style={{flex:1}}><Text style={s.dateTitle}>{new Date(selected+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})}</Text>
-     <Text style={s.muted}>{selectedEvents.length?selectedEvents.length+' etkinlik':'Bu gün için etkinlik yok'}</Text></View>
-    <TouchableOpacity style={s.addButton} onPress={startAdd}><Text style={s.addText}>+ Etkinlik</Text></TouchableOpacity>
+    <View style={{flex:1}}><Text style={s.dateTitle}>{new Date(selected+'T12:00:00').toLocaleDateString(localize('tr-TR','en-US'),{day:'numeric',month:'long',weekday:'long'})}</Text>
+     <Text style={s.muted}>{selectedEvents.length?selectedEvents.length + ' ' + localize('etkinlik', selectedEvents.length === 1 ? 'event' : 'events'):localize("Bu gün için etkinlik yok", "No events for this day")}</Text></View>
+    <TouchableOpacity style={s.addButton} onPress={startAdd}><Text style={s.addText}>{localize("+ Etkinlik", "+ Event")}</Text></TouchableOpacity>
    </View>
    {busy&&<ActivityIndicator color={PURPLE} style={{margin:12}}/>}
    {!adding&&selectedEvents.map(event=><View key={event.id}><TouchableOpacity style={s.eventCard} onPress={()=>startEdit(event)} accessibilityRole="button">
     <View style={[s.eventColor,{backgroundColor:categoryColors[event.category]||PURPLE}]}/>
-    <View style={{flex:1}}><Text style={s.eventTime}>{event.time||'Tüm gün'} · {event.category}</Text><Text style={s.eventName}>{event.title}</Text>
+    <View style={{flex:1}}><Text style={s.eventTime}>{event.time||localize("Tüm gün", "All day")} · {localizeLabel(event.category)}</Text><Text style={s.eventName}>{event.title}</Text>
       {!!event.notes&&<Text style={s.muted} numberOfLines={2}>{event.notes}</Text>}
-      {!!event.outfitId&&<Text style={s.outfitName}>Kombin: {outfits.find(o=>o.id===event.outfitId)?.name||'Seçili kombin'}</Text>}
+      {!!event.outfitId&&<Text style={s.outfitName}>{localize("Kombin:", "Outfit:")} {outfits.find(o=>o.id===event.outfitId)?.name||localize("Seçili kombin", "Selected outfit")}</Text>}
     </View><Text style={s.editArrow}>›</Text>
-   </TouchableOpacity><TouchableOpacity disabled={generating} style={s.eventSuggestionLink} onPress={()=>{startEdit(event);void recommend(event);}}><Text style={s.eventSuggestionText}>PRİZMA AI ile bu etkinlik için kombin öner ›</Text></TouchableOpacity></View>)}
+   </TouchableOpacity><TouchableOpacity disabled={generating} style={s.eventSuggestionLink} onPress={()=>{startEdit(event);void recommend(event);}}><Text style={s.eventSuggestionText}>{localize("PRİZMA AI ile bu etkinlik için kombin öner ›", "Suggest an outfit for this event ›")}</Text></TouchableOpacity></View>)}
    {adding&&<View style={s.form}>
-    <Text style={s.formTitle}>{editing?'Etkinliği Düzenle':'Yeni Etkinlik'}</Text>
+    <Text style={s.formTitle}>{editing?localize("Etkinliği Düzenle", "Edit Event"):localize("Yeni Etkinlik", "New Event")}</Text>
     <Text style={s.fieldLabel}>{localize("Etkinlik adı", "Event name")}</Text>
-    <TextInput style={s.input} placeholder="Örn. Akşam yemeği" placeholderTextColor={MUTED} value={title} onChangeText={setTitle} maxLength={90}/>
+    <TextInput style={s.input} placeholder={localize("Örn. Akşam yemeği", "E.g. dinner")} placeholderTextColor={MUTED} value={title} onChangeText={setTitle} maxLength={90}/>
     <Text style={s.fieldLabel}>{localize("Saat (isteğe bağlı)", "Time (optional)")}</Text>
     <TextInput style={s.input} placeholder="18:30" placeholderTextColor={MUTED} keyboardType="numbers-and-punctuation" value={time} onChangeText={setTime} maxLength={5}/>
-    <Text style={s.fieldLabel}>Kategori</Text>
-    <View style={s.chips}>{categories.map(c=><TouchableOpacity key={c} style={[s.chip,category===c&&s.chipActive]} onPress={()=>setCategory(c)}><Text style={[s.chipText,category===c&&s.chipTextActive]}>{c}</Text></TouchableOpacity>)}</View>
-    <Text style={s.fieldLabel}>{localize("Not (isteğe bağlı)", "Note (optional)")}</Text><TextInput style={[s.input,s.notes]} placeholder="Küçük bir hatırlatma..." value={notes} onChangeText={setNotes} multiline maxLength={350}/>
-    <Text style={s.fieldLabel}>Etkinlik kombini (isteğe bağlı)</Text>
+    <Text style={s.fieldLabel}>{localize("Kategori", "Category")}</Text>
+    <View style={s.chips}>{categories.map(c=><TouchableOpacity key={c} style={[s.chip,category===c&&s.chipActive]} onPress={()=>setCategory(c)}><Text style={[s.chipText,category===c&&s.chipTextActive]}>{localizeLabel(c)}</Text></TouchableOpacity>)}</View>
+    <Text style={s.fieldLabel}>{localize("Not (isteğe bağlı)", "Note (optional)")}</Text><TextInput style={[s.input,s.notes]} placeholder={localize("Küçük bir hatırlatma...", "A quick reminder...")} value={notes} onChangeText={setNotes} multiline maxLength={350}/>
+    <Text style={s.fieldLabel}>{localize("Etkinlik kombini (isteğe bağlı)", "Event outfit (optional)")}</Text>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
       <TouchableOpacity style={[s.chip,!outfitId&&s.chipActive]} onPress={()=>setOutfitId(null)}><Text style={[s.chipText,!outfitId&&s.chipTextActive]}>{localize("Seçilmedi", "Not selected")}</Text></TouchableOpacity>
       {outfits.map(o=><TouchableOpacity key={o.id} style={[s.chip,outfitId===o.id&&s.chipActive]} onPress={()=>setOutfitId(o.id)}><Text style={[s.chipText,outfitId===o.id&&s.chipTextActive]}>{o.name}</Text></TouchableOpacity>)}
     </ScrollView>
-    <TouchableOpacity style={s.recommendButton} disabled={generating||busy} onPress={()=>{void recommend();}}><Text style={s.recommendText}>{generating?'Kombinlerin hazırlanıyor…':'PRİZMA AI ile Etkinliğime Kombin Öner'}</Text></TouchableOpacity>
+    <TouchableOpacity style={s.recommendButton} disabled={generating||busy} onPress={()=>{void recommend();}}><Text style={s.recommendText}>{generating?localize("Kombinlerin hazırlanıyor…", "Preparing outfits…"):localize("PRİZMA AI ile Etkinliğime Kombin Öner", "Suggest an Outfit with PRİZMA AI")}</Text></TouchableOpacity>
     {!!recommendationError&&<Text style={s.feedback}>{recommendationError}</Text>}
     {suggestionPanel()}
-    {!!onOpenStudio&&<TouchableOpacity onPress={onOpenStudio}><Text style={s.outfitName}>Stil ve Kombin Araçlarını Aç ›</Text></TouchableOpacity>}
+    {!!onOpenStudio&&<TouchableOpacity onPress={onOpenStudio}><Text style={s.outfitName}>{localize("Stil ve Kombin Araçlarını Aç ›", "Open Style and Outfit Tools ›")}</Text></TouchableOpacity>}
     {!!feedback&&<Text style={s.feedback}>{feedback}</Text>}
-    <TouchableOpacity style={s.primary} disabled={busy} onPress={()=>{void save();}}><Text style={s.primaryText}>{busy?'Kaydediliyor…':'Etkinliği Kaydet'}</Text></TouchableOpacity>
-    <View style={s.formFoot}>{!!editing&&<TouchableOpacity disabled={busy} onPress={()=>{void remove(editing);}}><Text style={s.deleteText}>Etkinliği Sil</Text></TouchableOpacity>}
+    <TouchableOpacity style={s.primary} disabled={busy} onPress={()=>{void save();}}><Text style={s.primaryText}>{busy?localize("Kaydediliyor…", "Saving…"):localize("Etkinliği Kaydet", "Save Event")}</Text></TouchableOpacity>
+    <View style={s.formFoot}>{!!editing&&<TouchableOpacity disabled={busy} onPress={()=>{void remove(editing);}}><Text style={s.deleteText}>{localize("Etkinliği Sil", "Delete Event")}</Text></TouchableOpacity>}
     <TouchableOpacity onPress={reset}><Text style={s.cancelText}>{localize("Vazgeç", "Cancel")}</Text></TouchableOpacity></View>
    </View>}
    {!adding&&!!recommendationError&&<Text style={s.feedback}>{recommendationError}</Text>}

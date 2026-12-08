@@ -1,3 +1,4 @@
+import { localizeLabel } from './language';
 import { localize } from './language';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -20,42 +21,39 @@ export default function SkinTypeGuide() {
     <View style={styles.container}>
       <Text style={styles.brand}>PRİZMA  SKIN GUIDE</Text>
       <Text style={styles.heading}>{localize("Cilt Tipini Keşfet", "Discover Your Skin Type")}</Text>
-      <Text style={styles.subtitle}>3 basit adımda cildini daha iyi tanı.</Text>
+      <Text style={styles.subtitle}>{localize("3 basit adımda cildini daha iyi tanı.", "Get to know your skin in three simple steps.")}</Text>
 
       <View style={styles.steps}>
         {steps.map(step => (
           <View key={step.number} style={styles.step}>
             <Text style={styles.stepNumber}>{step.number}</Text>
             <Text style={styles.stepIcon}>{step.icon}</Text>
-            <Text style={styles.stepTitle}>{step.title}</Text>
-            <Text style={styles.stepDescription}>{step.description}</Text>
+            <Text style={styles.stepTitle}>{localizeLabel(step.title)}</Text>
+            <Text style={styles.stepDescription}>{localizeLabel(step.description)}</Text>
           </View>
         ))}
       </View>
 
-      <Text style={styles.sectionTitle}> Cilt Tipleri </Text>
+      <Text style={styles.sectionTitle}>{localize("Cilt Tipleri", "Skin Types")}</Text>
 
       <View style={styles.grid}>
         {types.map(type => (
-          <View key={type.title} style={styles.typeCard}>
+          <View key={localizeLabel(type.title)} style={styles.typeCard}>
             <Text style={styles.typeIcon}>{type.icon}</Text>
-            <Text style={styles.typeTitle}>{type.title}</Text>
-            <Text style={styles.typeDescription}>{type.description}</Text>
+            <Text style={styles.typeTitle}>{localizeLabel(type.title)}</Text>
+            <Text style={styles.typeDescription}>{localizeLabel(type.description)}</Text>
           </View>
         ))}
       </View>
 
       <View style={styles.note}>
-        <Text style={styles.noteTitle}>♡ Hassasiyet</Text>
+        <Text style={styles.noteTitle}>{localize("♡ Hassasiyet", "♡ Sensitivity")}</Text>
         <Text style={styles.noteText}>
-          Ayrı bir cilt tipi değildir. Her cilt tipinde görülebilir.
-          Cildin kolayca kızarıyor, yanıyor veya tahriş oluyorsa hassas olabilir.
+          {localize("Ayrı bir cilt tipi değildir. Her cilt tipinde görülebilir. Cildin kolayca kızarıyor, yanıyor veya tahriş oluyorsa hassas olabilir.", "Sensitivity can occur with any skin type. Your skin may be sensitive if it easily becomes red, stings or feels irritated.")}
         </Text>
       </View>
 
-      <Text style={styles.footer}>
-        Bu rehber genel bir fikir verir. Cilt tipin zamanla değişebilir.
-      </Text>
+      <Text style={styles.footer}>{localize("Bu rehber genel bir fikir verir. Cilt tipin zamanla değişebilir.", "This guide offers general information. Your skin type may change over time.")}</Text>
     </View>
   );
 }

@@ -1,3 +1,4 @@
+import { localizeLabel } from './language';
 import { localize } from './language';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -20,37 +21,37 @@ export default function UndertoneGuide() {
     <View style={s.container}>
       <Text style={s.brand}>PRİZMA  SKIN GUIDE</Text>
       <Text style={s.heading}>{localize("Cilt Alt Tonunu Keşfet", "Discover Your Undertone")}</Text>
-      <Text style={s.subtitle}>Bileğindeki damarların rengine bakarak başlayabilirsin.</Text>
+      <Text style={s.subtitle}>{localize("Bileğindeki damarların rengine bakarak başlayabilirsin.", "Start by looking at the color of the veins on your wrist.")}</Text>
 
       <View style={s.steps}>
         {steps.map(step => (
           <View style={s.step} key={step.number}>
             <Text style={s.stepNumber}>{step.number}</Text>
             <Text style={s.stepIcon}>{step.icon}</Text>
-            <Text style={s.stepTitle}>{step.title}</Text>
-            <Text style={s.stepDescription}>{step.description}</Text>
+            <Text style={s.stepTitle}>{localizeLabel(step.title)}</Text>
+            <Text style={s.stepDescription}>{localizeLabel(step.description)}</Text>
           </View>
         ))}
       </View>
 
-      <Text style={s.sectionTitle}> Damar Rengine Göre İpuçları </Text>
+      <Text style={s.sectionTitle}>{localize("Damar Rengine Göre İpuçları", "Clues from Vein Color")}</Text>
       <View style={s.grid}>
         {tones.map(tone => (
-          <View key={tone.title} style={s.toneCard}>
+          <View key={localizeLabel(tone.title)} style={s.toneCard}>
             <View style={[s.veinIllustration, { backgroundColor: tone.color + '18' }]}>
               <View style={[s.veinLine, { backgroundColor: tone.color, transform: [{ rotate: '20deg' }] }]} />
               <View style={[s.veinLine, s.veinBranch, { backgroundColor: tone.color, transform: [{ rotate: '-24deg' }] }]} />
               <View style={[s.veinLine, s.veinSmall, { backgroundColor: tone.color, transform: [{ rotate: '42deg' }] }]} />
             </View>
-            <Text style={s.toneTitle}>{tone.icon}  {tone.title}</Text>
-            <Text style={s.cue}>{tone.cue}</Text>
-            <Text style={s.toneDescription}>{tone.detail}</Text>
+            <Text style={s.toneTitle}>{tone.icon}  {localizeLabel(tone.title)}</Text>
+            <Text style={s.cue}>{localizeLabel(tone.cue)}</Text>
+            <Text style={s.toneDescription}>{localizeLabel(tone.detail)}</Text>
           </View>
         ))}
       </View>
 
       <View style={s.note}>
-        <Text style={s.noteTitle}>♡ Küçük bir hatırlatma</Text>
+        <Text style={s.noteTitle}>{localize("♡ Küçük bir hatırlatma", "♡ A quick reminder")}</Text>
         <Text style={s.noteText}>{localize("Damar rengi tek başına alt tonunu kesin belirlemez. Işık ve ten rengi damarların görünümünü değiştirebilir. Kararsızsan “Emin değilim” seçmen yeterli.", "Vein color alone cannot determine your undertone. Lighting and skin tone can affect how veins look. Choose “Not sure” if you’re unsure.")}</Text>
       </View>
       <Text style={s.footer}>{localize("Bu rehber yalnızca kozmetik renk seçimleri için genel ipuçları verir.", "This guide offers general tips for choosing cosmetic shades.")}</Text>

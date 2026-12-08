@@ -1,3 +1,4 @@
+import { localizeLabel } from './language';
 import { getLanguage, localize } from './language';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -229,7 +230,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
     <Text style={s2.title}>{editingSteps?localize("Rutini Düzenle", "Edit Routine"):localize("Bakım Rutinim", "My Care Routine")}</Text>
     <View style={s2.periodBar}>
       {(['Sabah','Akşam'] as const).map(p=><TouchableOpacity key={p} onPress={()=>{setPeriod(p);setReview(null);}} accessibilityRole="tab" accessibilityState={{selected:period===p}} style={[s2.periodButton,period===p&&s2.periodSelected]}>
-        <Text style={[s2.periodLabel,period===p&&s2.periodLabelSelected]}>{p} {p==='Sabah'?'☼':'☾'}</Text>
+        <Text style={[s2.periodLabel,period===p&&s2.periodLabelSelected]}>{localizeLabel(p)} {p==='Sabah'?'☼':'☾'}</Text>
       </TouchableOpacity>)}
     </View>
     {!editingSteps?<>
@@ -242,7 +243,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
         {visibleItems.map(item=><View key={item.id} style={s2.stepRow}><TouchableOpacity hitSlop={8} accessibilityRole="checkbox" accessibilityState={{checked:completedIds.includes(item.id)}} onPress={()=>toggleCompleted(item.id)}>
           <View style={[s2.check,completedIds.includes(item.id)&&s2.checked]}><Text style={s2.checkMark}>{completedIds.includes(item.id)?'✓':''}</Text></View></TouchableOpacity>
           {preview(item)}
-          <View style={{flex:1}}><Text style={s2.stepName} numberOfLines={1}>{item.title}</Text><Text style={s2.stepDetail} numberOfLines={2}>{item.note|| (item.source==='ai-suggestion'?'PRİZMA AI önerisi':'Bakım adımı')}</Text></View>
+          <View style={{flex:1}}><Text style={s2.stepName} numberOfLines={1}>{item.title}</Text><Text style={s2.stepDetail} numberOfLines={2}>{item.note|| (item.source==='ai-suggestion'?localize("PRİZMA AI önerisi", "PRİZMA AI suggestion"):localize("Bakım adımı", "Routine step"))}</Text></View>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel={item.title + " seçenekleri"} hitSlop={8} onPress={()=>setEditingSteps(true)}><Text style={s2.stepMenu}>···</Text></TouchableOpacity>
         </View>)}
       </View>
@@ -276,7 +277,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
       <View style={s2.editorBox}>
         <Text style={s2.boxTitle}>{localize("+ Ürün Ekle", "+ Add Product")}</Text>
         <TextInput value={title} onChangeText={setTitle} maxLength={100} style={s2.input} placeholder={localize("Örn. Temizleyici veya nemlendirici", "E.g. cleanser or moisturizer")} placeholderTextColor="#888"/>
-        <View style={s2.categoryRow}>{categories.map(c=><TouchableOpacity onPress={()=>setCategory(c.key)} style={[s2.categoryChip,category===c.key&&s2.categorySelected]} key={c.key}><Text style={[s2.categoryText,category===c.key&&s2.categoryActiveText]}>{c.label}</Text></TouchableOpacity>)}</View>
+        <View style={s2.categoryRow}>{categories.map(c=><TouchableOpacity onPress={()=>setCategory(c.key)} style={[s2.categoryChip,category===c.key&&s2.categorySelected]} key={c.key}><Text style={[s2.categoryText,category===c.key&&s2.categoryActiveText]}>{localizeLabel(c.label)}</Text></TouchableOpacity>)}</View>
         {photo&&<Image source={{uri:photo.uri}} resizeMode="contain" style={s2.newPhoto}/>}
         <View style={s2.photoActions}>
           <TouchableOpacity onPress={()=>{void choosePhoto('gallery');}} style={s2.photoAction}><PrizmaLineIcon name="image" size={22}/><Text style={s2.actionLabel}>{localize("Galeri", "Gallery")}</Text></TouchableOpacity>

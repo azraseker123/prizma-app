@@ -359,7 +359,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
               <PrizmaLineIcon name="bag" size={28}/><Text style={s.aiActionLabel}>{localize("Ürün Önerisi", "Product Recommendation")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={onOpenPacking}>
-              <PrizmaLineIcon name="suitcase" size={28}/><Text style={s.aiActionLabel}>Valiz Planla</Text>
+              <PrizmaLineIcon name="suitcase" size={28}/><Text style={s.aiActionLabel}>{localize("Valiz Planla", "Plan a Suitcase")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={()=>{setCategory('skin');setDraft('Cilt bakım rutinimi iyileştirmek için önerilerin neler?');}}>
               <PrizmaLineIcon name="bottle" size={28}/><Text style={s.aiActionLabel}>{localize("Cilt Bakım Rutini", "Skincare Routine")}</Text>

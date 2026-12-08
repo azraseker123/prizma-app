@@ -357,7 +357,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       if(requestId!==analysisSequence.current)return;
       if(typeof data?.name==='string'&&data.name.trim())setName(data.name.trim().slice(0,80));
       if(typeof data?.category==='string'&&CATEGORIES.includes(data.category))setCategory(data.category);
-      if(typeof data?.color==='string')setColor(data.color.slice(0,40));
+      if(typeof data?.color==='string')setColor(localizeLabel(data.color).slice(0,40));
       if(typeof data?.season==='string'&&SEASONS.includes(data.season))setSeason(data.season);
       setAnalysisFeedback(localize("AI alanları önerdi. Kaydetmeden önce bilgileri kontrol et ve düzenle.", "AI suggested these details. Review and edit them before saving."));
     }catch(error){
@@ -1062,13 +1062,9 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       (!favoriteOnly || item.favorite) &&
       matchesSeason(item.season,seasonFilter) &&
       (!colorFilter.trim() ||
-        (item.color || '')
-          .toLocaleLowerCase('tr-TR')
-          .includes(
-            colorFilter
-              .trim()
-              .toLocaleLowerCase('tr-TR')
-          )) &&
+        [colorFilter, localizeLabel(colorFilter, undefined, 'en')].some(label =>
+          (item.color || '').toLocaleLowerCase('tr-TR').includes(label.toLocaleLowerCase('tr-TR'))
+        )) &&
       (!search.trim() ||
         [
           item.name,
@@ -1191,7 +1187,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
 
       {activeWardrobeTab === 'clothes' && <View style={styles.catalogSearchRow}>
         <View style={styles.catalogSearch}><Text style={styles.catalogSearchSymbol}>⌕</Text><TextInput style={styles.catalogSearchInput} value={search} onChangeText={setSearch} placeholder={localize("Gardırobunda ara...", "Search your wardrobe...")} placeholderTextColor={C.muted}/></View>
-        <TouchableOpacity style={styles.catalogFilterButton} onPress={()=>setFilterSheetVisible(true)}><Text style={styles.catalogFilterText}>☷  Filtrele</Text></TouchableOpacity>
+        <TouchableOpacity style={styles.catalogFilterButton} onPress={()=>setFilterSheetVisible(true)}><Text style={styles.catalogFilterText}>{localize("☷  Filtrele", "☷ Filter")}</Text></TouchableOpacity>
       </View>}
 
       {/* ============================================= */}
@@ -1208,7 +1204,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
             <Text style={styles.savedPieceName}>{savedPiece.name}</Text>
             <View style={styles.savedMetadata}>
               {([['Kategori',savedPiece.category],['Renk',savedPiece.color],['Mevsim',savedPiece.season]] as const).map(([label,value])=>
-                <View style={styles.savedMetaCell} key={label}><Text style={styles.savedMetaLabel}>{localizeLabel(label)}</Text><Text style={styles.savedMetaValue}>{localizeLabel(value)}</Text></View>)}
+                <View style={styles.savedMetaCell} key={label}><Text style={styles.savedMetaLabel}>{localizeLabel(label)}</Text><Text style={styles.savedMetaValue}>{value.split(/,\s*/).map(part => localizeLabel(part)).join(", ")}</Text></View>)}
             </View>
             <TouchableOpacity style={styles.savedPrimary} onPress={()=>{
               setOutfitSelected([savedPiece.id]);setOutfitName(savedPiece.name+' ile Kombin');setOutfitLayout({});setSavedPiece(null);selectWardrobeTab('outfits');setShowOutfitBuilder(true);
@@ -1355,7 +1351,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
               <Text style={styles.formTitle}>
                 {editingItem
                   ? 'Parçanı düzenle '
-                  : 'Yeni bir parça '}
+                  : localize("Yeni bir parça ", "New Item")}
               </Text>
 
               <Text style={styles.formSubtitle}>
@@ -1442,7 +1438,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
                           styles.categoryTextActive,
                       ]}
                     >
-                      {item}
+                      {localizeLabel(item)}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -1485,7 +1481,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
                           styles.categoryTextActive,
                       ]}
                     >
-                      {item}
+                      {localizeLabel(item)}
                     </Text>
                   </TouchableOpacity>
                 ))}
