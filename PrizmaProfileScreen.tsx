@@ -14,6 +14,7 @@ type Props = {
   email: string;
   onEdit: () => void;
   onLogout: () => void;
+  onDeleteAccount: () => void;
   onOpenChat: () => void;
   editing: boolean;
 };
@@ -32,7 +33,7 @@ const sections = [
   { key: 'hair_type', icon: '〰', title: 'Saç Profilim' },
 ] as const;
 
-export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, onOpenChat, editing }: Props) {
+export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, onDeleteAccount, onOpenChat, editing }: Props) {
   const language = useLanguage();
   const [page, setPage] = useState<ViewName>('main');
   const [signatureTab, setSignatureTab] = useState<'Genel Bakış' | 'Stil' | 'Güzellik' | 'AI Tercihlerim'>('Genel Bakış');
@@ -443,6 +444,7 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
       {row(localize("Bildirimler", "Notifications"), localize("Cihaz bildirim izinleri", "Device notification permissions"), () => setPage('notifications'))}
       {row(localize("Uygulama Ayarları", "App Settings"), localize("Açılış ekranı ve erişilebilirlik", "Start screen and accessibility"), () => setPage('settings'))}
       <TouchableOpacity style={s.logout} onPress={onLogout} accessibilityRole="button"><Text style={s.logoutText}>{localize("Çıkış Yap", "Sign Out")}</Text></TouchableOpacity>
+      <TouchableOpacity style={s.logout} onPress={onDeleteAccount} accessibilityRole="button"><Text style={s.logoutText}>{localize("Hesabımı Sil", "Delete My Account")}</Text></TouchableOpacity>
       {loading && <ActivityIndicator color={P.purple}/>}
     </View>
   );
