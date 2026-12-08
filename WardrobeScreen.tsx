@@ -257,7 +257,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
         }));
       }
     }catch(error:any){
-      showNotice('error','Gardırop yüklenemedi',error?.message||'Lütfen tekrar dene.');
+      showNotice('error','Gardırop yüklenemedi',error?.message||localize("Lütfen tekrar dene.", "Please try again."));
     }finally{if(imagesSequence.current===request)setLoading(false);}
   },[userId]);
 
@@ -410,7 +410,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       void analyzeGarmentPhoto(result.assets[0]);
     } catch (error: any) {
       showNotice('error', 'Fotoğraf seçilemedi',
-        error?.message || 'Lütfen tekrar dene.');
+        error?.message || localize("Lütfen tekrar dene.", "Please try again."));
     }
   };
 
@@ -440,7 +440,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       setShowForm(true);
     } catch (error: any) {
       showNotice('error', 'Kamera açılamadı',
-        error?.message || 'Lütfen tekrar dene.');
+        error?.message || localize("Lütfen tekrar dene.", "Please try again."));
     }
   };
 
@@ -515,16 +515,16 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
 
     if (!name.trim()) {
       showNotice('info',
-        'İsim eksik',
-        'Kıyafetine bir isim ver.'
+        localize("İsim eksik", "Name required"),
+        localize("Kıyafetine bir isim ver.", "Enter a garment name.")
       );
       return;
     }
 
     if (!editingItem && !selectedImage) {
       showNotice('info',
-        'Fotoğraf eksik',
-        'Önce bir kıyafet fotoğrafı seç.'
+        localize("Fotoğraf eksik", "Photo required"),
+        localize("Önce bir kıyafet fotoğrafı seç.", "Choose a garment photo first.")
       );
       return;
     }
@@ -619,16 +619,16 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       if (newUploadedPath && !databaseSaved) {
         await supabase.storage
           .from('wardrobe')
-          .remove([newUploadedPath]);
+          .remove([newUploadedPath]).catch(() => {});
       }
 
       showNotice('info',
         databaseSaved
           ? 'Kıyafet kaydedildi'
-          : 'İşlem başarısız',
+          : localize("İşlem başarısız", "Could not save garment"),
         databaseSaved
           ? 'Değişiklik kaydedildi ancak liste yenilenemedi.'
-          : error?.message || 'Lütfen tekrar dene.'
+          : localize('Kıyafet kaydedilemedi. Fotoğrafı kontrol edip tekrar dene.', 'Could not save the garment. Check the photo and try again.')
       );
     } finally {
       setSaving(false);
@@ -1045,7 +1045,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
         'Arka plan kaldırıldı. Değişikliği saklamak için Kaydet butonuna bas.');
     } catch (error: any) {
       showNotice('error', 'Arka plan kaldırılamadı',
-        error?.message || 'Lütfen tekrar dene.');
+        error?.message || localize("Lütfen tekrar dene.", "Please try again."));
     } finally {
       setRemovingBackground(false);
     }
@@ -1108,7 +1108,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       />
       <PrizmaNotice
         bottomOffset={80}
-        visible={Boolean(notice)}
+        visible={Boolean(notice) && !showForm && !savedPiece}
         type={notice?.type || 'info'}
         title={notice?.title || ''}
         message={notice?.message || ''}
@@ -1116,10 +1116,10 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       />
       <PrizmaConfirm
         visible={Boolean(confirmTarget)}
-        title={confirmTarget?.type === 'outfit' ? 'Kombin silinsin mi?' : 'Bu parçayı silelim mi?'}
+        title={confirmTarget?.type === 'outfit' ? localize("Kombin silinsin mi?", "Delete this outfit?") : localize("Bu parçayı silelim mi?", "Delete this item?")}
         message={confirmTarget?.type === 'outfit'
-          ? `"${confirmTarget?.name || 'Kombin'}" silinecek.`
-          : `"${confirmTarget?.name || 'Kıyafet'}" gardırobundan kaldırılacak.`}
+          ? localize(`"${confirmTarget.name}" silinecek.`, `"${confirmTarget.name}" will be deleted.`)
+          : localize(`"${confirmTarget?.name ?? ''}" gardırobundan kaldırılacak.`, `"${confirmTarget?.name ?? ''}" will be removed from your wardrobe.`)}
         loading={confirmBusy}
         onCancel={() => setConfirmTarget(null)}
         onConfirm={async () => {
@@ -1538,6 +1538,9 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
               </TouchableOpacity>
             </View>
           </KeyboardAvoidingView>
+          <PrizmaNotice visible={Boolean(notice)} type={notice?.type ?? 'info'}
+            title={notice?.title ?? ''} message={notice?.message ?? ''}
+            bottomOffset={125} onClose={() => setNotice(null)} />
         </SafeAreaView>
       </Modal>
 
@@ -1761,14 +1764,14 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
 
             {aiAlternativeLooks.length>0&&<View style={styles.aiAlternatives}>
               <Text style={styles.aiAlternativesTitle}>{localize("PRİZMA AI ile Tamamla", "Complete with PRİZMA AI")}</Text>
-              <Text style={styles.aiAlternativesSubtitle}>Sabitlenen parçaların korunarak önerilen alternatifler</Text>
+              <Text style={styles.aiAlternativesSubtitle}>{localize("Sabitlenen parçaların korunarak önerilen alternatifler", "Suggested outfits keep your pinned items.")}</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:9}}>
                 {aiAlternativeLooks.map((look,index)=><TouchableOpacity key={index} style={styles.aiAlternativeCard}
                     onPress={()=>useAlternativeLook(look)}>
                   <View style={styles.aiPreviewThumbs}>{look.item_ids.slice(0,4).map(id=>{const item=items.find(x=>x.id===id);return <View key={id} style={styles.aiPreviewCell}>{item?.imageUrl?<Image source={{uri:item.imageUrl}} style={styles.aiPreviewImage} resizeMode="contain"/>:<Text>▢</Text>}</View>;})}</View>
                   <Text style={styles.aiAlternativeName} numberOfLines={2}>{look.name}</Text>
                   <Text style={styles.aiAlternativeDescription} numberOfLines={3}>{look.description}</Text>
-                  <Text style={styles.aiAlternativeButton}>Bu Kombini Kullan ›</Text>
+                  <Text style={styles.aiAlternativeButton}>{localize("Bu Kombini Kullan ›", "Use This Outfit ›")}</Text>
                 </TouchableOpacity>)}
               </ScrollView>
             </View>}
@@ -1779,7 +1782,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
             >
               <Text style={styles.saveButtonText}>
                 {editingOutfitId
-                  ? 'Kombini Güncelle'
+                  ? localize("Kombini Güncelle", "Update Outfit")
                   : localize("Kombini Kaydet", "Save Outfit")}
               </Text>
             </TouchableOpacity>
