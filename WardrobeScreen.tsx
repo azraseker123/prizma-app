@@ -1231,7 +1231,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
               <Text style={styles.filterGroupTitle}>{localize("Mevsim", "Season")}</Text>
               <View style={styles.filterChoices}>{SEASONS.filter(x=>x!=='Dört Mevsim').map(value=><TouchableOpacity key={value} onPress={()=>setSeasonFilter(value)} style={[styles.filterOption,seasonFilter===value&&styles.filterOptionActive]}><Text style={[styles.filterOptionLabel,seasonFilter===value&&styles.filterOptionLabelActive]}>{localizeLabel(value)}</Text></TouchableOpacity>)}</View>
               <View style={styles.filterSeparator}/>
-              <TouchableOpacity style={styles.onlyFavorites} onPress={()=>setFavoriteOnly(!favoriteOnly)}><Text style={styles.onlyFavoritesLabel}>{favoriteOnly?'☑':'□'}  Yalnızca favorilerimi göster</Text></TouchableOpacity>
+              <TouchableOpacity style={styles.onlyFavorites} onPress={()=>setFavoriteOnly(!favoriteOnly)}><Text style={styles.onlyFavoritesLabel}>{favoriteOnly?'☑':'□'}  {localize("Yalnızca favorilerimi göster", "Show Favorites Only")}</Text></TouchableOpacity>
             </ScrollView>
             <View style={styles.filterFooter}>
               <TouchableOpacity style={styles.filterReset} onPress={()=>{setActiveFilter('Tümü');setColorFilter('');setSeasonFilter('Tüm Mevsimler');setFavoriteOnly(false);}}><Text style={styles.filterResetText}>{localize("Temizle", "Clear")}</Text></TouchableOpacity>

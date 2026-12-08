@@ -96,14 +96,14 @@ export default function PrizmaPackingScreen({ userId, onBack, onOpenWardrobe }: 
 
   return (
     <View style={s.page}>
-      <TouchableOpacity onPress={onBack} accessibilityRole="button"><Text style={s.link}>‹ Geri</Text></TouchableOpacity>
+      <TouchableOpacity onPress={onBack} accessibilityRole="button"><Text style={s.link}>{localize("‹ Geri", "‹ Back")}</Text></TouchableOpacity>
       <PrizmaLineIcon name="suitcase" size={36}/>
       <Text style={s.heading}>{localize("Valiz AI", "Packing AI")}</Text>
       <Text style={s.body}>{localize("Seyahatine uygun kombinler ve işaretleyebileceğin bir valiz listesi hazırla.", "Plan outfits for your trip and create a packing checklist.")}</Text>
-      <Text style={s.label}>Nereye gidiyorsun?</Text>
-      <TextInput accessibilityLabel="Seyahat yeri" style={s.input} value={destination} onChangeText={setDestination} maxLength={70} placeholder="Örn. İzmir" editable={!loading}/>
-      <Text style={s.label}>Kaç gün kalacaksın?</Text>
-      <TextInput accessibilityLabel="Gün sayısı" style={s.input} value={duration} onChangeText={setDuration} keyboardType="number-pad" maxLength={2} placeholder="Örn. 3" editable={!loading}/>
+      <Text style={s.label}>{localize("Nereye gidiyorsun?", "Where are you going?")}</Text>
+      <TextInput accessibilityLabel="Seyahat yeri" style={s.input} value={destination} onChangeText={setDestination} maxLength={70} placeholder={localize("Örn. İzmir", "E.g. London")} editable={!loading}/>
+      <Text style={s.label}>{localize("Kaç gün kalacaksın?", "How many days will you stay?")}</Text>
+      <TextInput accessibilityLabel="Gün sayısı" style={s.input} value={duration} onChangeText={setDuration} keyboardType="number-pad" maxLength={2} placeholder={localize("Örn. 3", "E.g. 3")} editable={!loading}/>
       <Text style={s.label}>{localize("Etkinlikler ve hava durumu (isteğe bağlı)", "Events and weather (optional)")}</Text>
       <TextInput accessibilityLabel="Seyahat ayrıntıları" style={s.input} value={details} onChangeText={setDetails} maxLength={180} placeholder={localize("Örn. Akşam yemeği ve yağmurlu hava", "E.g. dinner and rainy weather")} editable={!loading} multiline/>
       <TouchableOpacity style={s.button} accessibilityRole="button" disabled={loading} onPress={() => void generatePlan()}>

@@ -190,10 +190,10 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
       <TouchableOpacity onPress={() => setHistoryOpen(false)}><Text style={v.link}>{localize("Geçmişi Kapat", "Close History")}</Text></TouchableOpacity>
       {history.length === 0 && <Text style={v.smallCaption}>{localize("Henüz kayıtlı önerin yok.", "No saved recommendations yet.")}</Text>}
       {history.map(entry => <TouchableOpacity key={entry.id} style={{paddingVertical:12}} onPress={() => {
-        setCategory(entry.category); setBudget(entry.budget); setConcern(entry.question.split('\n')[0]);
-        setResultQuestion(entry.question); setAdvice(entry.advice); setSaved([]); setRoutineSaved([]);
+        setCategory(entry.category); setBudget(entry.budget); setConcern(localizeLabel(entry.question.split('\n')[0]));
+        setResultQuestion(entry.question.split("\n").map(line => localizeLabel(line)).join("\n")); setAdvice(entry.advice); setSaved([]); setRoutineSaved([]);
         setFollowUp(''); setMessage(''); setExpandedRecommendation(null); setHistoryOpen(false);
-      }}><Text style={v.link} numberOfLines={2}>{entry.question}</Text></TouchableOpacity>)}
+      }}><Text style={v.link} numberOfLines={2}>{entry.question.split("\n").map(line => localizeLabel(line)).join("\n")}</Text></TouchableOpacity>)}
     </View>}
     <View style={v.categoryGrid}>
       {([['skin','bottle','Cilt Bakımı'],['hair','comb','Saç Bakımı'],['makeup','lipstick','Makyaj']] as const).map(([key,icon,label])=>
@@ -208,8 +208,8 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
     {!advice&&<>
       <Text style={v.sectionTitle}>{localize("Bugün neye ihtiyacın var?", "What do you need today?")}</Text>
       <Text style={v.smallCaption}>{localize("Bir konu seç veya kendi ihtiyacını anlat.", "Choose a topic or describe what you need.")}</Text>
-      <View style={v.needWrap}>{needs.map(need=><TouchableOpacity key={need} style={[v.needChip,concern===need&&v.needChipSelected]} onPress={()=>setConcern(need)}>
-        <Text style={[v.needText,concern===need&&v.needTextSelected]}>{localizeLabel(need)}</Text>
+      <View style={v.needWrap}>{needs.map(need=><TouchableOpacity key={need} style={[v.needChip,concern===localizeLabel(need)&&v.needChipSelected]} onPress={()=>setConcern(localizeLabel(need))}>
+        <Text style={[v.needText,concern===localizeLabel(need)&&v.needTextSelected]}>{localizeLabel(need)}</Text>
       </TouchableOpacity>)}</View>
       <Text style={v.sectionTitle}>{localize("Bütçe Tercihin", "Your Budget")}</Text>
       <View style={v.needWrap}>{(['Tümü','500 TL altı','500–1000 TL','1000 TL üzeri'] as const).map(value=><TouchableOpacity key={value} onPress={()=>setBudget(value)} style={[v.needChip,budget===value&&v.needChipSelected]}><Text style={[v.needText,budget===value&&v.needTextSelected]}>{budgetLabel(value)}</Text></TouchableOpacity>)}</View>

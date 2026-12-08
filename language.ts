@@ -241,6 +241,7 @@ const englishLabels: Record<string, string> = {
   'Mavi': 'Blue', 'Yeşil': 'Green', 'Kırmızı': 'Red', 'Mor': 'Purple',
   'Renk Uyumu': 'Color Match', 'Stil Filtresi': 'Style Filter', 'Alternatifler': 'Alternatives',
   'Hava Durumu': 'Weather', 'Ortam Seç': 'Choose Occasion',
+  'Cilt': 'Skin', 'Saç': 'Hair', 'Sahibim': 'Owned', 'İstek Listemde': 'On My Wishlist', 'Düşünüyorum': 'Considering',
   'Parçalar': 'Items', 'Kombinler': 'Outfits', 'Ana Sayfa': 'Home', 'Gardırop': 'Wardrobe', 'Genel Bakış': 'Overview',
   'Stil': 'Style', 'Güzellik': 'Beauty', 'AI Tercihlerim': 'My AI Preferences',
   'Karma': 'Combination', 'Kıvırcık': 'Curly', 'Kalın telli': 'Coarse',

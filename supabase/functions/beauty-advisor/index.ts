@@ -54,7 +54,7 @@ async function askGemini(key: string, prompt: string, photo?:{mimeType:string;im
               },
             },
           }),
-          signal: AbortSignal.timeout(10000),
+          signal: AbortSignal.timeout(photo ? 25000 : 18000),
         }
       );
 
@@ -68,9 +68,8 @@ async function askGemini(key: string, prompt: string, photo?:{mimeType:string;im
         return JSON.parse(content);
       }
 
-      if (![429, 500, 502, 503, 504].includes(response.status)) {
-        throw new Error(`Gemini HTTP ${response.status}`);
-      }
+      console.warn("Beauty AI provider returned HTTP", model, response.status);
+      if (response.status === 401 || response.status === 403) break;
     } catch (error) {
       console.warn("Beauty AI model attempt failed:", model, String(error));
     }

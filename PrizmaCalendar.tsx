@@ -156,9 +156,9 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
   setMonth(next);setSelected(dateKey(next));reset();
  };
  return <View style={s.page}>
-   <TouchableOpacity onPress={onBack} style={s.back}><Text style={s.backText}>‹ Geri</Text></TouchableOpacity>
-   <Text style={s.title}>Takvimim</Text>
-   <Text style={s.subtitle}>Planların, etkinliklerin ve kombinlerin bir arada.</Text>
+   <TouchableOpacity onPress={onBack} style={s.back}><Text style={s.backText}>{localize("‹ Geri", "‹ Back")}</Text></TouchableOpacity>
+   <Text style={s.title}>{localize("Takvimim", "My Calendar")}</Text>
+   <Text style={s.subtitle}>{localize("Planların, etkinliklerin ve kombinlerin bir arada.", "Your plans, events and outfits in one place.")}</Text>
    <View style={s.monthHead}>
     <TouchableOpacity style={s.monthArrow} onPress={()=>changeMonth(-1)} accessibilityLabel="Önceki ay"><Text style={s.monthArrowText}>‹</Text></TouchableOpacity>
     <Text style={s.monthLabel}>{month.toLocaleDateString(localize('tr-TR','en-US'),{month:'long',year:'numeric'})}</Text>

@@ -1,4 +1,4 @@
-import { localize } from './language';
+import { localize, localizeLabel } from './language';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import PrizmaProductDetail from './PrizmaProductDetail';
@@ -369,9 +369,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
     >
       <Text style={styles.eyebrow}>PRİZMA BEAUTY </Text>
       <Text style={styles.title}>{localize("Ürün Koleksiyonum", "My Product Collection")}</Text>
-      <Text style={styles.description}>
-        Sahip olduğun ve almak istediğin güzellik ürünlerini düzenle.
-      </Text>
+      <Text style={styles.description}>{localize("Sahip olduğun ve almak istediğin güzellik ürünlerini düzenle.", "Organize the beauty products you own and want.")}</Text>
 
       <Modal visible={!!lookupProduct} transparent animationType="slide" onRequestClose={()=>setLookupProduct(null)}>
         <View style={styles.lookupOverlay}>
@@ -406,14 +404,14 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
           <TouchableOpacity key={key} accessibilityRole="tab" accessibilityState={{selected:shelf===key}}
             style={[styles.shelfTab,shelf===key&&styles.shelfTabActive]}
             onPress={()=>{if(formOpen)resetForm();setShelf(key);setStatus(key==='owned'?'owned':'want');}}>
-            <Text style={[styles.shelfLabel,shelf===key&&styles.shelfLabelActive]}>{label} ({shelfCount(key)})</Text>
+            <Text style={[styles.shelfLabel,shelf===key&&styles.shelfLabelActive]}>{key === "owned" ? localize("Sahip Olduklarım", "Owned") : localize("İstek Listem", "Wishlist")} ({shelfCount(key)})</Text>
           </TouchableOpacity>
         ))}
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryFilterRow}>
         {([{key:'all',label:'Tümü'},...categories] as {key:Category|'all';label:string}[]).map(item=>(
           <TouchableOpacity key={item.key} style={[styles.filterChip,categoryFilter===item.key&&styles.filterChipActive]} onPress={()=>setCategoryFilter(item.key)}>
-           <Text style={[styles.filterChipText,categoryFilter===item.key&&styles.filterChipTextActive]}>{item.label}</Text>
+           <Text style={[styles.filterChipText,categoryFilter===item.key&&styles.filterChipTextActive]}>{localizeLabel(item.label)}</Text>
           </TouchableOpacity>))}
       </ScrollView>
 
@@ -493,7 +491,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
                 ]}
                 onPress={() => setStatus(item.key)}
               >
-                <Text style={styles.statusText}>{item.label}</Text>
+                <Text style={styles.statusText}>{localizeLabel(item.label)}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -503,7 +501,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
             style={[styles.input, styles.notesInput]}
             value={notes}
             onChangeText={setNotes}
-            placeholder="Bu ürünü neden kaydetmek istiyorsun?"
+            placeholder={localize("Bu ürünü neden kaydetmek istiyorsun?", "Why do you want to save this product?")}
             multiline
           />
 
@@ -528,15 +526,15 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
       ) : visible.length === 0 ? (
         <View style={styles.card}>
           <View style={{alignItems:"center",marginBottom:12}}><PrizmaLineIcon name="bag" size={42}/></View>
-          <Text style={styles.cardTitle}>Koleksiyonun henüz boş</Text>
-          <Text style={styles.description}>Beğendiğin ürünleri burada biriktirebilirsin.</Text>
+          <Text style={styles.cardTitle}>{localize("Koleksiyonun henüz boş", "Your collection is empty")}</Text>
+          <Text style={styles.description}>{localize("Beğendiğin ürünleri burada biriktirebilirsin.", "Save your favorite products here.")}</Text>
         </View>
       ) : (
         <View style={styles.productGrid}>
           {visible.map(product => (
             <View key={product.id} style={styles.productCard}>
               <View style={styles.cardTop}>
-                <Text style={styles.ownedBadge}>{product.status==='owned'?'✓ Sahip':'♡ İstek'}</Text>
+                <Text style={styles.ownedBadge}>{product.status==='owned'?localize("✓ Sahip", "✓ Owned"):localize("♡ İstek", "♡ Wishlist")}</Text>
                 <TouchableOpacity onPress={()=>setDetailProduct(product)} accessibilityLabel="Ürün detaylarını aç"><Text style={styles.cardHeart}>♡</Text></TouchableOpacity>
               </View>
               <TouchableOpacity style={styles.productImageArea} onPress={()=>setDetailProduct(product)}>
@@ -547,7 +545,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
               <Text style={styles.productBrand} numberOfLines={1}>{product.brand||'Ürün'}</Text>
               <Text style={styles.productName} numberOfLines={2}>{product.product_name}</Text>
               <TouchableOpacity style={styles.routineTileAction} disabled={!!routineBusy} onPress={()=>{chooseRoutine(product);}}>
-                <Text style={styles.routineTileText}>+ Rutine Ekle</Text>
+                <Text style={styles.routineTileText}>{localize("+ Rutine Ekle", "+ Add to Routine")}</Text>
               </TouchableOpacity>
               {!photoUrls[product.id]&&!product.image_source_url&&<TouchableOpacity onPress={()=>{void findLicensedImage(product);}} style={styles.findImageAction}>
                 <Text style={styles.findImageText}>▧  Ürün Görseli Bul</Text>
