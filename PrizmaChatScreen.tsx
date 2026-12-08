@@ -356,20 +356,20 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
             <TouchableOpacity style={[s.aiActionCard,s.aiActionPrimary]} accessibilityRole="button" onPress={()=>{void suggestChatLooks();}}>
               <PrizmaLineIcon name="hanger" size={28} color="#FFFFFF"/><Text style={s.aiActionActiveText}>{localize("Kombin Oluştur", "Create an Outfit")}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={()=>{setCategory('skin');setDraft('Cilt tipime uygun ürün önerir misin?');}}>
+            <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={()=>{setCategory('skin');setDraft(localize("Cilt tipime uygun ürün önerir misin?", "Can you recommend a product for my skin type?"));}}>
               <PrizmaLineIcon name="bag" size={28}/><Text style={s.aiActionLabel}>{localize("Ürün Önerisi", "Product Recommendation")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={onOpenPacking}>
               <PrizmaLineIcon name="suitcase" size={28}/><Text style={s.aiActionLabel}>{localize("Valiz Planla", "Plan a Suitcase")}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={()=>{setCategory('skin');setDraft('Cilt bakım rutinimi iyileştirmek için önerilerin neler?');}}>
+            <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={()=>{setCategory('skin');setDraft(localize("Cilt bakım rutinimi iyileştirmek için önerilerin neler?", "How can I improve my skincare routine?"));}}>
               <PrizmaLineIcon name="bottle" size={28}/><Text style={s.aiActionLabel}>{localize("Cilt Bakım Rutini", "Skincare Routine")}</Text>
             </TouchableOpacity>
           </View>
           <Text style={s.aiDiscoverTitle}>{localize("Senin İçin Öneriler", "Suggestions for You")}</Text>
           <View style={s.aiDiscoverRow}>
             <TouchableOpacity style={s.aiDiscoverCard} onPress={()=>{void suggestChatLooks();}}><PrizmaLineIcon name="calendar" size={24}/><Text style={s.aiDiscoverLabel}>{localize("Günlük kombin önerileri", "Daily outfit ideas")}</Text></TouchableOpacity>
-            <TouchableOpacity style={s.aiDiscoverCard} onPress={()=>{setCategory('skin');setDraft('Cilt tipime göre bakım rutini önerir misin?');}}><PrizmaLineIcon name="checklist" size={24}/><Text style={s.aiDiscoverLabel}>{localize("Cilt tipine göre rutin", "Routine for your skin type")}</Text></TouchableOpacity>
+            <TouchableOpacity style={s.aiDiscoverCard} onPress={()=>{setCategory('skin');setDraft(localize("Cilt tipime göre bakım rutini önerir misin?", "Can you suggest a skincare routine for my skin type?"));}}><PrizmaLineIcon name="checklist" size={24}/><Text style={s.aiDiscoverLabel}>{localize("Cilt tipine göre rutin", "Routine for your skin type")}</Text></TouchableOpacity>
           </View>
           <Text style={s.aiSmallDisclaimer}>{localize("AI hata yapabilir. Ürün içeriklerini ve önerileri kontrol et.", "AI can make mistakes. Check product ingredients and recommendations.")}</Text>
         </View>}
@@ -390,17 +390,17 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
                   </TouchableOpacity>
                   {explanations.includes(m.id+':'+index)&&<View><Text style={s.productInfo}>{p.reason}</Text>{!!p.caution&&<Text style={s.caution}>{p.caution}</Text>}</View>}
                   <TouchableOpacity style={s.save} disabled={!!busyAction || isCollected} onPress={() => saveProduct(m, p, index, 'collection')}>
-                    <Text style={s.saveText}>{isCollected ? '✓ Koleksiyonda' : '+ Koleksiyona Ekle'}</Text>
+                    <Text style={s.saveText}>{isCollected ? localize("✓ Koleksiyonda", "✓ In Collection") : localize("+ Koleksiyona Ekle", "+ Add to Collection")}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={s.routineSave} disabled={!!busyAction} onPress={()=>setRoutinePicker({messageId:m.id,index})}>
-                    <Text style={s.routineSaveText}>{m.savedRoutines?.some(x=>x.startsWith(index+':'))?'✓ Rutine Eklendi / Düzenle':'+ Rutine Ekle'}</Text>
+                    <Text style={s.routineSaveText}>{m.savedRoutines?.some(x=>x.startsWith(index+':'))?localize("✓ Rutine Eklendi / Düzenle","✓ In Routine / Edit"):localize("+ Rutine Ekle","+ Add to Routine")}</Text>
                   </TouchableOpacity>
                 </View>
               );
             })}
           </View>
         ))}
-        {loading && <View style={s.loading}><ActivityIndicator color={C.lavender}/><Text style={s.loadingText}>{localize("PRİZMA düşünüyor...", "PR\u0130ZMA is thinking\u2026")}</Text></View>}
+        {(loading || lookBusy) && <View style={s.loading}><ActivityIndicator color={C.lavender}/><Text style={s.loadingText}>{localize("PRİZMA düşünüyor...", "PR\u0130ZMA is thinking\u2026")}</Text></View>}
         {!!feedback && <Text style={s.feedback}>{feedback}</Text>}
         <Text style={s.aiSmallDisclaimer}>{localize("ⓘ AI hata yapabilir. Ürün içeriğini ve kullanım talimatlarını kontrol et.", "\u24d8 AI can make mistakes. Check product ingredients and directions.")}</Text>
         {lookIdeas.length > 0 && <View style={s.lookCards}>
