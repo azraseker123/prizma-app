@@ -22,7 +22,8 @@ type Product = {
 type Advice = {
   introduction: string;
   products: Product[];
-  disclaimer: string;
+  disclaimer?: string;
+  unavailable?: boolean;
 };
 
 export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }: Props) {
@@ -102,6 +103,10 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
         throw new Error(localize("Beklenmeyen bir AI yanıtı alındı.", "The AI returned an unexpected response."));
       }
 
+      if (data.unavailable) {
+        setMessage(data.introduction);
+        return;
+      }
       setAdvice(data as Advice);
       const question = reply ? resultQuestion + '\n' + reply : concern.trim();
       setResultQuestion(question);
@@ -240,7 +245,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
         <TouchableOpacity onPress={()=>setExpandedRecommendation(expandedRecommendation===i?null:i)} style={v.accordion}><Text style={v.accordionText}>{localize("Neden önerildi?", "Why was this recommended?")} {expandedRecommendation===i?'⌃':'⌄'}</Text></TouchableOpacity>
         {expandedRecommendation===i&&<View style={v.expanded}><Text style={v.productReason}>{p.reason}</Text><Text style={v.caution}>Dikkat: {p.caution}</Text></View>}
       </View>)}
-      <Text style={v.disclaimer}>ⓘ AI hata yapabilir. Ürün içeriklerini, kullanım talimatlarını ve kişisel uyumluluğunu kontrol et.</Text>
+      <Text style={v.disclaimer}>{localize("ⓘ AI hata yapabilir. Ürün içeriklerini, kullanım talimatlarını ve kişisel uyumluluğunu kontrol et.", "ⓘ AI can make mistakes. Check ingredients, directions, and whether the product is suitable for you.")}</Text>
     </View>}
   </ScrollView>
   <Modal visible={routinePicker!==null} transparent animationType="slide" onRequestClose={()=>setRoutinePicker(null)}><View style={v.sheetOverlay}><View style={v.sheet}>

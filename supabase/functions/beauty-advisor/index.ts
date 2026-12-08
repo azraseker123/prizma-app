@@ -271,7 +271,19 @@ Kurallar:
 - Yalnızca JSON şemasına uygun yanıt ver.
 `;
 
-    const result = await askGemini(geminiKey, prompt, photo);
+    const result = await askGemini(geminiKey, prompt, photo).catch(error => {
+      console.warn("Beauty AI fallback:", String(error));
+      return null;
+    });
+    if (result === null) {
+      return reply({
+        introduction: body.language === "en"
+          ? "Personalized recommendations are temporarily unavailable. You can review products already saved in your collection, or start a new search later."
+          : "Kişisel öneriler geçici olarak kullanılamıyor. Koleksiyonuna kaydettiğin ürünlere bakabilir veya daha sonra yeni bir arama yapabilirsin.",
+        products: [],
+        unavailable: true,
+      });
+    }
 
     if (
       typeof result?.introduction !== "string" ||
