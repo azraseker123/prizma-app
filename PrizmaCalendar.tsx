@@ -137,7 +137,7 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
    finally{setSavingLook(null);}
  };
  const suggestionPanel=()=>suggestions.length?<View style={s.suggestionPanel}>
-   <Text style={s.suggestionTitle}>Etkinliğine Özel Kombinler</Text>
+   <Text style={s.suggestionTitle}>{localize("Etkinliğine Özel Kombinler", "Outfits for Your Event")}</Text>
    <Text style={s.muted}>{localize("PRİZMA AI bunları gardırobundaki parçalardan önerdi. Beğendiğin kombini etkinliğine ekleyebilirsin.", "PRİZMA AI suggested these looks using your wardrobe. Add your favorite outfit to the event.")}</Text>
    {suggestions.map((look,index)=><View key={index} style={s.suggestionCard}>
       <View style={s.suggestionPhotos}>{look.item_ids.slice(0,4).map(id=>{
@@ -147,7 +147,7 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
       <Text style={s.suggestionName}>{look.name}</Text>
       <Text style={s.muted}>{look.description}</Text>
       <TouchableOpacity style={s.suggestionButton} disabled={savingLook!==null} onPress={()=>{void attachSuggestion(look,index);}}>
-       <Text style={s.suggestionButtonText}>{savingLook===index?'Ekleniyor…':'Bu Kombini Etkinliğe Ekle'}</Text>
+       <Text style={s.suggestionButtonText}>{savingLook===index?localize("Ekleniyor…", "Adding…"):localize("Bu Kombini Etkinliğe Ekle", "Add This Outfit to Event")}</Text>
       </TouchableOpacity>
     </View>)}
   </View>:null;
