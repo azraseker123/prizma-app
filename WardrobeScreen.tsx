@@ -317,7 +317,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
     setEditingItem(item);
     setName(item.name);
     setCategory(item.category);
-    setColor(item.color || '');
+    setColor(localizeLabel(item.color || ''));
     setNotes(item.notes || '');
     setSeason(item.season || 'Dört Mevsim');
     setExistingImageUrl(item.imageUrl);
@@ -1063,7 +1063,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       matchesSeason(item.season,seasonFilter) &&
       (!colorFilter.trim() ||
         [colorFilter, localizeLabel(colorFilter, undefined, 'en')].some(label =>
-          (item.color || '').toLocaleLowerCase('tr-TR').includes(label.toLocaleLowerCase('tr-TR'))
+          (item.color || '').toLocaleLowerCase('tr-TR').includes(label.toLocaleLowerCase(label === colorFilter ? 'tr-TR' : 'en-US'))
         )) &&
       (!search.trim() ||
         [

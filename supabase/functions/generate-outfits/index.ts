@@ -305,9 +305,7 @@ Kurallar:
       required: ["outfits"],
     };
 
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-      {
+    const requestOptions = {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -324,8 +322,21 @@ Kurallar:
             responseSchema: schema,
           },
         }),
-      },
-    );
+      };
+    let response: Response | undefined;
+    for (const model of ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]) {
+      try {
+        response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+          { ...requestOptions, signal: AbortSignal.timeout(18000) },
+        );
+        if (response.ok || ![429, 500, 502, 503, 504].includes(response.status)) break;
+        console.warn("Outfit model temporarily unavailable", model, response.status);
+      } catch (error) {
+        console.warn("Outfit model request failed", model, String(error));
+      }
+    }
+    if (!response) return reply({ error: "AI kombin oluşturamadı." }, 502);
 
     if (!response.ok) {
       console.error(

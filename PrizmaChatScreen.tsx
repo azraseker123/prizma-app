@@ -156,12 +156,11 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
   const send = async () => {
     const photoToSend=pendingPhoto;
     const question = draft.trim() || (photoToSend?'Bu fotoğraf hakkında ne söyleyebilirsin?':'');
-    if (loading || historyLoading || busyAction || !question||photoLoading) return;
-    const outfitRequest = /\b(?:kombin\p{L}*|outfits?|what (?:should|can) i wear|for dinner\s*$)/iu.test(question)
+    if (loading || historyLoading || lookBusy || busyAction || !question||photoLoading) return;
+    const outfitRequest = /\b(?:kombin\p{L}*|outfits?|what (?:should|can) i wear|^for (?:breakfast|brunch|lunch|dinner)\s*[.!?]?$)/iu.test(question)
       && !/\b(cilt|bakım|makyaj|saç|ürün|skincare|makeup|hair)\p{L}*/iu.test(question);
     if (outfitRequest && !photoToSend) {
-      setDraft('');
-      await suggestChatLooks(question);
+      if (await suggestChatLooks(question)) setDraft(current => current.trim() === question ? '' : current);
       return;
     }
     if (messages.filter(m => m.role === 'user').length >= 10) {
@@ -255,8 +254,10 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
       setLookDraftNames({});
       setSavedLookIndices([]);
       setLookIdeas(secure);
+      return true;
     }catch(error){
-      setFeedback(error instanceof Error?error.message:localize("Kombin üretilemedi.", "Could not generate outfits."));
+      setFeedback(localize("Kombin şu anda hazırlanamadı. Tekrar gönderebilirsin.", "Your outfit could not be prepared right now. You can send your request again."));
+      return false;
     }finally{setLookBusy(false);}
   };
   const saveChatLook = async(index:number) => {
