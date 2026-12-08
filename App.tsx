@@ -103,6 +103,8 @@ const englishNavigation: Record<string, string> = {"Ana Sayfa": "Home", "Gardır
 export default function App() {
   useLanguage();
 
+  const [deleteVisible, setDeleteVisible] = useState(false);
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [logoutVisible, setLogoutVisible] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
   const [beautyCategory, setBeautyCategory] = useState<'skin' | 'hair' | 'makeup'>('skin');
@@ -486,6 +488,26 @@ export default function App() {
       'Bu özelliği sonraki geliştirme adımlarında aktif edeceğiz.');
   };
 
+  const deleteAccount = async () => {
+    if (deleteBusy) return;
+    setDeleteBusy(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('delete-account', {
+        body: { confirmation: 'delete-account' },
+      });
+      if (error || data?.deleted !== true) throw error ?? new Error('Deletion failed');
+      await supabase.auth.signOut({ scope: 'local' });
+      tabHistoryRef.current = [];
+      setTab('Ana Sayfa');
+    } catch {
+      showNotice('error', localize('Hesap silinemedi', 'Could not delete account'),
+        localize('Lütfen tekrar dene.', 'Please try again.'));
+    } finally {
+      setDeleteVisible(false);
+      setDeleteBusy(false);
+    }
+  };
+
   const handleLogout = () => {
     setLogoutVisible(true);
   };
@@ -690,6 +712,15 @@ export default function App() {
   return (
     <SafeAreaView style={styles.safe}>
       <PrizmaConfirm
+        visible={deleteVisible}
+        title={localize('Hesabın silinsin mi?', 'Delete your account?')}
+        message={localize('Hesabın, kayıtlı kombinlerin ve yüklediğin fotoğraflar kalıcı olarak silinir. Bu işlem geri alınamaz.', 'Your account, saved outfits and uploaded photos will be permanently deleted. This cannot be undone.')}
+        confirmText={localize('Hesabımı Kalıcı Olarak Sil', 'Permanently Delete My Account')}
+        loading={deleteBusy}
+        onCancel={() => setDeleteVisible(false)}
+        onConfirm={() => { void deleteAccount(); }}
+      />
+      <PrizmaConfirm
         visible={logoutVisible}
         title={localize("Çıkış yapılsın mı?", "Sign out?")}
         message={localize("PRİZMA hesabından çıkış yapmak istediğine emin misin?", "Are you sure you want to sign out of PRİZMA?")}
@@ -791,6 +822,7 @@ export default function App() {
             email={session.user.email || emailName}
             onEdit={() => { void openProfileEditor(); }}
             onLogout={handleLogout}
+            onDeleteAccount={() => setDeleteVisible(true)}
             onOpenChat={() => open('PRİZMA AI')}
             editing={loadingEditProfile}
           />
