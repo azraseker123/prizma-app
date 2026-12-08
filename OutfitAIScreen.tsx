@@ -193,7 +193,7 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
 
       setSavedOutfits(previous => [...previous, index]);
       onSaved?.();
-      if (Platform.OS === 'android') ToastAndroid.show('Kombin kaydedildi', ToastAndroid.SHORT);
+      if (Platform.OS === 'android') ToastAndroid.show(localize("Kombin kaydedildi", "Outfit saved"), ToastAndroid.SHORT);
     } catch (error) {
       setNotice({
         type: 'error',
@@ -280,9 +280,9 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
           <Text style={styles.label}>{localize("Stil Tercihim", "My Style Preference")}</Text>
           <View style={styles.styleChoices}>
             {outfitStyles.map(option => (
-              <TouchableOpacity key={option} accessibilityRole="button" accessibilityState={{selected: style === option}}
-                style={[styles.styleChoice, style === option && styles.styleChoiceSelected]} onPress={() => setStyle(option)}>
-                <Text style={[styles.actionLabel, style === option && styles.styleChoiceSelectedText]}>{localizeLabel(option)}</Text>
+              <TouchableOpacity key={option} accessibilityRole="button" accessibilityState={{selected: style === localizeLabel(option)}}
+                style={[styles.styleChoice, style === localizeLabel(option) && styles.styleChoiceSelected]} onPress={() => setStyle(localizeLabel(option))}>
+                <Text style={[styles.actionLabel, style === localizeLabel(option) && styles.styleChoiceSelectedText]}>{localizeLabel(option)}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -411,7 +411,7 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
                     <Text style={[
                       styles.preferenceText,
                       feedback[outfitKey(outfit.item_ids)] === 'liked' && styles.preferenceActiveText,
-                    ]}>♡  Beğendim</Text>
+                    ]}>{localize("♡  Beğendim", "♡  Like")}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     accessibilityRole="button"
@@ -427,7 +427,7 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
                     <Text style={[
                       styles.preferenceText,
                       feedback[outfitKey(outfit.item_ids)] === 'disliked' && styles.preferenceActiveText,
-                    ]}>✕  Bana göre değil</Text>
+                    ]}>{localize("✕  Bana göre değil", "✕  Not for me")}</Text>
                   </TouchableOpacity>
                 </View>
                 <Text style={styles.preferenceHint}>{localize("PRİZMA bu seçimleri sonraki kombin önerilerinde dikkate alır.", "PRİZMA considers these choices in future outfit recommendations.")}</Text>
