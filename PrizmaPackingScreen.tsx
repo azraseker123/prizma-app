@@ -124,7 +124,7 @@ export default function PrizmaPackingScreen({ userId, onBack, onOpenWardrobe }: 
             <Text style={s.body}>{look.description}</Text>
           </View>
         ))}
-        <Text style={s.label}>Valiz listesi · {packed.length}/{plan.packingList.length}</Text>
+        <Text style={s.label}>{localize("Valiz listesi", "Packing list")} · {packed.length}/{plan.packingList.length}</Text>
         {plan.packingList.map(item => {
           const checked = packed.includes(item);
           return (
