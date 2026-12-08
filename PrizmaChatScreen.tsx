@@ -385,7 +385,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
                   <Text style={s.brand}>{p.brand}</Text>
                   <Text style={s.productTitle}>{p.name}</Text>
                   <TouchableOpacity accessibilityRole="button" onPress={()=>setExplanations(old=>old.includes(m.id+':'+index)?old.filter(k=>k!==m.id+':'+index):[...old,m.id+':'+index])}>
-                    <Text style={s.explainAction}>Neden önerildi? {explanations.includes(m.id+':'+index)?'⌃':'⌄'}</Text>
+                    <Text style={s.explainAction}>{localize("Neden önerildi?", "Why was this recommended?")} {explanations.includes(m.id+':'+index)?'⌃':'⌄'}</Text>
                   </TouchableOpacity>
                   {explanations.includes(m.id+':'+index)&&<View><Text style={s.productInfo}>{p.reason}</Text>{!!p.caution&&<Text style={s.caution}>{p.caution}</Text>}</View>}
                   <TouchableOpacity style={s.save} disabled={!!busyAction || isCollected} onPress={() => saveProduct(m, p, index, 'collection')}>

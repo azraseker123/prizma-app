@@ -615,7 +615,7 @@ export default function App() {
       <SafeAreaView style={styles.loadingScreen}>
         <ActivityIndicator size="large" color={C.lavender} />
         <Text style={styles.loadingText}>
-          PRİZMA profilin hazırlanıyor 
+          {localize("PRİZMA profilin hazırlanıyor", "Preparing your PRİZMA profile…")}
         </Text>
       </SafeAreaView>
     );

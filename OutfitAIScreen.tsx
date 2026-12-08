@@ -264,7 +264,7 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
       >
         <Text style={styles.editorialTitle}>{localize("Bugün ne giyiyoruz?", "What are we wearing today?")}</Text>
         <Text style={styles.subtitle}>
-          Kendi gardırobundan sana özel kombinler oluştur.
+          {localize("Kendi gardırobundan sana özel kombinler oluştur.", "Create personalized outfits from your wardrobe.")}
         </Text>
 
         <View style={styles.card}>
@@ -311,7 +311,7 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
           </TouchableOpacity>
 
           <Text style={styles.helper}>
-            PRİZMA kombinlerini gardırobundaki gerçek parçalarla oluşturur.
+            {localize("PRİZMA kombinlerini gardırobundaki gerçek parçalarla oluşturur.", "PRİZMA builds outfits using pieces from your wardrobe.")}
           </Text>
         </View>
 
@@ -470,18 +470,17 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
         )}
 
         <View style={styles.wardrobeCard}>
-          <Text style={styles.cardTitle}>Gardırobun ♡</Text>
+          <Text style={styles.cardTitle}>{localize("Gardırobun ♡", "Your Wardrobe ♡")}</Text>
 
           {loading ? (
             <ActivityIndicator color="#69318A" />
           ) : (
             <>
               <Text style={styles.wardrobeCount}>
-                {items.length} kıyafetin hazır
+                {items.length} {localize("kıyafetin hazır", items.length === 1 ? "wardrobe item ready" : "wardrobe items ready")}
               </Text>
               <Text style={styles.cardDescription}>
-                PRİZMA kombin önerilerini yalnızca
-                gardırobunda kayıtlı parçalarla oluşturacak.
+                {localize("PRİZMA kombin önerilerini yalnızca gardırobunda kayıtlı parçalarla oluşturacak.", "PRİZMA suggests outfits using items saved in your wardrobe.")}
               </Text>
             </>
           )}

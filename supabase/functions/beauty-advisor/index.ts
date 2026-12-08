@@ -229,6 +229,7 @@ Deno.serve(withLocalizedErrors(async (req) => {
     }
 
     const prompt = `
+${body.language === "en" ? "Write introduction, reason, and caution entirely in English, even if the profile or history uses Turkish. Preserve product and brand names." : ""}
 Sen PRİZMA uygulamasında ${body.language === "en" ? "İngilizce" : "Türkçe"} güzellik ürünleri hakkında bilgi veren AI danışmanısın.
 Bu bir tıbbi değerlendirme değildir.
 

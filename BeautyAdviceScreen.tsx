@@ -237,7 +237,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
           <TouchableOpacity style={v.fill} disabled={saving!==null} onPress={()=>setRoutinePicker(i)}><Text style={v.fillText}>{localize("Rutine Ekle", "Add to Routine")}</Text></TouchableOpacity>
         </View>
 
-        <TouchableOpacity onPress={()=>setExpandedRecommendation(expandedRecommendation===i?null:i)} style={v.accordion}><Text style={v.accordionText}>Neden önerildi? {expandedRecommendation===i?'⌃':'⌄'}</Text></TouchableOpacity>
+        <TouchableOpacity onPress={()=>setExpandedRecommendation(expandedRecommendation===i?null:i)} style={v.accordion}><Text style={v.accordionText}>{localize("Neden önerildi?", "Why was this recommended?")} {expandedRecommendation===i?'⌃':'⌄'}</Text></TouchableOpacity>
         {expandedRecommendation===i&&<View style={v.expanded}><Text style={v.productReason}>{p.reason}</Text><Text style={v.caution}>Dikkat: {p.caution}</Text></View>}
       </View>)}
       <Text style={v.disclaimer}>ⓘ AI hata yapabilir. Ürün içeriklerini, kullanım talimatlarını ve kişisel uyumluluğunu kontrol et.</Text>
