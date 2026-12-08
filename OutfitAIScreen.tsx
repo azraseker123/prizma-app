@@ -318,7 +318,7 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
         {outfits.length > 0 && (
           <View style={{ marginBottom: 8 }}>
             <Text style={styles.cardTitle}>
-              Senin için kombinler 
+              {localize("Senin için kombinler", "Outfits for You")}
             </Text>
 
             {outfits.map((outfit, index) => (
