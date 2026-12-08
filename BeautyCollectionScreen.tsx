@@ -1,4 +1,4 @@
-import { localize, localizeLabel } from './language';
+import { getLanguage, localize, localizeLabel } from './language';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import PrizmaProductDetail from './PrizmaProductDetail';
@@ -287,19 +287,19 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
     if(lookupLoading)return;
     setLookupProduct(product);setLookupLoading(true);setLookupMessage('');setImageOptions([]);
     try{
-      if(!product.brand.trim())throw new Error('Önce ürünün markasını düzenleyip kaydet.');
+      if(!product.brand.trim())throw new Error(localize('Önce ürünün markasını düzenleyip kaydet.', 'Add and save the product brand first.'));
       const {data,error}=await supabase.functions.invoke('lookup-beauty-image',{
-        body:{name:product.product_name,brand:product.brand},
+        body:{name:product.product_name,brand:product.brand,language:getLanguage()},
       });
-      if(error)throw new Error('Ürün görseli kataloğuna erişilemedi.');
+      if(error)throw new Error(localize('Ürün görseli kataloğuna erişilemedi.', 'Could not reach the product image catalog.'));
       if(data?.error)throw new Error(String(data.error));
       const candidates=Array.isArray(data?.candidates)?data.candidates:[];
       const safe=candidates.filter((item:any)=>item&&typeof item.name==='string'&&typeof item.image==='string'&&
         /^https:\/\/images\.openbeautyfacts\.org\//.test(item.image)&&
         typeof item.source_page==='string'&&item.source_page.startsWith('https://world.openbeautyfacts.org/product/'));
       setImageOptions(safe);
-      if(!safe.length)setLookupMessage('Bu ürün için yeterince güvenilir eşleşme bulunamadı. Farklı bir ürün fotoğrafı kullanmak yerine boş bırakıyoruz.');
-    }catch(error){setLookupMessage(error instanceof Error?error.message:'Ürün görseli bulunamadı.');}
+      if(!safe.length)setLookupMessage(localize('Bu ürün için yeterince güvenilir eşleşme bulunamadı. Farklı bir ürün fotoğrafı kullanmak yerine boş bırakıyoruz.', 'No reliable image match was found. You can add your own photo.'));
+    }catch(error){setLookupMessage(error instanceof Error?error.message:localize('Ürün görseli bulunamadı.', 'No product image was found.'));}
     finally{setLookupLoading(false);}
   };
   const attachLicensedImage=async(candidate:{name:string;brand:string;image:string;source_page:string;license_name:string;license_url:string;inci:string})=>{
@@ -548,7 +548,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
                 <Text style={styles.routineTileText}>{localize("+ Rutine Ekle", "+ Add to Routine")}</Text>
               </TouchableOpacity>
               {!photoUrls[product.id]&&!product.image_source_url&&<TouchableOpacity onPress={()=>{void findLicensedImage(product);}} style={styles.findImageAction}>
-                <Text style={styles.findImageText}>▧  Ürün Görseli Bul</Text>
+                <Text style={styles.findImageText}>{localize("▧  Ürün Görseli Bul", "▧  Find Product Image")}</Text>
               </TouchableOpacity>}
               <View style={styles.productActions}>
                 <TouchableOpacity style={styles.productAction} onPress={()=>startEdit(product)}><Text style={styles.actionText}>{localize("Düzenle", "Edit")}</Text></TouchableOpacity>
