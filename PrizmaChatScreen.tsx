@@ -157,8 +157,8 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
     const photoToSend=pendingPhoto;
     const question = draft.trim() || (photoToSend?'Bu fotoğraf hakkında ne söyleyebilirsin?':'');
     if (loading || historyLoading || busyAction || !question||photoLoading) return;
-    const outfitRequest = /\bkombin\p{L}*/iu.test(question)
-      && !/\b(cilt|bakım|makyaj|saç|ürün)\p{L}*/iu.test(question);
+    const outfitRequest = /\b(?:kombin\p{L}*|outfits?|what (?:should|can) i wear|for dinner\s*$)/iu.test(question)
+      && !/\b(cilt|bakım|makyaj|saç|ürün|skincare|makeup|hair)\p{L}*/iu.test(question);
     if (outfitRequest && !photoToSend) {
       setDraft('');
       await suggestChatLooks(question);
@@ -374,7 +374,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
         </View>}
         {messages.map(m => (
           <View key={m.id} style={[s.bubble, m.role === 'user' ? s.userBubble : s.aiBubble]}>
-            <Text style={[s.role, m.role === 'user' && s.userRole]}>{m.role === 'user' ? 'SEN' : 'PRİZMA '}</Text>
+            <Text style={[s.role, m.role === 'user' && s.userRole]}>{m.role === 'user' ? localize("SEN", "YOU") : 'PRİZMA '}</Text>
             <Text numberOfLines={m.products?.length?4:undefined} style={[s.messageText, m.role === 'user' && s.userText]}>{m.text}</Text>
             {m.products?.map((p, index) => {
               const isCollected = m.savedCollection?.includes(index) === true;
@@ -399,9 +399,9 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
             })}
           </View>
         ))}
-        {loading && <View style={s.loading}><ActivityIndicator color={C.lavender}/><Text style={s.loadingText}>PRİZMA düşünüyor...</Text></View>}
+        {loading && <View style={s.loading}><ActivityIndicator color={C.lavender}/><Text style={s.loadingText}>{localize("PRİZMA düşünüyor...", "PR\u0130ZMA is thinking\u2026")}</Text></View>}
         {!!feedback && <Text style={s.feedback}>{feedback}</Text>}
-        <Text style={s.aiSmallDisclaimer}>ⓘ AI hata yapabilir. Ürün içeriğini ve kullanım talimatlarını kontrol et.</Text>
+        <Text style={s.aiSmallDisclaimer}>{localize("ⓘ AI hata yapabilir. Ürün içeriğini ve kullanım talimatlarını kontrol et.", "\u24d8 AI can make mistakes. Check product ingredients and directions.")}</Text>
         {lookIdeas.length > 0 && <View style={s.lookCards}>
           <Text style={s.lookSheetTitle}>{localize("PRİZMA AI Kombin Önerileri", "PRİZMA AI Outfit Recommendations")}</Text>
               {lookIdeas.map((idea,index)=><View key={index} style={s.lookCard}>

@@ -1333,7 +1333,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
 
               <Text style={styles.editorHeaderTitle}>
                 {editingItem
-                  ? 'Kıyafeti Düzenle'
+                  ? localize("Kıyafeti Düzenle", "Edit Garment")
                   : localize("Yeni Kıyafet", "New Garment")}
               </Text>
 
@@ -1350,13 +1350,13 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
             >
               <Text style={styles.formTitle}>
                 {editingItem
-                  ? 'Parçanı düzenle '
+                  ? localize("Parçanı düzenle ", "Edit Your Item")
                   : localize("Yeni bir parça ", "New Item")}
               </Text>
 
               <Text style={styles.formSubtitle}>
                 {editingItem
-                  ? 'Kıyafet bilgilerini güncelleyebilirsin.'
+                  ? localize("Kıyafet bilgilerini güncelleyebilirsin.", "Update your garment details.")
                   : localize("Kıyafetini gardırobuna ekleyelim.", "Add a garment to your wardrobe.")}
               </Text>
 
@@ -1523,7 +1523,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
                 ) : (
                   <Text style={styles.saveButtonText}>
                     {editingItem
-                      ? 'Değişiklikleri Kaydet →'
+                      ? localize("Değişiklikleri Kaydet →", "Save Changes \u2192")
                       : localize("Gardırobuma Kaydet →", "Save to My Wardrobe →")}
                   </Text>
                 )}
