@@ -217,18 +217,18 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
   <PrizmaNotice visible={!!notice} type={notice?.type||'info'} title={notice?.title||''} message={notice?.message||''} onClose={()=>setNotice(null)}/>
   <ScrollView contentContainerStyle={s.content}>
    <TouchableOpacity onPress={onBack}><Text style={s.back}>{localize("‹ Ana sayfaya dön", "‹ Back to Home")}</Text></TouchableOpacity>
-   <Text style={s.eyebrow}>PRİZMA / SANAL DENEME</Text>
+   <Text style={s.eyebrow}>{localize("PRİZMA / SANAL DENEME", "PRİZMA / VIRTUAL TRY-ON")}</Text>
    <Text style={s.title}>{localize("Sanal Deneme", "Virtual Try-On")}</Text>
    <Text style={s.description}>{localize("Bir kıyafeti seç, kendi fotoğrafında nasıl durduğunu gör.", "Select a garment to see how it looks in your photo.")}</Text>
-   <View style={s.tryTabs}><TouchableOpacity accessibilityRole="tab" accessibilityState={{selected:section==='deneme'}} onPress={()=>setSection('deneme')} style={[s.tryTab,section==='deneme'&&s.tryTabActive]}><Text style={[s.tryTabLabel,section==='deneme'&&s.tryTabLabelActive]}>{localize("Üzerimde Dene", "Try It On")}</Text></TouchableOpacity><TouchableOpacity accessibilityRole="tab" accessibilityState={{selected:section==='galeri'}} onPress={()=>setSection('galeri')} style={[s.tryTab,section==='galeri'&&s.tryTabActive]}><Text style={[s.tryTabLabel,section==='galeri'&&s.tryTabLabelActive]}>Denemelerim</Text></TouchableOpacity></View>
+   <View style={s.tryTabs}><TouchableOpacity accessibilityRole="tab" accessibilityState={{selected:section==='deneme'}} onPress={()=>setSection('deneme')} style={[s.tryTab,section==='deneme'&&s.tryTabActive]}><Text style={[s.tryTabLabel,section==='deneme'&&s.tryTabLabelActive]}>{localize("Üzerimde Dene", "Try It On")}</Text></TouchableOpacity><TouchableOpacity accessibilityRole="tab" accessibilityState={{selected:section==='galeri'}} onPress={()=>setSection('galeri')} style={[s.tryTab,section==='galeri'&&s.tryTabActive]}><Text style={[s.tryTabLabel,section==='galeri'&&s.tryTabLabelActive]}>{localize("Denemelerim", "My Try-Ons")}</Text></TouchableOpacity></View>
    {section==='deneme'&&<>
    <View style={s.stepRow}>
-    <View style={[s.stepItem,person&&s.stepReady]}><Text style={s.stepNumber}>01</Text><Text style={s.stepName}>Fotoğrafım</Text></View>
+    <View style={[s.stepItem,person&&s.stepReady]}><Text style={s.stepNumber}>01</Text><Text style={s.stepName}>{localize("Fotoğrafım", "My Photo")}</Text></View>
     <View style={[s.stepItem,garment&&s.stepReady]}><Text style={s.stepNumber}>02</Text><Text style={s.stepName}>{localize("Kıyafet", "Garment")}</Text></View>
     <View style={[s.stepItem,tryOnStatus==='completed'&&s.stepReady]}><Text style={s.stepNumber}>03</Text><Text style={s.stepName}>{localize("Sonuç", "Result")}</Text></View>
    </View>
    <View style={s.card}>
-    <View style={s.cardHeading}><Text style={s.cardTitle}>Fotoğrafım</Text><TouchableOpacity onPress={onManagePhoto}><Text style={s.link}>Değiştir ›</Text></TouchableOpacity></View>
+    <View style={s.cardHeading}><Text style={s.cardTitle}>{localize("Fotoğrafım", "My Photo")}</Text><TouchableOpacity onPress={onManagePhoto}><Text style={s.link}>{localize("Değiştir ›", "Change ›")}</Text></TouchableOpacity></View>
     {loading?<ActivityIndicator color="#8050B5"/>:person?
      <Image source={{uri:person.url}} style={s.personPhoto} resizeMode="contain"/>:
      <TouchableOpacity style={s.emptyPerson} onPress={onManagePhoto}><Text style={s.emptyIcon}>◇</Text><Text style={s.emptyText}>Boydan fotoğrafını ekle →</Text></TouchableOpacity>}
@@ -241,7 +241,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
      <View style={s.emptyGarment}><Text style={s.emptyIcon}></Text><Text style={s.emptyText}>{localize("Henüz kıyafet seçilmedi", "No garment selected yet")}</Text></View>}
     {!garment&&<Text style={s.small}>{localize("Kıyafeti seçince izinler ve deneme başlatma adımı görüntülenecek.", "Select a garment to see the consent and try-on options.")}</Text>}
     <TouchableOpacity onPress={()=>setConsent(!consent)} style={s.consent}>
-     <Text style={s.consentText}>{consent?'☑':'☐'} Yeni fotoğrafımı AI uygunluk kontrolüne göndermeyi kabul ediyorum.</Text>
+     <Text style={s.consentText}>{consent?'☑':'☐'}{localize("Yeni fotoğrafımı AI uygunluk kontrolüne göndermeyi kabul ediyorum.", "I agree to send my new photo for an AI suitability check.")}</Text>
     </TouchableOpacity>
 
     <View style={s.buttonRow}>
@@ -319,7 +319,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
     </View>}
    </View>}
    {section==='galeri'&&<View style={s.looksCard}>
-    <View style={s.cardHeading}><Text style={s.cardTitle}>Denemelerim</Text><TouchableOpacity disabled={looksLoading} onPress={()=>void loadMyLooks()}><Text style={s.link}>Yenile ↻</Text></TouchableOpacity></View>
+    <View style={s.cardHeading}><Text style={s.cardTitle}>{localize("Denemelerim", "My Try-Ons")}</Text><TouchableOpacity disabled={looksLoading} onPress={()=>void loadMyLooks()}><Text style={s.link}>{localize("Yenile ↻", "Refresh ↻")}</Text></TouchableOpacity></View>
     <Text style={s.small}>{localize("Oluşturduğun kıyafet denemeleri burada saklanır. Tekrar görüntülemek için AI hakkı harcamazsın.", "Your virtual try-ons are saved here. Viewing them again does not use AI credits.")}</Text>
     {looksLoading?<ActivityIndicator style={{marginTop:20}} color="#8050B5"/>:myLooks.length===0?
      <View style={s.looksEmpty}><Text style={s.emptyIcon}></Text><Text style={s.emptyText}>Henüz kayıtlı denemen yok</Text></View>:

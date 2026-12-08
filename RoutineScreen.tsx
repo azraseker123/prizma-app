@@ -226,7 +226,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
     <View style={s2.photoFrame}><Image source={{uri:photoUrls[item.id]}} resizeMode="cover" style={s2.itemPhoto}/></View>:
     <View style={s2.photoPlaceholder}><PrizmaLineIcon name="bottle" size={31} color="#69318A"/></View>;
   return <ScrollView style={{flex:1,backgroundColor:'#FFFFFF'}} contentContainerStyle={s2.page} keyboardShouldPersistTaps="handled">
-    <Text style={s2.title}>{editingSteps?'Rutini Düzenle':localize("Bakım Rutinim", "My Care Routine")}</Text>
+    <Text style={s2.title}>{editingSteps?localize("Rutini Düzenle", "Edit Routine"):localize("Bakım Rutinim", "My Care Routine")}</Text>
     <View style={s2.periodBar}>
       {(['Sabah','Akşam'] as const).map(p=><TouchableOpacity key={p} onPress={()=>{setPeriod(p);setReview(null);}} accessibilityRole="tab" accessibilityState={{selected:period===p}} style={[s2.periodButton,period===p&&s2.periodSelected]}>
         <Text style={[s2.periodLabel,period===p&&s2.periodLabelSelected]}>{p} {p==='Sabah'?'☼':'☾'}</Text>
@@ -256,8 +256,8 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
             <TouchableOpacity disabled={index===0||busy} onPress={()=>{void shiftStep(item.id,-1);}} accessibilityLabel="Yukarı taşı"><Text style={s2.sortArrow}>↑</Text></TouchableOpacity>
             <TouchableOpacity disabled={index===visibleItems.length-1||busy} onPress={()=>{void shiftStep(item.id,1);}} accessibilityLabel="Aşağı taşı"><Text style={s2.sortArrow}>↓</Text></TouchableOpacity>
           </View>
-          <TouchableOpacity onPress={()=>{setEditingImageId(item.id);setEditingPhoto(null);}} accessibilityLabel="Ürün fotoğrafını düzenle">{preview(item)}<Text style={s2.photoEditLabel}>Fotoğraf</Text></TouchableOpacity>
-          <TouchableOpacity style={{flex:1}} onPress={()=>{setRenameStepId(item.id);setRenameDraft(item.title);}}><Text style={s2.stepName} numberOfLines={2}>{item.title}</Text><Text style={s2.stepDetail}>Adını düzenle ›</Text></TouchableOpacity>
+          <TouchableOpacity onPress={()=>{setEditingImageId(item.id);setEditingPhoto(null);}} accessibilityLabel="Ürün fotoğrafını düzenle">{preview(item)}<Text style={s2.photoEditLabel}>{localize("Fotoğraf", "Photo")}</Text></TouchableOpacity>
+          <TouchableOpacity style={{flex:1}} onPress={()=>{setRenameStepId(item.id);setRenameDraft(item.title);}}><Text style={s2.stepName} numberOfLines={2}>{item.title}</Text><Text style={s2.stepDetail}>{localize("Adını düzenle ›", "Edit Name ›")}</Text></TouchableOpacity>
           <TouchableOpacity onPress={()=>{void remove(item.id);}} accessibilityLabel="Ürünü kaldır"><Text style={s2.removeIcon}>×</Text></TouchableOpacity>
         </View>)}
       </View>
@@ -265,7 +265,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
         <Text style={s2.boxTitle}>Ürün Fotoğrafını Düzenle</Text>
         {(editingPhoto?.uri||photoUrls[editingImageId])?<Image source={{uri:editingPhoto?.uri||photoUrls[editingImageId]}} resizeMode="contain" style={s2.editImagePreview}/>:<Text style={s2.muted}>Bu ürün için henüz fotoğraf yok.</Text>}
         <View style={s2.photoActions}><TouchableOpacity style={s2.photoAction} onPress={()=>{void selectEditedPhoto('gallery');}}><Text style={s2.actionLabel}>{localize("Galeriden Seç", "Choose from Gallery")}</Text></TouchableOpacity>
-          <TouchableOpacity style={s2.photoAction} onPress={()=>{void selectEditedPhoto('camera');}}><Text style={s2.actionLabel}>Kamera</Text></TouchableOpacity>
+          <TouchableOpacity style={s2.photoAction} onPress={()=>{void selectEditedPhoto('camera');}}><Text style={s2.actionLabel}>{localize("Kamera", "Camera")}</Text></TouchableOpacity>
           {!!editingPhoto&&<TouchableOpacity style={s2.photoAction} disabled={photoBusy} onPress={()=>{void removeEditedBackground();}}><Text style={s2.actionLabel}>{backgroundRemoving?localize("Arka plan kaldırılıyor...", "Removing background..."):localize("Arka Planı Kaldır", "Remove Background")}</Text></TouchableOpacity>}
         </View>
         {!!editingPhoto&&<TouchableOpacity style={s2.secondary} disabled={busy||photoBusy} onPress={()=>{void saveEditedImage();}}><Text style={s2.secondaryLabel}>Fotoğrafı Kaydet</Text></TouchableOpacity>}
@@ -275,20 +275,20 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
       {renameStepId&&<View style={s2.editorBox}><Text style={s2.boxTitle}>Adımın Adı</Text><TextInput style={s2.input} value={renameDraft} onChangeText={setRenameDraft} maxLength={100}/><TouchableOpacity style={s2.outline} onPress={()=>{void saveStepTitle();}}><Text style={s2.outlineText}>{localize("Adı Kaydet", "Save Name")}</Text></TouchableOpacity><TouchableOpacity onPress={()=>setRenameStepId(null)} style={s2.cancel}><Text style={s2.muted}>{localize("Vazgeç", "Cancel")}</Text></TouchableOpacity></View>}
       <View style={s2.editorBox}>
         <Text style={s2.boxTitle}>{localize("+ Ürün Ekle", "+ Add Product")}</Text>
-        <TextInput value={title} onChangeText={setTitle} maxLength={100} style={s2.input} placeholder="Örn. Temizleyici veya nemlendirici" placeholderTextColor="#888"/>
+        <TextInput value={title} onChangeText={setTitle} maxLength={100} style={s2.input} placeholder={localize("Örn. Temizleyici veya nemlendirici", "E.g. cleanser or moisturizer")} placeholderTextColor="#888"/>
         <View style={s2.categoryRow}>{categories.map(c=><TouchableOpacity onPress={()=>setCategory(c.key)} style={[s2.categoryChip,category===c.key&&s2.categorySelected]} key={c.key}><Text style={[s2.categoryText,category===c.key&&s2.categoryActiveText]}>{c.label}</Text></TouchableOpacity>)}</View>
         {photo&&<Image source={{uri:photo.uri}} resizeMode="contain" style={s2.newPhoto}/>}
         <View style={s2.photoActions}>
-          <TouchableOpacity onPress={()=>{void choosePhoto('gallery');}} style={s2.photoAction}><PrizmaLineIcon name="image" size={22}/><Text style={s2.actionLabel}>Galeri</Text></TouchableOpacity>
-          <TouchableOpacity onPress={()=>{void choosePhoto('camera');}} style={s2.photoAction}><PrizmaLineIcon name="camera" size={22}/><Text style={s2.actionLabel}>Kamera</Text></TouchableOpacity>
+          <TouchableOpacity onPress={()=>{void choosePhoto('gallery');}} style={s2.photoAction}><PrizmaLineIcon name="image" size={22}/><Text style={s2.actionLabel}>{localize("Galeri", "Gallery")}</Text></TouchableOpacity>
+          <TouchableOpacity onPress={()=>{void choosePhoto('camera');}} style={s2.photoAction}><PrizmaLineIcon name="camera" size={22}/><Text style={s2.actionLabel}>{localize("Kamera", "Camera")}</Text></TouchableOpacity>
           {!!photo&&<TouchableOpacity onPress={()=>{void makeTransparent();}} style={s2.photoAction}><Text style={s2.actionLabel}>{backgroundRemoving?localize("Arka plan kaldırılıyor...", "Removing background..."):localize("Arka Planı Kaldır", "Remove Background")}</Text></TouchableOpacity>}
         </View>
-        <TouchableOpacity style={s2.secondary} disabled={!title.trim()||busy||photoBusy} onPress={()=>{void add();}}><Text style={s2.secondaryLabel}>{busy?'Ekleniyor...':'+ Ürünü Rutinime Ekle'}</Text></TouchableOpacity>
+        <TouchableOpacity style={s2.secondary} disabled={!title.trim()||busy||photoBusy} onPress={()=>{void add();}}><Text style={s2.secondaryLabel}>{busy?'Ekleniyor...':localize("+ Ürünü Rutinime Ekle", "+ Add Product to My Routine")}</Text></TouchableOpacity>
       </View>
       <TouchableOpacity style={s2.outline} onPress={onAIRequest}><Text style={s2.outlineText}>◎  PRİZMA AI Ürün Önerileri</Text></TouchableOpacity>
       <TouchableOpacity style={s2.outline} disabled={reviewBusy} onPress={()=>{void reviewRoutine();}}><Text style={s2.outlineText}>◎  Rutinimi AI ile Değerlendir</Text></TouchableOpacity>
       {review&&<View style={s2.editorBox}><Text style={s2.boxTitle}>PRİZMA AI Önerisi</Text><Text style={s2.muted}>{review.summary}</Text>{review.suggestions.map((step,i)=><View key={i} style={s2.aiSuggestion}><Text style={s2.stepName}>{step.title}</Text><Text style={s2.muted}>{step.reason}</Text><TouchableOpacity style={s2.secondary} onPress={()=>{void approveReviewStep(step);}}><Text style={s2.secondaryLabel}>+ Onayla ve Ekle</Text></TouchableOpacity></View>)}</View>}
-      <TouchableOpacity style={s2.primary} onPress={()=>{setEditingSteps(false);setReview(null);}}><Text style={s2.primaryLabel}>Kaydet ve Rutine Dön</Text></TouchableOpacity>
+      <TouchableOpacity style={s2.primary} onPress={()=>{setEditingSteps(false);setReview(null);}}><Text style={s2.primaryLabel}>{localize("Kaydet ve Rutine Dön", "Save and Return to Routine")}</Text></TouchableOpacity>
     </>}
     {!!feedback&&<Text accessibilityRole="alert" style={s2.feedback}>{feedback}</Text>}
     <Text style={s2.storageNote}>{localize("Rutinler bu cihazda saklanır; uygulamayı silersen kayıtlar kaybolabilir.", "Routines are stored on this device. Uninstalling the app may remove them.")}</Text>

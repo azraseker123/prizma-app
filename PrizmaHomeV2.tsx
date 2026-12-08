@@ -1,4 +1,4 @@
-import { localizeLabel, localize, getLanguage } from './language';
+import { useLanguage, localizeLabel, localize, getLanguage } from './language';
 import PrizmaCalendar, {readCalendarEvents, type CalendarEvent} from './PrizmaCalendar';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -46,7 +46,8 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
   const [savedOutfitKeys,setSavedOutfitKeys]=useState<string[]>([]);
   const [routine, setRoutine] = useState<RoutineItem[]>([]);
   const [completed, setCompleted] = useState<string[]>([]);
-  const greeting = new Date().getHours() < 11 ? 'Günaydın' : new Date().getHours() < 18 ? 'Merhaba' : 'İyi akşamlar';
+  const language = useLanguage();
+  const greeting = new Date().getHours() < 11 ? localize("Günaydın", "Good morning") : new Date().getHours() < 18 ? localize("Merhaba", "Hello") : localize("İyi akşamlar", "Good evening");
   const week = useMemo(() => {
     const d = new Date();
     const offset = (d.getDay()+6)%7;
@@ -57,7 +58,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
   useEffect(()=>{
     let alive=true;
     void Promise.all([
-      AsyncStorage.getItem(getKey(userId,'outfits:last-success')),
+      AsyncStorage.getItem(getKey(userId,language === 'en' ? 'outfits:last-success:en' : 'outfits:last-success')),
       AsyncStorage.getItem('prizma-wardrobe-cache:'+userId),
       AsyncStorage.getItem('prizma-signed-photos:'+userId),
     ]).then(([rawLooks,rawWardrobe,rawImages])=>{
@@ -182,7 +183,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
     setOutfitBusy(true);setOutfitError('');
     // Show cached looks immediately: never reserve a giant blank canvas for a network request.
     if (!force) {
-      try {const prior=await AsyncStorage.getItem(getKey(userId,'outfits:last-success'));
+      try {const prior=await AsyncStorage.getItem(getKey(userId,language === 'en' ? 'outfits:last-success:en' : 'outfits:last-success'));
         if(prior){const list=JSON.parse(prior);if(Array.isArray(list)&&list.length)setOutfits(list);}
       } catch {} 
     }
@@ -194,7 +195,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
       setBrokenPhotos({});
       setPreviewReady(true);
       if(rows.length<2){setOutfits([]);setOutfitError('Öneri için gardırobunda en az iki parça olmalı.');return;}
-      const cacheKey=getKey(userId,'outfits:'+today());
+      const cacheKey=getKey(userId,'outfits:' + today() + (language === 'en' ? ':en' : ''));
       if(!force){
         const cached=await AsyncStorage.getItem(cacheKey);
         if(cached){
@@ -205,7 +206,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
       }
       const agendaText=agenda[today()]?.trim();
       const context=[agendaText||'Günlük kullanım',weather?weatherLabel(weather.code)+' '+weather.temp+'°C':''].filter(Boolean).join(', ');
-      const {data:result,error:invokeError}=await supabase.functions.invoke('generate-outfits',{body:{ language: getLanguage(), occasion:context,style:'Günlük, rahat ve özenli üç ayrı stil önerisi'}});
+      const {data:result,error:invokeError}=await supabase.functions.invoke('generate-outfits',{body:{ language: language, occasion:context,style:'Günlük, rahat ve özenli üç ayrı stil önerisi'}});
       if(invokeError)throw invokeError;
       if(result?.error)throw new Error(result.error);
       const validIds=new Set(rows.map(x=>x.id));
@@ -213,11 +214,11 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
       if(!safe.length)throw new Error('Gardırobundaki parçalarla henüz kombin oluşturulamadı.');
       setOutfits(safe);
       void fetchOutfitImages(rows,safe);
-      await Promise.all([AsyncStorage.setItem(cacheKey,JSON.stringify(safe)),AsyncStorage.setItem(getKey(userId,'outfits:last-success'),JSON.stringify(safe))]);
+      await Promise.all([AsyncStorage.setItem(cacheKey,JSON.stringify(safe)),AsyncStorage.setItem(getKey(userId,language === 'en' ? 'outfits:last-success:en' : 'outfits:last-success'),JSON.stringify(safe))]);
     } catch(e){setOutfitError(e instanceof Error?e.message:'Öneriler yüklenemedi.');}
     finally{setOutfitBusy(false);}
-  },[userId,agenda,weather,fetchOutfitImages]);
-  useEffect(()=>{if(hydrated)void generateOutfits(false);},[hydrated,userId]); // wait for saved agenda/weather to load
+  },[userId,agenda,weather,fetchOutfitImages,language]);
+  useEffect(()=>{if(hydrated){setOutfits([]);void generateOutfits(false);}},[hydrated,userId,language]); // wait for saved agenda/weather to load
   const outfitSignature=(itemIds:string[])=>[...new Set(itemIds)].sort().join('|');
   const saveOutfit=async(outfit:Outfit)=>{
     if(outfitSaveBusy)return;
@@ -260,7 +261,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
   if(calendarOpen)return <PrizmaCalendar userId={userId} onBack={()=>{setCalendarOpen(false);void refreshCalendar();}} onOpenStudio={()=>{setCalendarOpen(false);onOpen('Stil Stüdyosu');}} onPlanChange={(date,summary)=>{void refreshCalendar();setAgenda(old=>{const next={...old,[date]:summary};void AsyncStorage.setItem(getKey(userId,'agenda'),JSON.stringify(next));return next;});}}/>;
   return <View style={s.page}>
     <Text style={s.greeting}>{greeting}{displayName?', '+displayName:''}!</Text>
-    <Text style={s.sub}>Stilini ve güzelliğini birlikte planlayalım.</Text>
+    <Text style={s.sub}>{localize("Stilini ve güzelliğini birlikte planlayalım.", "Let’s plan your style and beauty together.")}</Text>
     <View style={s.briefBar}>
       <TouchableOpacity style={s.briefSection} accessibilityRole="button" onPress={()=>setAgendaEdit(!agendaEdit)}>
         <Text style={s.briefSymbol}>▦</Text>
@@ -312,7 +313,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
         <Text style={s.focusLabel} numberOfLines={1}>{focus.name} · {focus.description}</Text>
         <View style={s.carouselArrows}>
           <TouchableOpacity accessibilityRole="button" style={s.navArrow} onPress={()=>setOutfitIndex((outfitIndex+outfits.length-1)%outfits.length)}><Text style={s.navArrowText}>{localize("‹ Önceki", "‹ Previous")}</Text></TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button" style={s.navArrow} onPress={()=>setOutfitIndex((outfitIndex+1)%outfits.length)}><Text style={s.navArrowText}>Sonraki ›</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" style={s.navArrow} onPress={()=>setOutfitIndex((outfitIndex+1)%outfits.length)}><Text style={s.navArrowText}>{localize("Sonraki ›", "Next ›")}</Text></TouchableOpacity>
         </View></>}
       <TouchableOpacity style={s.tryOnButton} accessibilityRole="button" onPress={()=>onOpen('Sanal Deneme')}>
         <PrizmaLineIcon name="scan" size={23} color="#FFFFFF"/><Text style={s.tryOnText}>{localize("Üzerimde Dene", "Try It On")}</Text>

@@ -25,6 +25,21 @@ export function setLanguage(next: Language) {
   void AsyncStorage.setItem(key, next).catch(() => {});
 }
 const englishLabels: Record<string, string> = {
+  'Parçalar': 'Items', 'Kombinler': 'Outfits', 'Ana Sayfa': 'Home', 'Gardırop': 'Wardrobe', 'Genel Bakış': 'Overview',
+  'Stil': 'Style', 'Güzellik': 'Beauty', 'AI Tercihlerim': 'My AI Preferences',
+  'Karma': 'Combination', 'Kıvırcık': 'Curly', 'Kalın telli': 'Coarse',
+  'Kumral': 'Light brown', 'Belirtilmedi': 'Not specified', 'Henüz belirtilmedi': 'Not specified',
+  'Emin değilim': 'Not sure', 'Sportif': 'Sporty',
+  'Duruma göre': 'Depends on the occasion', 'Karışık': 'Mixed',
+  'Serin & Modern': 'Cool & Modern', 'Canlı & Enerjik': 'Bright & Energetic',
+  'Klasik Tonlar': 'Classic Tones', 'Kahve & Sıcak': 'Brown & Warm',
+  'Nötr & Doğal': 'Neutral & Natural', 'Soft & Pastel': 'Soft & Pastel',
+  'Hayır': 'No', 'Evet': 'Yes', 'Sivilce': 'Acne',
+  'Siyah nokta / Gözenek': 'Blackheads / Pores', 'Leke görünümü': 'Dark spots',
+  'Matlık': 'Dullness', 'Kuru': 'Dry', 'Yıpranmış': 'Damaged',
+  'Elektriklenen': 'Frizzy', 'İşlem görmüş': 'Chemically treated',
+  'Değişiyor': 'Varies', 'Doğal': 'Natural', 'Nötr': 'Neutral',
+  'İlkbahar': 'Spring', 'Yaz': 'Summer', 'Sonbahar': 'Fall', 'Kış': 'Winter', 'Dört Mevsim': 'All seasons',
   'Kombin': 'Outfit', 'Valiz AI': 'Packing AI', 'Stil Takvimi': 'Style Calendar',
   'Stil Editörü': 'Style Editor', 'Akıllı Eşleştirme': 'Smart Matching',
   'Üst': 'Tops', 'Alt': 'Bottoms', 'Dış': 'Outerwear', 'Ayakkabı': 'Shoes',

@@ -437,7 +437,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
           <Text style={s.photoSheetTitle}>{localize("Sohbete Fotoğraf Ekle", "Add Photo to Chat")}</Text>
           <Text style={s.photoSheetInfo}>{localize("Fotoğrafı yalnızca mesajı gönderdiğinde AI inceler. Görsel sohbet geçmişine kaydedilmez. Fotoğraflı mesaj hakkı günde 3'tür.", "AI checks the photo only when you send your message. The photo is not saved in chat history. You can send up to three photo messages a day.")}</Text>
           <TouchableOpacity style={s.photoSheetOption} onPress={()=>{void chooseChatImage('gallery');}}><Text style={s.photoSheetOptionText}>{localize("Galeriden Seç", "Choose from Gallery")}</Text></TouchableOpacity>
-          <TouchableOpacity style={s.photoSheetOption} onPress={()=>{void chooseChatImage('camera');}}><Text style={s.photoSheetOptionText}>Kamera</Text></TouchableOpacity>
+          <TouchableOpacity style={s.photoSheetOption} onPress={()=>{void chooseChatImage('camera');}}><Text style={s.photoSheetOptionText}>{localize("Kamera", "Camera")}</Text></TouchableOpacity>
           <TouchableOpacity style={s.photoSheetCancel} onPress={()=>setPhotoMenu(false)}><Text style={s.photoSheetCancelText}>{localize("Vazgeç", "Cancel")}</Text></TouchableOpacity>
         </View></View>
       </Modal>
@@ -468,11 +468,11 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
             <View key={chat.id} style={s.chatListRow}>
               <TouchableOpacity style={s.chatListOpen} onPress={() => openChat(chat)} disabled={loading || !!busyAction}>
                 <Text style={s.chatListTitle} numberOfLines={2}>{pinnedIds.includes(chat.id)?'●  ':''}{chat.title}</Text>
-                <Text style={s.chatListMeta}>{chat.messages.length} mesaj</Text>
+                <Text style={s.chatListMeta}>{chat.messages.length} {localize("mesaj", chat.messages.length === 1 ? "message" : "messages")}</Text>
               </TouchableOpacity>
               <View style={s.archiveActions}>
-                <TouchableOpacity onPress={()=>{void togglePin(chat.id);}} disabled={!!busyAction} accessibilityRole="button"><Text style={s.archiveActionText}>{pinnedIds.includes(chat.id)?'Sabiti kaldır':'Sabitle'}</Text></TouchableOpacity>
-                <TouchableOpacity onPress={()=>{setRenameId(chat.id);setRenameDraft(chat.title);}} disabled={!!busyAction} accessibilityRole="button"><Text style={s.archiveActionText}>Adlandır</Text></TouchableOpacity>
+                <TouchableOpacity onPress={()=>{void togglePin(chat.id);}} disabled={!!busyAction} accessibilityRole="button"><Text style={s.archiveActionText}>{pinnedIds.includes(chat.id)?'Sabiti kaldır':localize("Sabitle", "Pin")}</Text></TouchableOpacity>
+                <TouchableOpacity onPress={()=>{setRenameId(chat.id);setRenameDraft(chat.title);}} disabled={!!busyAction} accessibilityRole="button"><Text style={s.archiveActionText}>{localize("Adlandır", "Rename")}</Text></TouchableOpacity>
               </View>
               {confirmDelete === chat.id ? (
                 <View style={s.confirmRow}>

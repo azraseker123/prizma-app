@@ -15,7 +15,7 @@ export default function PrizmaBeautyV2({userId,onOpen,onBeautyCategory}:Props){
  const [photos,setPhotos]=useState<Record<string,string>>({});
  const [profile,setProfile]=useState<Record<string,string>>({});
  const [showBeautyProfile,setShowBeautyProfile]=useState(false);
- const readable=(value:unknown):string=>{if(Array.isArray(value))return value.map(readable).join(' · ');if(typeof value!=='string'||!value.trim())return 'Belirtilmedi';try{const decoded=JSON.parse(value);if(Array.isArray(decoded))return decoded.map(readable).join(' · ');}catch{}return value.replace(/[\[\]"]/g,'').replace(/\s*,\s*/g,' · ').trim();};
+ const readable=(value:unknown):string=>{if(Array.isArray(value))return value.map(readable).join(' · ');if(typeof value!=='string'||!value.trim())return localizeLabel('Belirtilmedi');try{const decoded=JSON.parse(value);if(Array.isArray(decoded))return decoded.map(readable).join(' · ');}catch{}return value.replace(/[\[\]"]/g,'').replace(/\s*,\s*/g,' · ').trim().split(' · ').map(localizeLabel).join(' · ');};
  const [loading,setLoading]=useState(true);
  const [activeProduct,setActiveProduct]=useState(0);
  const reload=useCallback(async()=>{
@@ -63,7 +63,7 @@ export default function PrizmaBeautyV2({userId,onOpen,onBeautyCategory}:Props){
    <TouchableOpacity style={s.profileCard} onPress={()=>setShowBeautyProfile(true)} accessibilityRole="button">
      <View style={s.profileAvatar}><PrizmaLineIcon name="profile" size={29}/></View>
      <View style={{flex:1}}><Text style={s.profileTitle}>{localize("Güzellik Profilin", "Your Beauty Profile")}</Text>
-       <Text style={s.profileText} numberOfLines={2}>{readable(profile.skin_type)} Cilt · {readable(profile.hair_type)}{localize("Saç", "Hair")}</Text></View>
+       <Text style={s.profileText} numberOfLines={2}>{readable(profile.skin_type)} {localize("cilt", "skin")} · {readable(profile.hair_type)} {localize("saç", "hair")}</Text></View>
      <Text style={s.arrow}>›</Text>
    </TouchableOpacity>
    <View style={s.sectionHeading}><Text style={s.sectionTitle}>{localize("Bugün Sana Öneriler", "Today’s Recommendations")}</Text><TouchableOpacity onPress={()=>onOpen('Bakım Koleksiyonum')}><Text style={s.sectionLink}>{localize("Tümünü Gör ›", "See All ›")}</Text></TouchableOpacity></View>
@@ -83,12 +83,12 @@ export default function PrizmaBeautyV2({userId,onOpen,onBeautyCategory}:Props){
      <Text style={s.sectionLink}>{localize("Ürün Önerilerine Git ›", "Go to Product Recommendations ›")}</Text>
    </TouchableOpacity>}
    <TouchableOpacity style={s.actionRow} onPress={()=>onOpen('Bakım Rutini')}>
-     <PrizmaLineIcon name="calendar" size={28}/><View style={{flex:1}}><Text style={s.rowTitle}>Rutinim</Text><Text style={s.rowSubtitle}>{localize("Sabah & Akşam bakım adımların", "Your morning and evening care steps")}</Text></View><Text style={s.arrow}>›</Text>
+     <PrizmaLineIcon name="calendar" size={28}/><View style={{flex:1}}><Text style={s.rowTitle}>{localize("Rutinim", "My Routine")}</Text><Text style={s.rowSubtitle}>{localize("Sabah & Akşam bakım adımların", "Your morning and evening care steps")}</Text></View><Text style={s.arrow}>›</Text>
    </TouchableOpacity>
    <TouchableOpacity style={s.actionRow} onPress={()=>onOpen('Bakım Koleksiyonum')}>
-     <PrizmaLineIcon name="bag" size={28}/><View style={{flex:1}}><Text style={s.rowTitle}>{localize("Ürün Koleksiyonum", "My Product Collection")}</Text><Text style={s.rowSubtitle}>Kaydettiğin ve favorilediğin ürünler</Text></View><Text style={s.arrow}>›</Text>
+     <PrizmaLineIcon name="bag" size={28}/><View style={{flex:1}}><Text style={s.rowTitle}>{localize("Ürün Koleksiyonum", "My Product Collection")}</Text><Text style={s.rowSubtitle}>{localize("Kaydettiğin ve favorilediğin ürünler", "Your saved and favorite products")}</Text></View><Text style={s.arrow}>›</Text>
    </TouchableOpacity>
-   <TouchableOpacity style={s.cta} onPress={()=>choose('skin')}><Text style={s.ctaText}>PRİZMA AI ile Danış</Text></TouchableOpacity>
+   <TouchableOpacity style={s.cta} onPress={()=>choose('skin')}><Text style={s.ctaText}>{localize("PRİZMA AI ile Danış", "Ask PRİZMA AI")}</Text></TouchableOpacity>
    <Text style={s.disclaimer}>ⓘ AI hata yapabilir. Ürün içeriklerini ve kullanım talimatlarını kontrol et.</Text>
  </View>;
 }

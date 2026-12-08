@@ -1,4 +1,4 @@
-import { localize, setLanguage, useLanguage } from './language';
+import { localize, localizeLabel, setLanguage, useLanguage } from './language';
 import PrizmaLineIcon from './PrizmaLineIcon';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -19,11 +19,11 @@ type Props = {
 };
 
 const readable = (value: unknown):string => {
- if(Array.isArray(value))return value.map(readable).filter(x=>x!=='Henüz belirtilmedi').join(' · ')||'Henüz belirtilmedi';
- if(typeof value!=='string')return 'Henüz belirtilmedi';
- const trimmed=value.trim();if(!trimmed)return 'Henüz belirtilmedi';
+ if(Array.isArray(value))return value.map(readable).filter(x=>x!==localizeLabel('Henüz belirtilmedi')).join(' · ')||localizeLabel('Henüz belirtilmedi');
+ if(typeof value!=='string')return localizeLabel('Henüz belirtilmedi');
+ const trimmed=value.trim();if(!trimmed)return localizeLabel('Henüz belirtilmedi');
  if(trimmed.startsWith('[')){try{const parsed=JSON.parse(trimmed);if(Array.isArray(parsed))return parsed.map(readable).join(' · ');}catch{}}
- return trimmed.replace(/["\[\]]/g,'').replace(/\s*,\s*/g,' · ');
+ return trimmed.replace(/["\[\]]/g,'').replace(/\s*,\s*/g,' · ').split(' · ').map(localizeLabel).join(' · ');
 };
 const sections = [
   { key: 'style', icon: '♧', title: 'Stilim' },
@@ -158,9 +158,9 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
   if (page === 'signature') {
     return (
       <View style={s.page}>
-        <TouchableOpacity accessibilityRole="button" onPress={() => setPage('main')} style={s.back}><Text style={s.backText}>‹ Profil</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" onPress={() => setPage('main')} style={s.back}><Text style={s.backText}>{localize("‹ Profil", "‹ Profile")}</Text></TouchableOpacity>
         <Text style={s.heading}>{localize("PRİZMA İmzam", "My PRİZMA Signature")}</Text>
-        <Text style={s.subtitle}>Sana özel stil ve güzellik kimliğin.</Text>
+        <Text style={s.subtitle}>{localize("Sana özel stil ve güzellik kimliğin.", "Your personal style and beauty profile.")}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.signatureTabs}>
           {(['Genel Bakış', 'Stil', 'Güzellik', 'AI Tercihlerim'] as const).map(tab => (
             <TouchableOpacity
@@ -169,36 +169,36 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
               accessibilityState={{ selected: signatureTab === tab }}
               onPress={() => setSignatureTab(tab)}
               style={[s.signatureTab, signatureTab === tab && s.signatureTabActive]}
-            ><Text style={[s.signatureTabLabel, signatureTab === tab && s.signatureTabLabelActive]}>{tab}</Text></TouchableOpacity>
+            ><Text style={[s.signatureTabLabel, signatureTab === tab && s.signatureTabLabelActive]}>{localizeLabel(tab)}</Text></TouchableOpacity>
           ))}
         </ScrollView>
         {signatureTab === 'Genel Bakış' && (<>
           <View style={s.signatureV2}><View style={s.signatureLogo}><PrizmaLineIcon name="palette" size={39}/></View>
-            <View style={{flex:1}}><Text style={s.signatureHeading}>{localize("PRİZMA İmzam", "My PRİZMA Signature")}</Text><Text style={s.paragraph}>Stil, güzellik ve tercihlerinle sana özel profilin.</Text></View>
+            <View style={{flex:1}}><Text style={s.signatureHeading}>{localize("PRİZMA İmzam", "My PRİZMA Signature")}</Text><Text style={s.paragraph}>{localize("Stil, güzellik ve tercihlerinle sana özel profilin.", "Your profile brings together your style and beauty preferences.")}</Text></View>
           </View>
-          <View style={s.signatureSectionHeading}><Text style={s.sectionTitle}>{localize("Profil Özeti", "Profile Summary")}</Text><TouchableOpacity onPress={onEdit}><Text style={s.signatureEdit}>Düzenle  ✎</Text></TouchableOpacity></View>
+          <View style={s.signatureSectionHeading}><Text style={s.sectionTitle}>{localize("Profil Özeti", "Profile Summary")}</Text><TouchableOpacity onPress={onEdit}><Text style={s.signatureEdit}>{localize("Düzenle  ✎", "Edit ✎")}</Text></TouchableOpacity></View>
           <View style={s.signatureGrid}>
-            <View style={s.signatureGridCard}><PrizmaLineIcon name="hanger" size={28}/><View style={{flex:1}}><Text style={s.gridTitle}>Stil</Text><Text style={s.gridValue} numberOfLines={2}>{readable(answers.style)}</Text><View style={s.swatchRow}><View style={[s.swatch,{backgroundColor:'#6B344D'}]}/><View style={[s.swatch,{backgroundColor:'#AE8494'}]}/><View style={[s.swatch,{backgroundColor:'#CFAB9B'}]}/></View></View></View>
-            <View style={s.signatureGridCard}><PrizmaLineIcon name="palette" size={28}/><View style={{flex:1}}><Text style={s.gridTitle}>Renk Paletim</Text><Text style={s.gridValue} numberOfLines={2}>{readable(answers.colors)}</Text><View style={s.swatchRow}>{['#4B304D','#956982','#D2AA94','#E6D5C7'].map(c=><View key={c} style={[s.swatch,{backgroundColor:c}]}/>)}</View></View></View>
+            <View style={s.signatureGridCard}><PrizmaLineIcon name="hanger" size={28}/><View style={{flex:1}}><Text style={s.gridTitle}>{localize("Stil", "Style")}</Text><Text style={s.gridValue} numberOfLines={2}>{readable(answers.style)}</Text><View style={s.swatchRow}><View style={[s.swatch,{backgroundColor:'#6B344D'}]}/><View style={[s.swatch,{backgroundColor:'#AE8494'}]}/><View style={[s.swatch,{backgroundColor:'#CFAB9B'}]}/></View></View></View>
+            <View style={s.signatureGridCard}><PrizmaLineIcon name="palette" size={28}/><View style={{flex:1}}><Text style={s.gridTitle}>{localize("Renk Paletim", "My Color Palette")}</Text><Text style={s.gridValue} numberOfLines={2}>{readable(answers.colors)}</Text><View style={s.swatchRow}>{['#4B304D','#956982','#D2AA94','#E6D5C7'].map(c=><View key={c} style={[s.swatch,{backgroundColor:c}]}/>)}</View></View></View>
             <View style={s.signatureGridCard}><PrizmaLineIcon name="profile" size={28}/><View style={{flex:1}}><Text style={s.gridTitle}>{localize("Cilt Profilim", "My Skin Profile")}</Text><Text style={s.gridValue} numberOfLines={2}>{readable(answers.skin_type)}</Text></View></View>
             <View style={s.signatureGridCard}><PrizmaLineIcon name="brush" size={28}/><View style={{flex:1}}><Text style={s.gridTitle}>{localize("Saç Profilim", "My Hair Profile")}</Text><Text style={s.gridValue} numberOfLines={2}>{readable(answers.hair_type)}</Text></View></View>
           </View>
           <TouchableOpacity style={s.signatureRow} onPress={()=>setSignatureTab('AI Tercihlerim')}>
-            <Text style={s.signatureRowIcon}>◎</Text><View style={{flex:1}}><Text style={s.rowTitle}>PRİZMA AI Özeti</Text><Text style={s.rowDetail}>{learnPreferences?'Onayladığın tercihlerin önerilerinde kullanılabilir.':'Öğrenme izni kapalı. Verilerin kontrolü sende.'}</Text></View><Text style={s.chevron}>›</Text>
+            <Text style={s.signatureRowIcon}>◎</Text><View style={{flex:1}}><Text style={s.rowTitle}>{localize("PRİZMA AI Özeti", "PRİZMA AI Summary")}</Text><Text style={s.rowDetail}>{learnPreferences?'Onayladığın tercihlerin önerilerinde kullanılabilir.':localize("Öğrenme izni kapalı. Verilerin kontrolü sende.", "Learning is off. You control your data.")}</Text></View><Text style={s.chevron}>›</Text>
           </TouchableOpacity>
           <TouchableOpacity style={s.signatureRow} onPress={onEdit}>
-            <Text style={s.signatureRowIcon}>◎</Text><View style={{flex:1}}><Text style={s.rowTitle}>Hedeflerim</Text><Text style={s.rowDetail}>Stilimi geliştirmek ve bakım tercihlerimi düzenlemek</Text></View><Text style={s.chevron}>›</Text>
+            <Text style={s.signatureRowIcon}>◎</Text><View style={{flex:1}}><Text style={s.rowTitle}>{localize("Hedeflerim", "My Goals")}</Text><Text style={s.rowDetail}>{localize("Stilimi geliştirmek ve bakım tercihlerimi düzenlemek", "Develop my style and organize my care preferences")}</Text></View><Text style={s.chevron}>›</Text>
           </TouchableOpacity>
           <TouchableOpacity style={s.signatureRow} onPress={()=>{setPage('learned');void loadLearned();}}>
-            <Text style={s.signatureRowIcon}>▱</Text><View style={{flex:1}}><Text style={s.rowTitle}>{localize("Öğrenilen Tercihlerim", "My Learned Preferences")}</Text><Text style={s.rowDetail}>Beğendiğin stil, renk, ürün ve kombinleri yönet</Text></View><Text style={s.chevron}>›</Text>
+            <Text style={s.signatureRowIcon}>▱</Text><View style={{flex:1}}><Text style={s.rowTitle}>{localize("Öğrenilen Tercihlerim", "My Learned Preferences")}</Text><Text style={s.rowDetail}>{localize("Beğendiğin stil, renk, ürün ve kombinleri yönet", "Manage your favorite styles, colors, products and outfits")}</Text></View><Text style={s.chevron}>›</Text>
           </TouchableOpacity>
         </>)}
         {signatureTab === 'Stil' && (<View style={s.styleDashboard}>
           <View style={s.styleHero}>
             <View style={s.styleHeroCopy}>
-              <Text style={s.styleEyebrow}>PRİZMA / STİL KİMLİĞİM</Text>
-              <Text style={s.styleHeroTitle}>Benim Stil Dünyam</Text>
-              <Text style={s.styleHeroCaption}>Tarzını, renklerini ve kombin tercihlerini tek bir yerde keşfet.</Text>
+              <Text style={s.styleEyebrow}>{localize("PRİZMA / STİL KİMLİĞİM", "PRİZMA / MY STYLE IDENTITY")}</Text>
+              <Text style={s.styleHeroTitle}>{localize("Benim Stil Dünyam", "My Style")}</Text>
+              <Text style={s.styleHeroCaption}>{localize("Tarzını, renklerini ve kombin tercihlerini tek bir yerde keşfet.", "Explore your style, colors and outfit preferences in one place.")}</Text>
             </View>
             <View style={s.styleHeroGraphic}>
               <View style={[s.styleGraphicBand,{backgroundColor:'#D9C2D8',transform:[{rotate:'-18deg'}]}]}/>
@@ -208,77 +208,77 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
           </View>
           <View style={s.styleFeatureCard}>
             <View style={s.styleCardHead}><View style={s.styleIconBadge}><PrizmaLineIcon name="hanger" size={27}/></View>
-              <View style={{flex:1}}><Text style={s.styleCardTitle}>{localize("Stil Kimliğim", "My Style Identity")}</Text><Text style={s.styleCardCaption}>Kendimi nasıl ifade ediyorum?</Text></View>
+              <View style={{flex:1}}><Text style={s.styleCardTitle}>{localize("Stil Kimliğim", "My Style Identity")}</Text><Text style={s.styleCardCaption}>{localize("Kendimi nasıl ifade ediyorum?", "How do I express myself?")}</Text></View>
               <TouchableOpacity onPress={onEdit}><Text style={s.styleEdit}>{localize("Düzenle ›", "Edit ›")}</Text></TouchableOpacity>
             </View>
             <Text style={s.styleValue}>{readable(answers.style)}</Text>
             <View style={s.styleDivider}/>
-            <Text style={s.styleField}>Giyimde Önceliklerim</Text>
+            <Text style={s.styleField}>{localize("Giyimde Önceliklerim", "My Clothing Priorities")}</Text>
             <Text style={s.styleDescription}>{readable(answers.clothing)}</Text>
           </View>
           <View style={s.stylePaletteCard}>
             <View style={s.styleCardHead}><View style={[s.styleIconBadge,{backgroundColor:'#F9F0F3'}]}><PrizmaLineIcon name="palette" size={27}/></View>
-              <View style={{flex:1}}><Text style={s.styleCardTitle}>{localize("Renk Dünyam", "My Colors")}</Text><Text style={s.styleCardCaption}>Kişisel renk ve palet tercihlerim</Text></View>
+              <View style={{flex:1}}><Text style={s.styleCardTitle}>{localize("Renk Dünyam", "My Colors")}</Text><Text style={s.styleCardCaption}>{localize("Kişisel renk ve palet tercihlerim", "My color and palette preferences")}</Text></View>
               <TouchableOpacity onPress={onEdit}><Text style={s.styleEdit}>{localize("Düzenle ›", "Edit ›")}</Text></TouchableOpacity>
             </View>
             <Text style={s.styleValue}>{readable(answers.colors)}</Text>
             <View style={s.styleColorBars}>
               {(['#593C65','#8C6C8E','#C29CB0','#E8CED4','#F4E7DF'] as const).map((shade,i)=><View key={shade} style={[s.styleColorBar,{backgroundColor:shade,flex:i===0?1.3:1}]}/>)}
             </View>
-            <Text style={s.stylePaletteNote}>Dekoratif renk örnekleri · Profilindeki renk tercihlerini temsil etmez.</Text>
+            <Text style={s.stylePaletteNote}>{localize("Dekoratif renk örnekleri · Profilindeki renk tercihlerini temsil etmez.", "Decorative swatches · These do not represent your profile preferences.")}</Text>
           </View>
           <View style={s.styleLowerGrid}>
             <TouchableOpacity style={[s.styleMiniCard,{backgroundColor:'#F8F3FA'}]} onPress={onEdit}>
               <PrizmaLineIcon name="shirt" size={28}/>
-              <Text style={s.styleMiniTitle}>Stil Tercihlerim</Text>
+              <Text style={s.styleMiniTitle}>{localize("Stil Tercihlerim", "My Style Preferences")}</Text>
               <Text style={s.styleMiniText} numberOfLines={3}>{readable(answers.style)}</Text>
-              <Text style={s.styleMiniLink}>Profili Düzenle ›</Text>
+              <Text style={s.styleMiniLink}>{localize("Profili Düzenle ›", "Edit Profile ›")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[s.styleMiniCard,{backgroundColor:'#FBF5F5'}]} onPress={onEdit}>
               <PrizmaLineIcon name="layers" size={28}/>
-              <Text style={s.styleMiniTitle}>Kombin Önceliğim</Text>
+              <Text style={s.styleMiniTitle}>{localize("Kombin Önceliğim", "My Outfit Priority")}</Text>
               <Text style={s.styleMiniText} numberOfLines={3}>{readable(answers.clothing)}</Text>
-              <Text style={s.styleMiniLink}>Tercihleri Düzenle ›</Text>
+              <Text style={s.styleMiniLink}>{localize("Tercihleri Düzenle ›", "Edit Preferences ›")}</Text>
             </TouchableOpacity>
           </View>
           <Text style={s.styleFooter}>{localize("Stil panon yalnızca profilinde belirttiğin tercihlerle hazırlanır; eksik bilgiler tahmin edilmez.", "Your style board uses only the preferences you provided in your profile. Missing details are not inferred.")}</Text>
         </View>)}
         {signatureTab === 'Güzellik' && (<View style={s.beautyDashboard}>
-          <View style={s.beautyIntro}><Text style={s.beautyIntroTitle}>Benim Güzellik Kimliğim</Text>
-            <Text style={s.beautyIntroSub}>Cildin, saçın ve makyaj tercihlerin — hepsi bir arada.</Text>
+          <View style={s.beautyIntro}><Text style={s.beautyIntroTitle}>{localize("Benim Güzellik Kimliğim", "My Beauty Identity")}</Text>
+            <Text style={s.beautyIntroSub}>{localize("Cildin, saçın ve makyaj tercihlerin — hepsi bir arada.", "Your skin, hair and makeup preferences in one place.")}</Text>
             <View style={s.beautyHeaderDots}><View style={[s.beautyColor,{backgroundColor:'#69318A'}]}/><View style={[s.beautyColor,{backgroundColor:'#C697B7'}]}/><View style={[s.beautyColor,{backgroundColor:'#EBD5C3'}]}/></View>
           </View>
           <View style={s.beautyPanel}>
             <View style={s.beautyPanelHeader}><View style={[s.beautyIconWrap,{backgroundColor:'#F5EDF9'}]}><PrizmaLineIcon name="bottle" size={27}/></View>
-              <View style={{flex:1}}><Text style={s.beautySectionName}>{localize("Cilt Profilim", "My Skin Profile")}</Text><Text style={s.beautySectionSub}>Cildimi tanıyorum</Text></View>
+              <View style={{flex:1}}><Text style={s.beautySectionName}>{localize("Cilt Profilim", "My Skin Profile")}</Text><Text style={s.beautySectionSub}>{localize("Cildimi tanıyorum", "I know my skin")}</Text></View>
               <TouchableOpacity onPress={onEdit}><Text style={s.beautyEdit}>{localize("Düzenle ›", "Edit ›")}</Text></TouchableOpacity>
             </View>
             <View style={s.beautyInfoGrid}>
-              <View style={s.beautyInfoItem}><Text style={s.beautyField}>Cilt tipi</Text><Text style={s.beautyValue}>{readable(answers.skin_type)}</Text></View>
-              <View style={s.beautyInfoItem}><Text style={s.beautyField}>Hassasiyet</Text><Text style={s.beautyValue}>{readable(answers.skin_sensitivity)}</Text></View>
+              <View style={s.beautyInfoItem}><Text style={s.beautyField}>{localize("Cilt tipi", "Skin type")}</Text><Text style={s.beautyValue}>{readable(answers.skin_type)}</Text></View>
+              <View style={s.beautyInfoItem}><Text style={s.beautyField}>{localize("Hassasiyet", "Sensitivity")}</Text><Text style={s.beautyValue}>{readable(answers.skin_sensitivity)}</Text></View>
               <View style={s.beautyInfoWide}><Text style={s.beautyField}>{localize("Cilt ihtiyaçları", "Skin concerns")}</Text><Text style={s.beautyValue}>{readable(answers.skin_concerns||answers.skin_goals)}</Text></View>
             </View>
           </View>
           <View style={s.beautyPanel}>
             <View style={s.beautyPanelHeader}><View style={[s.beautyIconWrap,{backgroundColor:'#F3EFFB'}]}><PrizmaLineIcon name="brush" size={27}/></View>
-              <View style={{flex:1}}><Text style={s.beautySectionName}>{localize("Saç Profilim", "My Hair Profile")}</Text><Text style={s.beautySectionSub}>Saç yapım ve tercihlerim</Text></View>
+              <View style={{flex:1}}><Text style={s.beautySectionName}>{localize("Saç Profilim", "My Hair Profile")}</Text><Text style={s.beautySectionSub}>{localize("Saç yapım ve tercihlerim", "My hair type and preferences")}</Text></View>
               <TouchableOpacity onPress={onEdit}><Text style={s.beautyEdit}>{localize("Düzenle ›", "Edit ›")}</Text></TouchableOpacity>
             </View>
             <View style={s.beautyInfoGrid}>
-              <View style={s.beautyInfoItem}><Text style={s.beautyField}>Saç tipi ve yapısı</Text><Text style={s.beautyValue}>{readable(answers.hair_type)}</Text></View>
-              <View style={s.beautyInfoItem}><Text style={s.beautyField}>Saç derisi</Text><Text style={s.beautyValue}>{readable(answers.scalp_type)}</Text></View>
-              <View style={s.beautyInfoWide}><Text style={s.beautyField}>Saç durumu</Text><Text style={s.beautyValue}>{readable(answers.hair_condition)}</Text></View>
+              <View style={s.beautyInfoItem}><Text style={s.beautyField}>{localize("Saç tipi ve yapısı", "Hair type and texture")}</Text><Text style={s.beautyValue}>{readable(answers.hair_type)}</Text></View>
+              <View style={s.beautyInfoItem}><Text style={s.beautyField}>{localize("Saç derisi", "Scalp")}</Text><Text style={s.beautyValue}>{readable(answers.scalp_type)}</Text></View>
+              <View style={s.beautyInfoWide}><Text style={s.beautyField}>{localize("Saç durumu", "Hair condition")}</Text><Text style={s.beautyValue}>{readable(answers.hair_condition)}</Text></View>
             </View>
           </View>
           <View style={s.beautyPanel}>
             <View style={s.beautyPanelHeader}><View style={[s.beautyIconWrap,{backgroundColor:'#FCF0F5'}]}><PrizmaLineIcon name="lipstick" size={27}/></View>
-              <View style={{flex:1}}><Text style={s.beautySectionName}>Makyaj Profilim</Text><Text style={s.beautySectionSub}>Kendi güzellik tercihlerim</Text></View>
+              <View style={{flex:1}}><Text style={s.beautySectionName}>{localize("Makyaj Profilim", "My Makeup Profile")}</Text><Text style={s.beautySectionSub}>{localize("Kendi güzellik tercihlerim", "My beauty preferences")}</Text></View>
               <TouchableOpacity onPress={onEdit}><Text style={s.beautyEdit}>{localize("Düzenle ›", "Edit ›")}</Text></TouchableOpacity>
             </View>
             <View style={s.beautyInfoGrid}>
-              <View style={s.beautyInfoItem}><Text style={s.beautyField}>Makyaj tercihleri</Text><Text style={s.beautyValue}>{readable(answers.makeup||answers.makeup_style||answers.makeup_preferences)}</Text></View>
-              <View style={s.beautyInfoItem}><Text style={s.beautyField}>Cilt alt tonu</Text><Text style={s.beautyValue}>{readable(answers.skin_undertone)}</Text></View>
-              <View style={s.beautyInfoWide}><Text style={s.beautyField}>Sevdiğim renkler</Text><Text style={s.beautyValue}>{readable(answers.colors)}</Text></View>
+              <View style={s.beautyInfoItem}><Text style={s.beautyField}>{localize("Makyaj tercihleri", "Makeup preferences")}</Text><Text style={s.beautyValue}>{readable(answers.makeup||answers.makeup_style||answers.makeup_preferences)}</Text></View>
+              <View style={s.beautyInfoItem}><Text style={s.beautyField}>{localize("Cilt alt tonu", "Skin undertone")}</Text><Text style={s.beautyValue}>{readable(answers.skin_undertone)}</Text></View>
+              <View style={s.beautyInfoWide}><Text style={s.beautyField}>{localize("Sevdiğim renkler", "My favorite colors")}</Text><Text style={s.beautyValue}>{readable(answers.colors)}</Text></View>
             </View>
           </View>
           <Text style={s.beautyNote}>{localize("Bu alan yalnızca profilinde paylaştığın bilgilere dayanır. Belirtilmeyen özellikler tahmin edilmez.", "This section uses only the details you shared in your profile. Missing details are not inferred.")}</Text>
@@ -287,12 +287,12 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
           <View style={s.infoBox}>
             <Text style={s.sectionTitle}>{localize("AI Öğrenme Tercihlerim", "AI Learning Preferences")}</Text>
             <Text style={s.paragraph}>{localize("Tercihlerimden öğrenme iznini yönetebilir ve kayıtlı beğenilerini silebilirsin. İzin varsayılan olarak kapalıdır.", "Manage permission to learn from your preferences and delete saved likes. Permission is off by default.")}</Text>
-            <TouchableOpacity style={s.outlineButton} onPress={() => setPage('privacy')}><Text style={s.outlineText}>Gizlilik Ayarlarını Gör</Text></TouchableOpacity>
-            <TouchableOpacity style={s.outlineButton} onPress={()=>{setPage('learned');void loadLearned();}}><Text style={s.outlineText}>Öğrenilen Tercihlerimi Yönet</Text></TouchableOpacity>
+            <TouchableOpacity style={s.outlineButton} onPress={() => setPage('privacy')}><Text style={s.outlineText}>{localize("Gizlilik Ayarlarını Gör", "View Privacy Settings")}</Text></TouchableOpacity>
+            <TouchableOpacity style={s.outlineButton} onPress={()=>{setPage('learned');void loadLearned();}}><Text style={s.outlineText}>{localize("Öğrenilen Tercihlerimi Yönet", "Manage My Learned Preferences")}</Text></TouchableOpacity>
           </View>
         )}
         <TouchableOpacity style={s.primaryButton} onPress={onEdit} disabled={editing}>
-          <Text style={s.primaryText}>{editing ? 'Açılıyor...' : 'Tercihlerimi Düzenle'}</Text>
+          <Text style={s.primaryText}>{editing ? 'Açılıyor...' : localize("Tercihlerimi Düzenle", "Edit My Preferences")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -303,7 +303,7 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
     return (
       <View style={s.page}>
         <TouchableOpacity accessibilityRole="button" onPress={() => { setSettingsFeedback(''); setPage('main'); }} style={s.back}>
-          <Text style={s.backText}>‹ Profil</Text>
+          <Text style={s.backText}>{localize("‹ Profil", "‹ Profile")}</Text>
         </TouchableOpacity>
         <Text style={s.heading}>{headings[page]}</Text>
         {page === 'account' && <>
@@ -315,7 +315,7 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
         </>}
         {page === 'notifications' && <>
           <Text style={s.paragraph}>{localize("Bildirim izinlerini ve cihaz tercihlerini sistem ayarlarından yönetebilirsin.", "Manage notification permissions and device preferences in your system settings.")}</Text>
-          {row('Bildirim ayarlarını aç', localize("Cihaz ayarları", "Device settings"), () => void openSystemPage(() => Linking.openSettings()))}
+          {row(localize("Bildirim ayarlarını aç", "Open Notification Settings"), localize("Cihaz ayarları", "Device settings"), () => void openSystemPage(() => Linking.openSettings()))}
         </>}
         {page === 'settings' && <>
           {row(localize('Dil', 'Language'), language === 'tr' ? 'Türkçe · English' : 'English · Türkçe', () => setLanguage(language === 'tr' ? 'en' : 'tr'))}
@@ -327,12 +327,12 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
                 <TouchableOpacity key={value} accessibilityRole="radio" accessibilityState={{ checked: launchPage === value }}
                   disabled={savingLaunchPage} onPress={() => void saveLaunchPage(value)}
                   style={[s.signatureTab, launchPage === value && s.signatureTabActive]}>
-                  <Text style={[s.signatureTabLabel, launchPage === value && s.signatureTabLabelActive]}>{value}</Text>
+                  <Text style={[s.signatureTabLabel, launchPage === value && s.signatureTabLabelActive]}>{localizeLabel(value)}</Text>
                 </TouchableOpacity>
               ))}
             </View>
           </View>
-          {Platform.OS === 'android' && row(localize("Erişilebilirlik", "Accessibility"), 'Cihazın erişilebilirlik ayarları', () => void openSystemPage(() => Linking.sendIntent('android.settings.ACCESSIBILITY_SETTINGS')))}
+          {Platform.OS === 'android' && row(localize("Erişilebilirlik", "Accessibility"), localize("Cihazın erişilebilirlik ayarları", "Device accessibility settings"), () => void openSystemPage(() => Linking.sendIntent('android.settings.ACCESSIBILITY_SETTINGS')))}
         </>}
         {page === 'premium' && <>
           <Text accessibilityRole="header" style={s.profileTileTitle}>{localize("Abonelik henüz aktif değil", "Subscriptions are not active yet")}</Text>
@@ -354,27 +354,27 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
       {learnedLoading&&<ActivityIndicator color={P.purple}/>}
       {!learnedLoading&&learnedRows.length===0&&<View style={s.infoBox}><Text style={s.paragraph}>Henüz kayıtlı kombin geri bildirimi yok.</Text></View>}
       {learnedRows.map(row=><View style={s.learnedRow} key={row.id}>
-        <View style={{flex:1}}><Text style={s.permissionTitle}>{row.sentiment==='liked'?'Beğendiğim kombin':'Beğenmediğim kombin'}</Text>
-          <Text style={s.paragraph}>{row.item_ids.length} kıyafet parçası</Text></View>
-        <TouchableOpacity onPress={()=>{void deleteLearned(row.id);}} disabled={learnedLoading} accessibilityRole="button"><Text style={s.deleteAction}>Kaldır</Text></TouchableOpacity>
+        <View style={{flex:1}}><Text style={s.permissionTitle}>{row.sentiment==='liked'?localize("Beğendiğim kombin", "Liked Outfit"):localize("Beğenmediğim kombin", "Disliked Outfit")}</Text>
+          <Text style={s.paragraph}>{row.item_ids.length} {localize("kıyafet parçası", row.item_ids.length === 1 ? "garment" : "garments")}</Text></View>
+        <TouchableOpacity onPress={()=>{void deleteLearned(row.id);}} disabled={learnedLoading} accessibilityRole="button"><Text style={s.deleteAction}>{localize("Kaldır", "Remove")}</Text></TouchableOpacity>
       </View>)}
       {!!privacyFeedback&&<Text style={s.feedback}>{privacyFeedback}</Text>}
-      <TouchableOpacity style={s.outlineButton} onPress={()=>setPage('privacy')}><Text style={s.outlineText}>AI Öğrenme İzinlerine Git</Text></TouchableOpacity>
+      <TouchableOpacity style={s.outlineButton} onPress={()=>setPage('privacy')}><Text style={s.outlineText}>{localize("AI Öğrenme İzinlerine Git", "Go to AI Learning Permissions")}</Text></TouchableOpacity>
     </View>;
   }
 
   if (page === 'privacy') {
     return (
       <View style={s.page}>
-        <TouchableOpacity accessibilityRole="button" onPress={() => setPage('main')} style={s.back}><Text style={s.backText}>‹ Profil</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" onPress={() => setPage('main')} style={s.back}><Text style={s.backText}>{localize("‹ Profil", "‹ Profile")}</Text></TouchableOpacity>
         <Text style={s.heading}>{localize("Gizlilik ve Veri Yönetimi", "Privacy and Data")}</Text>
-        <Text style={s.subtitle}>Verilerinin nasıl kullanıldığını şeffaf biçimde gör.</Text>
+        <Text style={s.subtitle}>{localize("Verilerinin nasıl kullanıldığını şeffaf biçimde gör.", "See how your data is used.")}</Text>
         <View style={s.infoBox}>
           <Text style={s.sectionTitle}>{localize("AI Öğrenme İzinleri", "AI Learning Permissions")}</Text>
           <Text style={s.paragraph}>{localize("İki izin de varsayılan olarak kapalıdır. Sohbetlerin mevcut konuşmanın yanıtlanması için işlenmesi, sohbet geçmişinden kalıcı kişiselleştirme yapılmasından ayrıdır.", "Both permissions are off by default. Using your chat to answer the current conversation is separate from using chat history for lasting personalization.")}</Text>
           {([
-            { key:'learn_preferences' as const, title:'Tercihlerimden Öğren', detail:'Beğenilerini gelecekteki önerilerde kullanma izni.', checked:learnPreferences },
-            { key:'use_chats_for_personalization' as const, title:'Sohbetlerimi Kişiselleştirmede Kullan', detail:'Geçmiş sohbetlerden yeni kişisel öneriler oluşturma izni.', checked:useChats },
+            { key:'learn_preferences' as const, title:localize("Tercihlerimden Öğren", "Learn from My Preferences"), detail:'Beğenilerini gelecekteki önerilerde kullanma izni.', checked:learnPreferences },
+            { key:'use_chats_for_personalization' as const, title:localize("Sohbetlerimi Kişiselleştirmede Kullan", "Use My Chats for Personalization"), detail:'Geçmiş sohbetlerden yeni kişisel öneriler oluşturma izni.', checked:useChats },
           ]).map(item=>(
             <TouchableOpacity key={item.key} style={s.permissionRow} accessibilityRole="switch" accessibilityState={{checked:item.checked,disabled:savingPrivacy}}
               onPress={()=>{void savePrivacy(item.key,!item.checked);}} disabled={savingPrivacy}>
@@ -383,17 +383,17 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
             </TouchableOpacity>
           ))}
           {!!privacyFeedback&&<Text style={s.feedback} accessibilityRole="alert">{privacyFeedback}</Text>}
-          <TouchableOpacity style={s.outlineButton} onPress={()=>{setPage('learned');void loadLearned();}}><Text style={s.outlineText}>Öğrenilen Tercihleri Yönet</Text></TouchableOpacity>
+          <TouchableOpacity style={s.outlineButton} onPress={()=>{setPage('learned');void loadLearned();}}><Text style={s.outlineText}>{localize("Öğrenilen Tercihleri Yönet", "Manage Learned Preferences")}</Text></TouchableOpacity>
           <TouchableOpacity style={s.outlineButton} disabled={savingPrivacy} onPress={()=>{void resetPreferences();}}>
-            <Text style={s.outlineText}>Öğrenme İzinlerimi Sıfırla</Text>
+            <Text style={s.outlineText}>{localize("Öğrenme İzinlerimi Sıfırla", "Reset My Learning Permissions")}</Text>
           </TouchableOpacity>
           <Text style={[s.paragraph,{marginTop:9}]}>{localize("Kombin önerileri yalnızca izin verdiğinde kombin geri bildirimlerini kullanır. Geçmiş sohbetlerden kalıcı kişiselleştirme bu sürümde etkin değildir.", "Outfit recommendations use your outfit feedback only with your permission. This version does not use past chats for lasting personalization.")}</Text>
         </View>
-        {row('Sohbetlerimi yönet', 'PRİZMA AI üzerinden kayıtlı sohbetlerini görüntüle veya sil', onOpenChat)}
+        {row(localize("Sohbetlerimi yönet", "Manage My Chats"), localize("PRİZMA AI üzerinden kayıtlı sohbetlerini görüntüle veya sil", "View or delete your saved chats in PRİZMA AI"), onOpenChat)}
         <View style={s.infoBox}>
-          <Text style={s.sectionTitle}>Kayıtlı Stil Tercihleri</Text>
+          <Text style={s.sectionTitle}>{localize("Kayıtlı Stil Tercihleri", "Saved Style Preferences")}</Text>
           <Text style={s.paragraph}>{localize("Profil bilgilerini görmek ve değiştirmek için PRİZMA İmzam bölümünü kullan.", "Use My PRİZMA Signature to view and update your profile.")}</Text>
-          <TouchableOpacity style={s.outlineButton} onPress={() => setPage('signature')}><Text style={s.outlineText}>PRİZMA İmzamı Aç</Text></TouchableOpacity>
+          <TouchableOpacity style={s.outlineButton} onPress={() => setPage('signature')}><Text style={s.outlineText}>{localize("PRİZMA İmzamı Aç", "Open My PRİZMA Signature")}</Text></TouchableOpacity>
         </View>
       </View>
     );
@@ -404,39 +404,39 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
   };
   return (
     <View style={s.page}>
-      <Text style={s.profileEyebrow}>PRİZMA / KİŞİSEL ALANIM</Text>
+      <Text style={s.profileEyebrow}>{localize("PRİZMA / KİŞİSEL ALANIM", "PRİZMA / MY PERSONAL SPACE")}</Text>
       <Text style={s.heading}>{localize("Profilim", "My Profile")}</Text>
       <View style={s.profileHero}>
         <View style={s.profileHeroTop}>
           <View style={s.profileAvatar}><PrizmaLineIcon name="profile" size={34} color="#69318A"/></View>
-          <View style={{flex:1}}><Text style={s.profileHeroTitle}>Benim PRİZMA'm</Text><Text style={s.profileHeroEmail} numberOfLines={1}>{email}</Text></View>
+          <View style={{flex:1}}><Text style={s.profileHeroTitle}>{localize("Benim PRİZMA'm", "My PRİZMA")}</Text><Text style={s.profileHeroEmail} numberOfLines={1}>{email}</Text></View>
         </View>
-        <Text style={s.profileHeroSub}>Stilini, güzelliğini ve AI tercihlerini buradan yönet.</Text>
+        <Text style={s.profileHeroSub}>{localize("Stilini, güzelliğini ve AI tercihlerini buradan yönet.", "Manage your style, beauty and AI preferences here.")}</Text>
         <TouchableOpacity style={s.profileHeroAction} accessibilityRole="button" onPress={()=>openSignatureTab('Genel Bakış')}>
-          <Text style={s.profileHeroActionText}>PRİZMA İmzamı Gör</Text><Text style={s.profileHeroActionText}>›</Text>
+          <Text style={s.profileHeroActionText}>{localize("PRİZMA İmzamı Gör", "View My PRİZMA Signature")}</Text><Text style={s.profileHeroActionText}>›</Text>
         </TouchableOpacity>
       </View>
-      <Text style={s.profileSection}>Bana Özel</Text>
+      <Text style={s.profileSection}>{localize("Bana Özel", "For Me")}</Text>
       <View style={s.profileTiles}>
         <TouchableOpacity style={[s.profileTile,{backgroundColor:'#F7F0F9'}]} accessibilityRole="button" onPress={()=>openSignatureTab('Stil')}>
           <View style={s.profileTileIcon}><PrizmaLineIcon name="hanger" size={28}/></View>
-          <Text style={s.profileTileTitle}>Stil Profilim</Text>
+          <Text style={s.profileTileTitle}>{localize("Stil Profilim", "My Style Profile")}</Text>
           <Text style={s.profileTileValue} numberOfLines={2}>{readable(answers.style)}</Text>
-          <Text style={s.profileTileLink}>Keşfet ›</Text>
+          <Text style={s.profileTileLink}>{localize("Keşfet ›", "Explore ›")}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[s.profileTile,{backgroundColor:'#FBF0F4'}]} accessibilityRole="button" onPress={()=>openSignatureTab('Güzellik')}>
           <View style={s.profileTileIcon}><PrizmaLineIcon name="bottle" size={28}/></View>
           <Text style={s.profileTileTitle}>{localize("Güzellik Profilim", "My Beauty Profile")}</Text>
           <Text style={s.profileTileValue} numberOfLines={2}>{readable(answers.skin_type)} · {readable(answers.hair_type)}</Text>
-          <Text style={s.profileTileLink}>Keşfet ›</Text>
+          <Text style={s.profileTileLink}>{localize("Keşfet ›", "Explore ›")}</Text>
         </TouchableOpacity>
       </View>
       <TouchableOpacity style={s.profileAiEntry} onPress={()=>openSignatureTab('AI Tercihlerim')} accessibilityRole="button">
         <View style={s.profileAiIcon}><PrizmaLineIcon name="chat" size={27}/></View>
-        <View style={{flex:1}}><Text style={s.profileAiTitle}>PRİZMA AI Tercihlerim</Text><Text style={s.profileAiText}>{learnPreferences?'İzin verdiğin stil tercihlerini kullanabilir':'Kişiselleştirme izinlerin kontrolünde'}</Text></View>
+        <View style={{flex:1}}><Text style={s.profileAiTitle}>{localize("PRİZMA AI Tercihlerim", "My PRİZMA AI Preferences")}</Text><Text style={s.profileAiText}>{learnPreferences?'İzin verdiğin stil tercihlerini kullanabilir':localize("Kişiselleştirme izinlerin kontrolünde", "Manage your personalization permissions")}</Text></View>
         <Text style={s.chevron}>›</Text>
       </TouchableOpacity>
-      <Text style={s.groupLabel}>HESAP VE AYARLAR</Text>
+      <Text style={s.groupLabel}>{localize("HESAP VE AYARLAR", "ACCOUNT AND SETTINGS")}</Text>
       {row(localize("Hesap Bilgilerim", "Account Details"), localize("E-posta ve profil tercihlerin", "Email and profile preferences"), () => setPage('account'))}
       {row(localize("Gizlilik ve Veri Yönetimi", "Privacy and Data"), localize("AI öğrenme izinlerini ve kişisel verilerini yönet", "Manage AI learning permissions and personal data"), () => setPage('privacy'))}
       {row(localize("Premium Üyelik", "Premium Membership"), localize("Planlanan özellikler ve abonelik durumu", "Planned features and subscription status"), () => setPage('premium'))}
