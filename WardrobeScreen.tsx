@@ -455,38 +455,20 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
   const uploadImage = async (
     image: ImagePicker.ImagePickerAsset
   ): Promise<string> => {
-    if (!image.base64) {
-      throw new Error(
-        'Fotoğraf okunamadı. Lütfen yeniden seç.'
-      );
-    }
-
-    const mimeType = image.mimeType || 'image/jpeg';
-
-    if (
-      mimeType !== 'image/jpeg' &&
-      mimeType !== 'image/png' &&
-      mimeType !== 'image/webp'
-    ) {
-      throw new Error(
-        'Bu fotoğraf biçimi desteklenmiyor. JPG, PNG veya WebP seç.'
-      );
-    }
-
-    const extension =
-      mimeType === 'image/png'
-        ? 'png'
-        : mimeType === 'image/webp'
-          ? 'webp'
-          : 'jpg';
-
-    const fileBytes = decode(image.base64);
-
-    if (fileBytes.byteLength > 10 * 1024 * 1024) {
-      throw new Error(
-        'Fotoğraf 10 MB sınırını aşıyor.'
-      );
-    }
+    const originalType = image.mimeType?.toLowerCase();
+    const keepOriginal = Boolean(image.base64) && image.base64!.length <= 8 * 1024 * 1024 &&
+      (originalType === 'image/png' || originalType === 'image/webp' || originalType === 'image/jpeg');
+    const converted = keepOriginal ? null : await ImageManipulator.manipulateAsync(
+      image.uri,
+      image.width > 1600 ? [{ resize: { width: 1600 } }] : [],
+      { format: ImageManipulator.SaveFormat.JPEG, compress: 0.8, base64: true },
+    );
+    const base64 = converted ? converted.base64 : image.base64;
+    if (!base64) throw new Error('PHOTO_READ_FAILED');
+    const mimeType = keepOriginal ? originalType! : 'image/jpeg';
+    const extension = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
+    const fileBytes = decode(base64);
+    if (fileBytes.byteLength > 10 * 1024 * 1024) throw new Error('PHOTO_TOO_LARGE');
 
     const randomId =
       Math.random().toString(36).substring(2, 12);
@@ -616,6 +598,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
 
       await loadItems();
     } catch (error: any) {
+      console.warn('Wardrobe save failed', { stage: newUploadedPath ? 'database' : 'photo', code: error?.code ?? error?.statusCode ?? error?.message });
       if (newUploadedPath && !databaseSaved) {
         await supabase.storage
           .from('wardrobe')
@@ -763,7 +746,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
     setOutfitName(look.name.slice(0,100));
     setOutfitLayout(current=>Object.fromEntries(Object.entries(current).filter(([id])=>all.includes(id))));
     setAiAlternativeLooks([]);
-    showNotice('success','Kombin hazır','Parçalar editöre aktarıldı; yerlerini değiştirip kaydedebilirsin.');
+    showNotice('success',localize('Kombin hazır','Outfit ready'),localize('Parçalar editöre aktarıldı; yerlerini değiştirip kaydedebilirsin.','Your items are in the editor. Arrange them and save the outfit.'));
   };
 
   const saveOutfit = async () => {
