@@ -121,6 +121,7 @@ export default function AuthScreen() {
     setLoading(true);
     try{
       const redirectTo=ExpoLinking.createURL('auth/callback');
+      if (__DEV__) console.info('PRİZMA Google redirect URL:', redirectTo);
       const {data,error}=await supabase.auth.signInWithOAuth({
         provider:'google',options:{redirectTo,skipBrowserRedirect:true},
       });
