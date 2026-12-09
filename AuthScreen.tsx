@@ -64,10 +64,10 @@ export default function AuthScreen() {
     }
 
     if (mode === 'register') {
-      if (password.length < 6) {
+      if (Array.from(password).length < 15) {
         Alert.alert(
           localize("Şifre çok kısa", "Password too short"),
-          localize("Şifren en az 6 karakter olmalı.", "Use at least 6 characters.")
+          localize("Şifren en az 15 karakter olmalı.", "Use at least 15 characters.")
         );
         return;
       }
@@ -336,7 +336,7 @@ export default function AuthScreen() {
                       style={styles.passwordInput}
                       placeholder={
                         isRegister
-                          ? localize("En az 6 karakter", "At least 6 characters")
+                          ? localize("En az 15 karakter", "At least 15 characters")
                           : localize("Şifreni gir", "Enter your password")
                       }
                       placeholderTextColor="#AAA6C6"
