@@ -15,7 +15,7 @@ function update(next: Language) {
   language = next;
   listeners.forEach(listener => listener());
 }
-void AsyncStorage.getItem(key).then(value => {
+export const languageReady = AsyncStorage.getItem(key).then(value => {
   if (value === 'en' && language === 'tr' && !changed) update('en');
 }).catch(() => {});
 let changed = false;
