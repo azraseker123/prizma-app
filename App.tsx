@@ -1,4 +1,4 @@
-import { localize, useLanguage } from './language';
+import { languageReady, localize, useLanguage } from './language';
 import PrizmaBeautyV2 from './PrizmaBeautyV2';
 import PrizmaNavIcon from './PrizmaNavIcon';
 import PrizmaHomeV2 from './PrizmaHomeV2';
@@ -102,6 +102,8 @@ const englishNavigation: Record<string, string> = {"Ana Sayfa": "Home", "Gardır
 
 export default function App() {
   useLanguage();
+  const [languageLoaded, setLanguageLoaded] = useState(false);
+  useEffect(() => { void languageReady.then(() => setLanguageLoaded(true)); }, []);
 
   const [deleteVisible, setDeleteVisible] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
@@ -544,7 +546,7 @@ export default function App() {
     }
   };
 
-  if (authLoading) {
+  if (authLoading || !languageLoaded) {
     return (
       <SafeAreaView style={styles.loadingScreen}>
       <PrizmaNotice
@@ -558,7 +560,7 @@ export default function App() {
 
         <ActivityIndicator size="large" color={C.lavender} />
         <Text style={styles.loadingText}>
-          PRİZMA hazırlanıyor 
+          {languageLoaded ? localize("PRİZMA hazırlanıyor", "Preparing PRİZMA…") : "PRİZMA"}
         </Text>
       </SafeAreaView>
     );
