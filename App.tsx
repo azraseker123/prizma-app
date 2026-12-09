@@ -434,9 +434,9 @@ export default function App() {
   };
 
   const saveNewPassword = async () => {
-    if (newPassword.length < 8) {
-      showNotice('info', 'Şifre çok kısa',
-        'En az 8 karakter kullan.');
+    if (Array.from(newPassword).length < 15) {
+      showNotice('info', localize('Şifre çok kısa', 'Password too short'),
+        localize('En az 15 karakter kullan.', 'Use at least 15 characters.'));
       return;
     }
 
@@ -592,7 +592,7 @@ export default function App() {
 
           <TextInput
             style={styles.resetInput}
-            placeholder="Yeni şifre (en az 8 karakter)"
+            placeholder={localize("Yeni şifre (en az 15 karakter)", "New password (at least 15 characters)")}
             placeholderTextColor={C.muted}
             secureTextEntry
             value={newPassword}
