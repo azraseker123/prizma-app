@@ -194,7 +194,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
    if(error||data?.error)throw new Error(data?.error||error?.message||'Sanal deneme başlatılamadı.');
    if(!data?.jobId)throw new Error('Sanal deneme işlem numarası alınamadı.');
    setTryOnJob(data.jobId);setTryOnStatus('processing');
-  }catch(e){setTryOnStatus('failed');setNotice({type:'error',title:'Sanal deneme başlatılamadı',message:e instanceof Error?e.message:'Tekrar deneyebilirsin.'});}
+  }catch(e){setTryOnStatus('failed');setNotice({type:'info',title:localize('Seçimlerin hazır','Your selections are ready'),message:localize('Fotoğrafın ve seçtiğin parçalar duruyor. Biraz sonra tekrar deneyebilirsin.','Your photo and selected items are still here. You can try again in a moment.')});}
   finally{setBusy(false);}
  }
 
