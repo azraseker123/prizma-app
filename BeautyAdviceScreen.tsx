@@ -122,9 +122,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
       setFollowUp('');
     } catch (error) {
       setMessage(
-        error instanceof Error
-          ? error.message
-          : localize("Bir sorun oluştu. Tekrar dene.", "Something went wrong. Try again.")
+        localize("Yazdıkların duruyor. Öneri almak için biraz sonra tekrar deneyebilirsin.", "Your details are still here. You can try requesting recommendations again in a moment.")
       );
     } finally {
       setLoading(false);
