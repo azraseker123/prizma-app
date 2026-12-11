@@ -951,7 +951,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
     }
 
     setRemovingBackground(true);
-    showNotice('info','Arka plan kaldırılıyor...','Fotoğraf işleniyor. İşlem tamamlanana kadar bekleyebilirsin.');
+    showNotice('info',localize("Arka plan kaldırılıyor...", "Removing background\u2026"),localize("Fotoğraf işleniyor. İşlem tamamlanana kadar bekleyebilirsin.", "Processing your photo. Please wait a moment."));
 
     try {
       // Fotoğrafı arka plan kaldırmadan önce küçült.
@@ -1024,10 +1024,10 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
         mimeType: 'image/png',
       });
 
-      showNotice('success', 'Arka plan hazır ',
-        'Arka plan kaldırıldı. Değişikliği saklamak için Kaydet butonuna bas.');
+      showNotice('success', localize("Arka plan hazır", "Background removed"),
+        localize("Arka plan kaldırıldı. Değişikliği saklamak için Kaydet butonuna bas.", "Tap Save to keep the edited photo."));
     } catch (error: any) {
-      showNotice('error', 'Arka plan kaldırılamadı',
+      showNotice('error', localize("Arka plan kaldırılamadı", "Could not remove background"),
         error?.message || localize("Lütfen tekrar dene.", "Please try again."));
     } finally {
       setRemovingBackground(false);
