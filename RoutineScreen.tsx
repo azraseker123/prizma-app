@@ -177,7 +177,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
 
   const reviewRoutine = async () => {
     if(reviewBusy||busy)return;
-    setReviewBusy(true);setFeedback('');setReview(null);
+    setReviewBusy(true);setFeedback('');
     try{
       const {data,error}=await supabase.functions.invoke('review-routine',{
         body:{ language: getLanguage(), category,period,steps:visibleItems.filter(x=>(x.category||'skin')===category).map(x=>x.title)},
@@ -189,7 +189,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
         .slice(0,3).map((x:{title:string;reason:string})=>({title:x.title.slice(0,100),reason:x.reason.slice(0,250)}));
       setReview({summary:typeof data?.summary==='string'?data.summary:'Rutinin değerlendirildi.',suggestions});
     }catch(error){
-      setFeedback(error instanceof Error?error.message:'Değerlendirme yapılamadı.');
+      setFeedback(localize('Rutinini takip etmeye devam edebilirsin. Yeni bir değerlendirmeyi biraz sonra isteyebilirsin.', 'You can keep tracking your routine and request another review in a moment.'));
     }finally{setReviewBusy(false);}
   };
   const approveReviewStep = async (suggestion:{title:string;reason:string}) => {
