@@ -361,7 +361,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       if(typeof data?.season==='string'&&SEASONS.includes(data.season))setSeason(data.season);
       setAnalysisFeedback(localize("AI alanları önerdi. Kaydetmeden önce bilgileri kontrol et ve düzenle.", "AI suggested these details. Review and edit them before saving."));
     }catch(error){
-      if(requestId===analysisSequence.current)setAnalysisFeedback(error instanceof Error?error.message:localize("AI analiz edemedi. Bilgileri elle girebilirsin.", "AI could not analyze the photo. You can enter the details manually."));
+      if(requestId===analysisSequence.current)setAnalysisFeedback(localize("Fotoğrafın hazır. Parça bilgilerini elle girip kaydedebilirsin.", "Your photo is ready. Enter the item details to save it."));
     }finally{if(requestId===analysisSequence.current)setAnalyzingGarment(false);}
   };
 
@@ -1027,8 +1027,8 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
       showNotice('success', localize("Arka plan hazır", "Background removed"),
         localize("Arka plan kaldırıldı. Değişikliği saklamak için Kaydet butonuna bas.", "Tap Save to keep the edited photo."));
     } catch (error: any) {
-      showNotice('error', localize("Arka plan kaldırılamadı", "Could not remove background"),
-        error?.message || localize("Lütfen tekrar dene.", "Please try again."));
+      showNotice('info', localize("Orijinal fotoğraf hazır", "Original photo ready"),
+        localize("Orijinal fotoğrafı kaydedebilir veya arka planı kaldırmayı tekrar deneyebilirsin.", "Save the original photo or try removing its background again."));
     } finally {
       setRemovingBackground(false);
     }
