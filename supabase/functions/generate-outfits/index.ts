@@ -46,7 +46,7 @@ Deno.serve(withLocalizedErrors(async (req) => {
     const anon = Deno.env.get("SUPABASE_ANON_KEY");
     const key = Deno.env.get("GEMINI_API_KEY");
 
-    if (!url || !anon || !key) {
+    if (!url || !anon) {
       return reply({ error: "Sunucu yapılandırması eksik." }, 503);
     }
 
@@ -114,6 +114,43 @@ Deno.serve(withLocalizedErrors(async (req) => {
         error: "Kombin oluşturmak için en az iki kıyafet eklemelisin.",
       }, 400);
     }
+
+    const wardrobeSuggestions = () => {
+      const english = body.language === "en";
+      const itemsByCategory = new Map<string, Item[]>();
+      for (const item of items) {
+        const category = item.category?.trim().toLocaleLowerCase("tr") || "other";
+        const group = itemsByCategory.get(category) ?? [];
+        group.push(item);
+        itemsByCategory.set(category, group);
+      }
+      const groups = [...itemsByCategory.values()];
+      const locked = items.filter(item => lockedIds.includes(item.id));
+      const signatures = new Set<string>();
+      const outfits = [];
+      for (let index = 0; index < items.length && outfits.length < 3; index++) {
+        const chosen = [...locked];
+        for (const group of groups) {
+          if (chosen.length >= 3) break;
+          if (!group.some(item => chosen.includes(item))) chosen.push(group[index % group.length]);
+        }
+        if (chosen.length < 2) {
+          chosen.push(items.find(item => !chosen.includes(item))!);
+        }
+        const item_ids = chosen.map(item => item.id);
+        const signature = [...item_ids].sort().join("|");
+        if (signatures.has(signature)) continue;
+        signatures.add(signature);
+        outfits.push({
+          name: english ? `Wardrobe idea ${outfits.length + 1}` : `Gardırop önerisi ${outfits.length + 1}`,
+          description: english ? "A quick combination from your wardrobe." : "Gardırobundaki parçalardan hızlı bir kombin.",
+          item_ids,
+        });
+      }
+      return reply({ outfits, source: "wardrobe" });
+    };
+
+    if (!key) return wardrobeSuggestions();
 
     // Kullanıcının PRİZMA İmzan stil tercihlerini oku.
     const { data: profile, error: profileError } = await sb
@@ -336,38 +373,23 @@ Kurallar:
         console.warn("Outfit model request failed", model, String(error));
       }
     }
-    if (!response) return reply({ error: "AI kombin oluşturamadı." }, 502);
+    if (!response?.ok) return wardrobeSuggestions();
 
-    if (!response.ok) {
-      console.error(
-        "generate-outfits Gemini error",
-        response.status,
-        (await response.text()).slice(0, 300),
-      );
-
-      return reply({
-        error: response.status === 429
-          ? "AI kullanım kotası doldu."
-          : "AI kombin oluşturamadı.",
-      }, 502);
-    }
-
-    const raw = await response.json();
+    const raw = await response.json().catch(() => null);
 
     const content = raw?.candidates?.[0]?.content?.parts
       ?.find((part: { text?: string }) =>
         typeof part.text === "string"
       )?.text;
 
-    if (!content) {
-      return reply({ error: "AI boş yanıt verdi." }, 502);
-    }
+    if (!content) return wardrobeSuggestions();
 
-    const parsed = JSON.parse(content);
+    let parsed;
+    try { parsed = JSON.parse(content); } catch { return wardrobeSuggestions(); }
     const validIds = new Set(items.map((item) => item.id));
     const seen = new Set<string>();
 
-    const outfits = (Array.isArray(parsed.outfits)
+    const outfits = (Array.isArray(parsed?.outfits)
       ? parsed.outfits
       : [])
       .filter((outfit: any) =>
@@ -404,6 +426,7 @@ Kurallar:
       })
       .slice(0, 3);
 
+    if (!outfits.length) return wardrobeSuggestions();
     return reply({
       outfits,
       message: outfits.length
