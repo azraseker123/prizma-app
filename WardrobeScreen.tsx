@@ -1884,7 +1884,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
                 <View key={item.id} style={styles.itemCard}>
                   <TouchableOpacity style={styles.itemImageContainer} onPress={()=>setDetailItem(item)} accessibilityRole="button">
                     {item.imageUrl?<Image source={{uri:item.imageUrl}} style={styles.itemImage} resizeMode="contain"/>:
-                      <View style={styles.imagePlaceholder}><Text style={styles.placeholderIcon}>♧</Text><Text style={styles.placeholderText}>Görsel ekle</Text></View>}
+                      <View style={styles.imagePlaceholder}><Text style={styles.placeholderIcon}>♧</Text><Text style={styles.placeholderText}>{localize("Görsel ekle", "Add Image")}</Text></View>}
                   </TouchableOpacity>
                   <TouchableOpacity onPress={()=>{void toggleFavorite(item);}} style={styles.catalogFavorite} accessibilityRole="button" accessibilityLabel={item.favorite?'Favorilerden çıkar':'Favorilere ekle'}>
                     <Text style={styles.catalogHeart}>{item.favorite?'♥':'♡'}</Text>
