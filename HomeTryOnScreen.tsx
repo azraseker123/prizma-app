@@ -28,6 +28,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
  const [premium,setPremium]=useState<{active:boolean;remaining:number;monthlyLimit:number;testAccess:boolean;providerReady:boolean}|null>(null);
  const [tryOnConsent,setTryOnConsent]=useState(false);
  const [ownsPhoto,setOwnsPhoto]=useState(false);
+ const [pollCycle,setPollCycle]=useState(0);
  const [tryOnJob,setTryOnJob]=useState<string|null>(null);
  const [tryOnStatus,setTryOnStatus]=useState<'idle'|'starting'|'processing'|'completed'|'failed'>('idle');
  const [resultUrl,setResultUrl]=useState<string|null>(null);
@@ -113,19 +114,38 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
   if(!tryOnJob||tryOnStatus!=='processing')return;
   let active=true;
   let attempts=0;
+  let timer: ReturnType<typeof setTimeout>;
   const poll=async()=>{
-   if(!active||attempts>=45)return;
    attempts++;
-   const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{language:getLanguage(),action:'status',jobId:tryOnJob}});
+   try {
+    const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{language:getLanguage(),action:'status',jobId:tryOnJob}});
+    if(!active)return;
+    if(!error && data?.status==='completed' && typeof data.url==='string'){
+     setResultUrl(data.url);
+     setTryOnStatus('completed');
+     void loadMyLooks();
+     void loadUsageHistory();
+     void refreshTryOnAccess();
+     return;
+    }
+    if(!error && data?.status==='failed'){
+     setTryOnStatus('failed');
+     setNotice({type:'info',title:localize('Seçimlerin hazır','Your selections are ready'),
+      message:localize('Fotoğrafın ve parçaların duruyor. Yeniden deneyebilirsin.','Your photo and selected items are still here. You can try again.')});
+     void refreshTryOnAccess();
+     return;
+    }
+   } catch {
+    // Keep the current job for the next status check.
+   }
    if(!active)return;
-   if(error||data?.error){if(attempts===45)setNotice({type:'info',title:'Sonuç kontrolü sürüyor',message:'İşlem numarası korunuyor. Sonucu yeniden kontrol edebilirsin.'});return;}
-   if(data?.status==='completed'&&typeof data?.url==='string'){setResultUrl(data.url);setTryOnStatus('completed');void loadMyLooks();void loadUsageHistory();setPremium(v=>v?{...v,remaining:Math.max(0,v.remaining-1)}:v);}
-   else if(data?.status==='failed'){setTryOnStatus('failed');setNotice({type:'error',title:'Sanal deneme tamamlanamadı',message:data.error||'Başarısız işlem hakkından düşmez.'});}
+   if(attempts<45)timer=setTimeout(()=>void poll(),4000);
+   else setNotice({type:'info',title:localize('Sonuç henüz hazır değil','Your result is still pending'),
+    message:localize('Aynı denemenin sonucunu yeniden kontrol edebilirsin.','You can check the same try-on again.')});
   };
-  const interval=setInterval(()=>void poll(),4000);
   void poll();
-  return()=>{active=false;clearInterval(interval);};
- },[tryOnJob,tryOnStatus,loadMyLooks,loadUsageHistory]);
+  return()=>{active=false;clearTimeout(timer);};
+ },[tryOnJob,tryOnStatus,pollCycle,loadMyLooks,loadUsageHistory,refreshTryOnAccess]);
  useEffect(()=>{
   if(!recoveredCameraUri)return;
   let cancelled=false;
@@ -335,7 +355,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
       : localize('Sanal deneme için Premium veya test erişimi gerekli.','Virtual try-on requires Premium or test access.')}</Text>
     {premium?.active && !premium.providerReady && <Text style={s.small}>{localize('Sanal deneme hizmeti henüz yapılandırılmadı.','The virtual try-on service is not configured yet.')}</Text>}
     <TouchableOpacity style={s.wardrobeButton} onPress={()=>void refreshTryOnAccess()}><Text style={s.wardrobeText}>{localize("↻ Erişimi yeniden kontrol et", "↻ Check access again")}</Text></TouchableOpacity>
-    {tryOnJob&&tryOnStatus==='processing'&&<TouchableOpacity style={s.wardrobeButton} onPress={()=>{setTryOnStatus('idle');setTimeout(()=>setTryOnStatus('processing'),0);}}><Text style={s.wardrobeText}>{localize("↻ Sonucu yeniden kontrol et", "↻ Check result again")}</Text></TouchableOpacity>}
+    {tryOnJob&&tryOnStatus==='processing'&&<TouchableOpacity style={s.wardrobeButton} onPress={()=>setPollCycle(cycle=>cycle+1)}><Text style={s.wardrobeText}>{localize("↻ Sonucu yeniden kontrol et", "↻ Check result again")}</Text></TouchableOpacity>}
    </View>}
    </>}
    {section==='galeri'&&<View style={s.looksCard}>
