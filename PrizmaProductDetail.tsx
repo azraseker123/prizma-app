@@ -32,15 +32,15 @@ export default function PrizmaProductDetail({product,photoUrl,onBack,onAddCollec
     {open===section&&<Text style={s.sectionBody}>{values[section]}</Text>}
   </View>)}</View>
   {approved&&<View style={s.creditBox}>
-    <Text style={s.creditTitle}>Görsel Kaynağı ve Lisans</Text>
+    <Text style={s.creditTitle}>{localize("Görsel Kaynağı ve Lisans", "Image Source and License")}</Text>
     <Text style={s.creditText}>{product.image_license_name}</Text>
     {product.image_source_page?.startsWith('https://world.openbeautyfacts.org/product/')&&
       <TouchableOpacity style={s.creditLink} accessibilityRole="link" onPress={()=>{void Linking.openURL(product.image_source_page!);}}>
-        <Text style={s.creditLinkText}>Open Beauty Facts ürün sayfasını gör ›</Text>
+        <Text style={s.creditLinkText}>{localize("Open Beauty Facts ürün sayfasını gör ›", "View the Open Beauty Facts product page ›")}</Text>
       </TouchableOpacity>}
     {product.image_license_url?.startsWith('https://creativecommons.org/licenses/')&&
       <TouchableOpacity style={s.creditLink} accessibilityRole="link" onPress={()=>{void Linking.openURL(product.image_license_url!);}}>
-        <Text style={s.creditLinkText}>Görsel lisansının koşullarını gör ›</Text>
+        <Text style={s.creditLinkText}>{localize("Görsel lisansının koşullarını gör ›", "View image license terms ›")}</Text>
       </TouchableOpacity>}
   </View>}
   {!!product.product_cautions&&<View style={s.cautionBox}><Text style={s.sectionTitle}>Dikkat Edilecekler</Text><Text style={s.sectionBody}>{product.product_cautions}</Text></View>}
@@ -48,7 +48,7 @@ export default function PrizmaProductDetail({product,photoUrl,onBack,onAddCollec
     <TouchableOpacity style={s.outline} onPress={onAddCollection||onBack}><Text style={s.outlineText}>Koleksiyonuma Git</Text></TouchableOpacity>
     <TouchableOpacity style={s.primary} onPress={onAddRoutine}><Text style={s.primaryText}>{localize("Rutine Ekle", "Add to Routine")}</Text></TouchableOpacity>
   </View>
-  <Text style={s.footnote}>ⓘ PRİZMA AI hata yapabilir. Ürün içeriğini ve kullanım talimatlarını kontrol et.</Text>
+  <Text style={s.footnote}>{localize("ⓘ PRİZMA AI hata yapabilir. Ürün içeriğini ve kullanım talimatlarını kontrol et.", "ⓘ PRİZMA AI can make mistakes. Check product ingredients and directions.")}</Text>
  </ScrollView>;
 }
 const s=StyleSheet.create({
