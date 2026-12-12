@@ -45,7 +45,7 @@ export default function TryOnPreviewModal({ visible, userId, item, onClose, onSe
           <Text style={s.subtitle}>{localize("Gardırobundaki kıyafet ile kayıtlı boydan fotoğrafın hazır olduğunda sanal deneme oluşturabileceksin.", "You can create a virtual try-on once you select a wardrobe item and save a full-body photo.")}</Text>
           <View style={s.images}>
             <View style={s.pictureCard}>
-              <Text style={s.pictureLabel}>BENİM FOTOĞRAFIM</Text>
+              <Text style={s.pictureLabel}>{localize("BENİM FOTOĞRAFIM", "MY PHOTO")}</Text>
               <View style={s.pictureWrap}>
                 {loading ? <ActivityIndicator color="#8559B6" /> :
                   person ? <Image source={{ uri: person.url }} style={s.picture} resizeMode="contain" /> :
@@ -53,11 +53,11 @@ export default function TryOnPreviewModal({ visible, userId, item, onClose, onSe
               </View>
             </View>
             <View style={s.pictureCard}>
-              <Text style={s.pictureLabel}>SEÇTİĞİM KIYAFET</Text>
+              <Text style={s.pictureLabel}>{localize("SEÇTİĞİM KIYAFET", "SELECTED GARMENT")}</Text>
               <View style={s.pictureWrap}>
                 {item?.imageUrl
                   ? <Image source={{ uri: item.imageUrl }} style={s.picture} resizeMode="contain" />
-                  : <Text style={s.placeholder}>Kıyafet görseli bulunamadı</Text>}
+                  : <Text style={s.placeholder}>{localize("Kıyafet görseli bulunamadı", "Garment image unavailable")}</Text>}
               </View>
             </View>
           </View>
@@ -66,15 +66,15 @@ export default function TryOnPreviewModal({ visible, userId, item, onClose, onSe
           {error ? <Text style={s.warning}>{error}</Text> : null}
           {!person && !loading && (
             <TouchableOpacity style={s.setupButton} onPress={onSetupPhoto}>
-              <Text style={s.primaryText}>Boydan fotoğrafımı ekle →</Text>
+              <Text style={s.primaryText}>{localize("Boydan fotoğrafımı ekle →", "Add my full-body photo →")}</Text>
             </TouchableOpacity>
           )}
           <View style={s.nextPanel}>
-            <Text style={s.nextTitle}> Sonraki adım: AI sanal deneme</Text>
-            <Text style={s.nextText}>Bu ekran şu anda fotoğraf ve kıyafet seçimini test ediyor. Gerçek görsel üretimi henüz açık değil; bu ekranda herhangi bir AI hakkı harcanmaz veya ücretli istek gönderilmez.</Text>
+            <Text style={s.nextTitle}>{localize("Sonraki adım: AI sanal deneme", "Next step: AI virtual try-on")}</Text>
+            <Text style={s.nextText}>{localize("Bu ekran şu anda fotoğraf ve kıyafet seçimini test ediyor. Gerçek görsel üretimi henüz açık değil; bu ekranda herhangi bir AI hakkı harcanmaz veya ücretli istek gönderilmez.", "This preview tests photo and garment selection. It does not generate images, use AI credits, or send paid requests.")}</Text>
           </View>
           <View style={[s.disabledButton]}>
-            <Text style={s.disabledText}>AI ile Üzerimde Dene · Yakında</Text>
+            <Text style={s.disabledText}>{localize("AI ile Üzerimde Dene · Yakında", "AI Virtual Try-On · Coming Soon")}</Text>
           </View>
           <Text style={s.note}>{localize("AI sanal deneme fotoğrafını bir dış hizmete göndererek işler; bu aşama etkinleştirilmeden önce bilgilendirme ve onay akışını ekleyeceğiz. Görüntüler gerçek beden/kalıp uyumunu garanti etmez.", "AI virtual try-on sends your photo to an external service for processing. We will add information and consent steps before enabling this stage. Images do not guarantee real-world sizing or fit.")}</Text>
         </ScrollView>
