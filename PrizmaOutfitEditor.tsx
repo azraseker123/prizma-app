@@ -108,7 +108,7 @@ export default function PrizmaOutfitEditor({items,availableItems=[],onAddItem,on
     <View style={s.pickerList}>
       {categoryItems.length===0?<Text style={s.pickerEmpty}>{localize("Bu kategoride henüz parça yok.", "There are no items in this category yet.")}</Text>:categoryItems.map(item=>{
        const chosen=items.some(x=>x.id===item.id);
-       return <TouchableOpacity key={item.id} onPress={()=>chosen?onRemoveItem?.(item.id):onAddItem?.(item.id)} style={[s.pickerCard,chosen&&s.pickerChosen]} accessibilityRole="button" accessibilityLabel={item.name+(chosen?' çıkar':' ekle')}>
+       return <TouchableOpacity key={item.id} onPress={()=>chosen?onRemoveItem?.(item.id):onAddItem?.(item.id)} style={[s.pickerCard,chosen&&s.pickerChosen]} accessibilityRole="button" accessibilityLabel={item.name+(chosen?localize("çıkar", "remove"):' ekle')}>
         {item.imageUrl?<Image source={{uri:item.imageUrl}} resizeMode="contain" style={s.pickerImage}/>:<Text style={s.fallback}>▢</Text>}
         <Text numberOfLines={1} style={{fontSize:10,maxWidth:'100%',color:PRIZMA.ink}}>{item.name}</Text><Text style={s.pickerBadge}>{chosen?'✓':'+'}</Text>
        </TouchableOpacity>;
