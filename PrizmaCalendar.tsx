@@ -77,14 +77,14 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
  const recommend=async(event?:CalendarEvent)=>{
    if(generating||savingLook!==null)return;
    const chosen=event??{title:title.trim(),time:time.trim(),category,notes:notes.trim(),date:selected};
-   if(!chosen.title.trim()){setRecommendationError('Önce etkinliğin adını yaz.');return;}
+   if(!chosen.title.trim()){setRecommendationError(localize("Önce etkinliğin adını yaz.", "Enter the event name first."));return;}
    setRecommendationTargetId(event?.id||null);
    setGenerating(true);setRecommendationError('');setSuggestions([]);
    try{
      const {data:closet,error:closetError}=await supabase.from('wardrobe_items').select('id,name,image_path').eq('user_id',userId);
      if(closetError)throw closetError;
      const rows=(closet||[]) as {id:string;name:string;image_path:string|null}[];
-     if(rows.length<2){setRecommendationError('AI kombin önermek için gardırobuna en az iki parça eklemelisin.');return;}
+     if(rows.length<2){setRecommendationError(localize("AI kombin önermek için gardırobuna en az iki parça eklemelisin.", "Add at least two wardrobe items for AI outfit suggestions."));return;}
      setWardrobe(rows.map(row=>({...row,imageUrl:null})));
      const occasion=[chosen.title,chosen.category,chosen.date,chosen.time,chosen.notes].filter(Boolean).join(' · ').slice(0,300);
      const {data,error}=await supabase.functions.invoke('generate-outfits',{
@@ -96,7 +96,7 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
      const looks=(Array.isArray(data?.outfits)?data.outfits:[])
       .filter((look:any)=>typeof look?.name==='string'&&typeof look?.description==='string'&&Array.isArray(look.item_ids)&&look.item_ids.length>=2&&look.item_ids.every((id:unknown)=>typeof id==='string'&&ids.has(id)))
       .slice(0,3) as SuggestedLook[];
-     if(!looks.length){setRecommendationError('Bu etkinliğe uygun kombin oluşturulamadı. Gardırop parçalarını kontrol edip tekrar deneyebilirsin.');return;}
+     if(!looks.length){setRecommendationError(localize("Bu etkinliğe uygun kombin oluşturulamadı. Gardırop parçalarını kontrol edip tekrar deneyebilirsin.", "Could not create an outfit for this event. Check your wardrobe and try again."));return;}
      setSuggestions(looks);
      const paths=new Set(looks.flatMap(look=>look.item_ids));
      const needed=rows.filter(row=>paths.has(row.id)&&row.image_path);
@@ -108,7 +108,7 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
      })).then(pictures=>{
        setWardrobe(current=>current.map(item=>({...item,imageUrl:pictures.find(p=>p.id===item.id)?.url||item.imageUrl})));
      });
-   }catch(error){setRecommendationError(error instanceof Error?error.message:'Kombin önerileri alınamadı.');}
+   }catch(error){setRecommendationError(error instanceof Error?error.message:localize("Kombin önerileri alınamadı.", "Could not get outfit suggestions."));}
    finally{setGenerating(false);}
  };
  const attachSuggestion=async(look:SuggestedLook,index:number)=>{
@@ -129,11 +129,11 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
          const next=events.map(e=>e.id===chosen.id?{...e,outfitId:newOutfit.id}:e);
          await persist(next);
        }else{
-         setRecommendationError('Kombin gardırobuna kaydedildi ancak etkinlik bulunamadı; etkinlik içinden tekrar seçebilirsin.');
+         setRecommendationError(localize("Kombin gardırobuna kaydedildi ancak etkinlik bulunamadı; etkinlik içinden tekrar seçebilirsin.", "The outfit was saved to your wardrobe. Open the event to select it again."));
        }
      }
      setSuggestions([]);
-   }catch(error){setRecommendationError(error instanceof Error?error.message:'Kombin etkinliğe bağlanamadı.');}
+   }catch(error){setRecommendationError(error instanceof Error?error.message:localize("Kombin etkinliğe bağlanamadı.", "Could not link the outfit to the event."));}
    finally{setSavingLook(null);}
  };
  const suggestionPanel=()=>suggestions.length?<View style={s.suggestionPanel}>
@@ -160,7 +160,7 @@ export default function PrizmaCalendar({userId,onBack,onPlanChange,onOpenStudio}
    <Text style={s.title}>{localize("Takvimim", "My Calendar")}</Text>
    <Text style={s.subtitle}>{localize("Planların, etkinliklerin ve kombinlerin bir arada.", "Your plans, events and outfits in one place.")}</Text>
    <View style={s.monthHead}>
-    <TouchableOpacity style={s.monthArrow} onPress={()=>changeMonth(-1)} accessibilityLabel="Önceki ay"><Text style={s.monthArrowText}>‹</Text></TouchableOpacity>
+    <TouchableOpacity style={s.monthArrow} onPress={()=>changeMonth(-1)} accessibilityLabel={localize("Önceki ay", "Previous month")}><Text style={s.monthArrowText}>‹</Text></TouchableOpacity>
     <Text style={s.monthLabel}>{month.toLocaleDateString(localize('tr-TR','en-US'),{month:'long',year:'numeric'})}</Text>
     <TouchableOpacity style={s.monthArrow} onPress={()=>changeMonth(1)} accessibilityLabel="Sonraki ay"><Text style={s.monthArrowText}>›</Text></TouchableOpacity>
    </View>
