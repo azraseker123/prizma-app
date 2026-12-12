@@ -116,7 +116,7 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
   useEffect(() => {
     let active = true;
     AsyncStorage.getItem(launchPageKey(userId)).then(value => {
-      if (active) setLaunchPage(value === 'Gardırop' ? 'Gardırop' : 'Ana Sayfa');
+      if (active) setLaunchPage(value === 'Gardırop' ? "Gardırop" : 'Ana Sayfa');
     }).catch(() => {
       if (active) setSettingsFeedback('Açılış tercihi yüklenemedi.');
     });
@@ -185,7 +185,7 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
             <View style={s.signatureGridCard}><PrizmaLineIcon name="brush" size={28}/><View style={{flex:1}}><Text style={s.gridTitle}>{localize("Saç Profilim", "My Hair Profile")}</Text><Text style={s.gridValue} numberOfLines={2}>{readable(answers.hair_type)}</Text></View></View>
           </View>
           <TouchableOpacity style={s.signatureRow} onPress={()=>setSignatureTab('AI Tercihlerim')}>
-            <Text style={s.signatureRowIcon}>◎</Text><View style={{flex:1}}><Text style={s.rowTitle}>{localize("PRİZMA AI Özeti", "PRİZMA AI Summary")}</Text><Text style={s.rowDetail}>{learnPreferences?'Onayladığın tercihlerin önerilerinde kullanılabilir.':localize("Öğrenme izni kapalı. Verilerin kontrolü sende.", "Learning is off. You control your data.")}</Text></View><Text style={s.chevron}>›</Text>
+            <Text style={s.signatureRowIcon}>◎</Text><View style={{flex:1}}><Text style={s.rowTitle}>{localize("PRİZMA AI Özeti", "PRİZMA AI Summary")}</Text><Text style={s.rowDetail}>{learnPreferences?localize("Onayladığın tercihlerin önerilerinde kullanılabilir.", "Approved preferences can be used for recommendations."):localize("Öğrenme izni kapalı. Verilerin kontrolü sende.", "Learning is off. You control your data.")}</Text></View><Text style={s.chevron}>›</Text>
           </TouchableOpacity>
           <TouchableOpacity style={s.signatureRow} onPress={onEdit}>
             <Text style={s.signatureRowIcon}>◎</Text><View style={{flex:1}}><Text style={s.rowTitle}>{localize("Hedeflerim", "My Goals")}</Text><Text style={s.rowDetail}>{localize("Stilimi geliştirmek ve bakım tercihlerimi düzenlemek", "Develop my style and organize my care preferences")}</Text></View><Text style={s.chevron}>›</Text>
@@ -293,7 +293,7 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
           </View>
         )}
         <TouchableOpacity style={s.primaryButton} onPress={onEdit} disabled={editing}>
-          <Text style={s.primaryText}>{editing ? 'Açılıyor...' : localize("Tercihlerimi Düzenle", "Edit My Preferences")}</Text>
+          <Text style={s.primaryText}>{editing ? localize("Açılıyor...", "Opening…") : localize("Tercihlerimi Düzenle", "Edit My Preferences")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -349,7 +349,7 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
 
   if (page === 'learned') {
     return <View style={s.page}>
-      <TouchableOpacity accessibilityRole="button" onPress={()=>setPage('signature')} style={s.back}><Text style={s.backText}>‹ PRİZMA İmzam</Text></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" onPress={()=>setPage('signature')} style={s.back}><Text style={s.backText}>{localize("‹ PRİZMA İmzam", "‹ My PRİZMA Signature")}</Text></TouchableOpacity>
       <Text style={s.heading}>{localize("Öğrenilen Tercihlerim", "My Learned Preferences")}</Text>
       <Text style={s.subtitle}>{localize("Kombinlerine verdiğin beğeni ve beğenmeme işaretleri burada yönetilir. Öğrenme izni kapalıysa bu veriler yeni AI önerilerinde kullanılmaz.", "Manage your outfit likes and dislikes here. New AI recommendations do not use this data when learning is disabled.")}</Text>
       {learnedLoading&&<ActivityIndicator color={P.purple}/>}
@@ -434,7 +434,7 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
       </View>
       <TouchableOpacity style={s.profileAiEntry} onPress={()=>openSignatureTab('AI Tercihlerim')} accessibilityRole="button">
         <View style={s.profileAiIcon}><PrizmaLineIcon name="chat" size={27}/></View>
-        <View style={{flex:1}}><Text style={s.profileAiTitle}>{localize("PRİZMA AI Tercihlerim", "My PRİZMA AI Preferences")}</Text><Text style={s.profileAiText}>{learnPreferences?'İzin verdiğin stil tercihlerini kullanabilir':localize("Kişiselleştirme izinlerin kontrolünde", "Manage your personalization permissions")}</Text></View>
+        <View style={{flex:1}}><Text style={s.profileAiTitle}>{localize("PRİZMA AI Tercihlerim", "My PRİZMA AI Preferences")}</Text><Text style={s.profileAiText}>{learnPreferences?localize("İzin verdiğin stil tercihlerini kullanabilir", "Can use the style preferences you approve"):localize("Kişiselleştirme izinlerin kontrolünde", "Manage your personalization permissions")}</Text></View>
         <Text style={s.chevron}>›</Text>
       </TouchableOpacity>
       <Text style={s.groupLabel}>{localize("HESAP VE AYARLAR", "ACCOUNT AND SETTINGS")}</Text>
