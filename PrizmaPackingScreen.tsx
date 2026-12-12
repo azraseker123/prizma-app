@@ -110,7 +110,7 @@ export default function PrizmaPackingScreen({ userId, onBack, onOpenWardrobe }: 
         {loading ? <ActivityIndicator color={P.white}/> : <Text style={s.buttonText}>{localize("Valiz Planı Oluştur", "Create Packing Plan")}</Text>}
       </TouchableOpacity>
       {!!error && <Text accessibilityRole="alert" style={s.body}>{error}</Text>}
-      {needsClothes && <TouchableOpacity onPress={onOpenWardrobe} accessibilityRole="button"><Text style={s.link}>Gardırobu Aç ›</Text></TouchableOpacity>}
+      {needsClothes && <TouchableOpacity onPress={onOpenWardrobe} accessibilityRole="button"><Text style={s.link}>{localize("Gardırobu Aç ›", "Open Wardrobe ›")}</Text></TouchableOpacity>}
       {plan && <>
         <Text style={s.heading}>{plan.destination} · {localize(`${plan.days} gün`, `${plan.days} ${plan.days === 1 ? "day" : "days"}`)}</Text>
         <Text style={s.label}>{localize("Gardırobundan kombin önerileri", "Outfit ideas from your wardrobe")}</Text>
