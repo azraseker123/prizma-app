@@ -79,16 +79,16 @@ export function PrizmaHome({userId,onOpen,displayName}:{displayName?:string}&Com
  return <View style={ui.page}>
   <View style={ui.homeGreeting}>
    <View style={{flex:1}}><Text style={ui.homeWelcome}>{salutation}{displayName?', '+displayName:''}</Text>
-    <Text style={ui.homeWelcomeSubtitle}>Bugün stiline birlikte yön verelim.</Text></View>
+    <Text style={ui.homeWelcomeSubtitle}>{localize("Bugün stiline birlikte yön verelim.", "Let’s plan your style today.")}</Text></View>
    <Text style={ui.homeDate}>{today}</Text>
   </View>
   <View style={ui.homeAgenda}>
    <View style={ui.agendaCalendar}><Text style={ui.agendaDay}>{new Date().getDate()}</Text><Text style={ui.agendaMonth}>{new Date().toLocaleDateString('tr-TR',{month:'short'}).toLocaleUpperCase('tr-TR')}</Text></View>
-   <View style={{flex:1}}><Text style={ui.agendaTitle}>{localize("Günlük Planım", "Daily Plan")}</Text><Text style={ui.agendaSubtitle}>Bugün için kombin ve bakım önerilerini keşfet.</Text></View>
+   <View style={{flex:1}}><Text style={ui.agendaTitle}>{localize("Günlük Planım", "Daily Plan")}</Text><Text style={ui.agendaSubtitle}>{localize("Bugün için kombin ve bakım önerilerini keşfet.", "Explore outfit and beauty ideas for today.")}</Text></View>
    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Günlük stil planını aç" onPress={()=>onOpen('PRİZMA AI')} style={ui.agendaAction}><Text style={ui.agendaActionText}>›</Text></TouchableOpacity>
   </View>
   <Section title="Bugünün kombinleri" action="Gardırobuma git" onAction={()=>onOpen('Gardırop')}/>
-  <Text style={ui.homeHint}>Üç farklı stil fikri keşfet; PRİZMA AI ile gardırobundan kombin oluştur.</Text>
+  <Text style={ui.homeHint}>{localize("Üç farklı stil fikri keşfet; PRİZMA AI ile gardırobundan kombin oluştur.", "Explore three style ideas and create outfits from your wardrobe with PRİZMA AI.")}</Text>
   <View style={ui.homeLooks}>
    {(['Günlük','Rahat','Özenli'] as const).map((label,index)=>(
     <TouchableOpacity accessibilityRole="button" key={label} style={ui.homeLookCard} onPress={()=>onOpen('PRİZMA AI')}>
@@ -98,7 +98,7 @@ export function PrizmaHome({userId,onOpen,displayName}:{displayName?:string}&Com
        <Text style={ui.homeLookFallback}>{index===0?'♧':index===1?'▥':'◇'}</Text>}
      </View>
      <Text style={ui.homeLookTitle}>{label} stil</Text>
-     <Text style={ui.homeLookAction}>Öneri al ›</Text>
+     <Text style={ui.homeLookAction}>{localize("Öneri al ›", "Get suggestions ›")}</Text>
     </TouchableOpacity>
    ))}
   </View>
@@ -116,7 +116,7 @@ export function PrizmaHome({userId,onOpen,displayName}:{displayName?:string}&Com
   </View>
   <TouchableOpacity accessibilityRole="button" style={ui.homeAICard} onPress={()=>onOpen('PRİZMA AI')}>
    <View style={ui.homeAiCircle}><Text style={ui.homeAiGlyph}>◎</Text></View>
-   <View style={{flex:1}}><Text style={ui.homeAiTitle}>PRİZMA AI</Text><Text style={ui.homeAiSubtitle}>Stil ve güzellik üzerine kişisel öneriler al.</Text></View>
+   <View style={{flex:1}}><Text style={ui.homeAiTitle}>PRİZMA AI</Text><Text style={ui.homeAiSubtitle}>{localize("Stil ve güzellik üzerine kişisel öneriler al.", "Get personalized style and beauty suggestions.")}</Text></View>
    <Text style={ui.chevron}>›</Text>
   </TouchableOpacity>
  </View>;
@@ -127,16 +127,16 @@ export function PrizmaStudio({userId,onOpen,onSoon}:Common){
  return <View style={ui.page}>
   <Headline title="Stil Stüdyosu" subtitle="Gardırobunu yönet, kendi kombinlerini oluştur ve üzerinde dene."/>
   <View style={ui.stats}>
-   <View style={{flex:1}}><Text style={ui.statCaption}>GARDIROBUNDA</Text><Text style={ui.statBig}>{count===null?'—':count} <Text style={ui.statUnit}>parça</Text></Text></View>
+   <View style={{flex:1}}><Text style={ui.statCaption}>{localize("GARDIROBUNDA", "IN YOUR WARDROBE")}</Text><Text style={ui.statBig}>{count===null?'—':count} <Text style={ui.statUnit}>{localize("parça", "items")}</Text></Text></View>
    <View style={ui.statsDivider}/>
-   <TouchableOpacity onPress={()=>onOpen('Gardırop')} style={{flex:1,paddingLeft:15}}><Text style={ui.statCaption}>DİJİTAL DOLABIN</Text><Text style={ui.statLink}>Parçaları keşfet  ›</Text></TouchableOpacity>
+   <TouchableOpacity onPress={()=>onOpen('Gardırop')} style={{flex:1,paddingLeft:15}}><Text style={ui.statCaption}>{localize("DİJİTAL DOLABIN", "YOUR DIGITAL WARDROBE")}</Text><Text style={ui.statLink}>{localize("Parçaları keşfet  ›", "Browse items ›")}</Text></TouchableOpacity>
   </View>
   <Section title="Öne çıkan parçaların" action="Tümünü gör" onAction={()=>onOpen('Gardırop')}/>
-  {busy?<ActivityIndicator color={C.lavender}/>:items.length?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:9,paddingBottom:8}}>{items.map(x=><TouchableOpacity key={x.id} onPress={()=>onOpen('Gardırop')}><Garment item={x}/></TouchableOpacity>)}</ScrollView>:<TouchableOpacity onPress={()=>onOpen('Gardırop')}><EmptyGarment label="Gardırobun boş. İlk parçanı ekle →"/></TouchableOpacity>}
-  <TouchableOpacity style={ui.primaryCTA} onPress={()=>onOpen('Kombin Oluştur')}><Text style={ui.primaryCTAText}>Kombin oluştur</Text><Text style={ui.primaryCTAText}>→</Text></TouchableOpacity>
+  {busy?<ActivityIndicator color={C.lavender}/>:items.length?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:9,paddingBottom:8}}>{items.map(x=><TouchableOpacity key={x.id} onPress={()=>onOpen('Gardırop')}><Garment item={x}/></TouchableOpacity>)}</ScrollView>:<TouchableOpacity onPress={()=>onOpen('Gardırop')}><EmptyGarment label={localize("Gardırobun boş. İlk parçanı ekle →", "Your wardrobe is empty. Add your first item →")}/></TouchableOpacity>}
+  <TouchableOpacity style={ui.primaryCTA} onPress={()=>onOpen('Kombin Oluştur')}><Text style={ui.primaryCTAText}>{localize("Kombin oluştur", "Create an outfit")}</Text><Text style={ui.primaryCTAText}>→</Text></TouchableOpacity>
   <TouchableOpacity style={ui.studioFeature} onPress={()=>onOpen('Sanal Deneme')}>
    <View style={ui.studioFeatureIcon}><PrizmaLineIcon name="scan" size={33} color="#69318A" stroke={1.8}/></View>
-   <View style={{flex:1}}><Text style={ui.rowTitle}>{localize("Sanal Deneme", "Virtual Try-On")}</Text><Text style={ui.rowDescription}>Kendi fotoğrafında kıyafetleri gör</Text></View>
+   <View style={{flex:1}}><Text style={ui.rowTitle}>{localize("Sanal Deneme", "Virtual Try-On")}</Text><Text style={ui.rowDescription}>{localize("Kendi fotoğrafında kıyafetleri gör", "See how clothes look on your own photo")}</Text></View>
    <Text style={ui.chevron}>›</Text>
   </TouchableOpacity>
   <Section title="Stil araçların"/>
@@ -145,7 +145,7 @@ export function PrizmaStudio({userId,onOpen,onSoon}:Common){
   <TextRow icon="chat" title="PRİZMA AI sohbet" description="Moda ve güzellik üzerine konuş" onPress={()=>onOpen('PRİZMA AI')}/>
   <TouchableOpacity style={ui.studioCalendarEntry} accessibilityRole="button" onPress={()=>onOpen('Stil Takvimi')}>
    <View style={ui.studioCalendarIcon}><PrizmaLineIcon name="calendar" size={29} color="#69318A" stroke={1.8}/></View>
-   <View style={{flex:1}}><Text style={ui.studioCalendarTitle}>Stil Takvimim</Text><Text style={ui.studioCalendarSub}>Etkinlik ekle, tarihleri planla ve kombin önerileri al</Text></View>
+   <View style={{flex:1}}><Text style={ui.studioCalendarTitle}>{localize("Stil Takvimim", "My Style Calendar")}</Text><Text style={ui.studioCalendarSub}>{localize("Etkinlik ekle, tarihleri planla ve kombin önerileri al", "Add events, plan dates, and get outfit ideas")}</Text></View>
    <Text style={ui.chevron}>›</Text>
   </TouchableOpacity>
   <TextRow icon="suitcase" title={localize("Valiz AI", "Packing AI")} description="Seyahatine uygun kombinler ve valiz listesi hazırla" onPress={()=>onOpen('Valiz AI')}/>
@@ -156,7 +156,7 @@ export function PrizmaBeauty({onOpen,onBeautyCategory}:{onOpen:Go;onBeautyCatego
  const choose=(key:'skin'|'hair'|'makeup')=>{onBeautyCategory(key);onOpen('Cilt Danışmanı');};
  return <View style={ui.beautyV2}>
   <Headline title="Güzellik" subtitle="Cilt, saç ve makyaj dünyan tek bir yerde."/>
-  <Text style={ui.beautyV2Section}>Güzellik Alanların</Text>
+  <Text style={ui.beautyV2Section}>{localize("Güzellik Alanların", "Beauty Categories")}</Text>
   <View style={ui.beautyV2Categories}>
    <IconTile icon="◉" label={localize("Cilt", "Skin")} onPress={()=>choose('skin')}/>
    <IconTile icon="〰" label={localize("Saç", "Hair")} onPress={()=>choose('hair')}/>
@@ -166,15 +166,15 @@ export function PrizmaBeauty({onOpen,onBeautyCategory}:{onOpen:Go;onBeautyCatego
   <TouchableOpacity style={ui.beautyV2Profile} onPress={()=>onOpen('Profil')} accessibilityRole="button">
    <Text style={ui.beautyV2ProfileIcon}>◎</Text>
    <View style={{flex:1}}><Text style={ui.beautyV2ProfileTitle}>{localize("PRİZMA İmzam", "My PRİZMA Signature")}</Text>
-    <Text style={ui.beautyV2ProfileSub}>Cilt, saç ve makyaj tercihlerini yönet</Text></View>
+    <Text style={ui.beautyV2ProfileSub}>{localize("Cilt, saç ve makyaj tercihlerini yönet", "Manage your skin, hair, and makeup preferences")}</Text></View>
    <Text style={ui.chevron}>›</Text>
   </TouchableOpacity>
-  <Text style={ui.beautyV2Section}>Sana Özel Öneriler</Text>
+  <Text style={ui.beautyV2Section}>{localize("Sana Özel Öneriler", "Recommendations for You")}</Text>
   <TouchableOpacity style={ui.beautyV2Recommendation} onPress={()=>choose('skin')} accessibilityRole="button">
    <View style={ui.beautyV2RecoSymbol}><Text style={ui.beautyV2RecoGlyph}>◯</Text></View>
    <View style={{flex:1}}>
-    <Text style={ui.beautyV2RecoTitle}>PRİZMA AI Güzellik Danışmanı</Text>
-    <Text style={ui.beautyV2RecoSub}>Ürünleri öner, incele ve koleksiyonuna ekle</Text>
+    <Text style={ui.beautyV2RecoTitle}>{localize("PRİZMA AI Güzellik Danışmanı", "PRİZMA AI Beauty Advisor")}</Text>
+    <Text style={ui.beautyV2RecoSub}>{localize("Ürünleri öner, incele ve koleksiyonuna ekle", "Find, review, and save products to your collection")}</Text>
    </View>
    <Text style={ui.chevron}>›</Text>
   </TouchableOpacity>
@@ -195,7 +195,7 @@ export function PrizmaBeauty({onOpen,onBeautyCategory}:{onOpen:Go;onBeautyCatego
    <Text style={ui.beautyV2FooterText}>Cilt Tipi Rehberi ve Analiz</Text>
    <Text style={ui.chevron}>›</Text>
   </TouchableOpacity>
-  <Text style={ui.footnote}>ⓘ AI hata yapabilir. Ürün içeriklerini ve ambalaj talimatlarını kontrol et.</Text>
+  <Text style={ui.footnote}>{localize("ⓘ AI hata yapabilir. Ürün içeriklerini ve ambalaj talimatlarını kontrol et.", "ⓘ AI can make mistakes. Check product ingredients and packaging directions.")}</Text>
  </View>;
 }
 
