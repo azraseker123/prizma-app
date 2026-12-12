@@ -147,10 +147,10 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
       <Modal transparent animationType="fade" visible={confirmDelete} onRequestClose={() => setConfirmDelete(false)}>
         <View style={s.overlay}>
           <View style={s.confirmBox}>
-            <Text style={s.confirmTitle}>Fotoğrafını silelim mi?</Text>
+            <Text style={s.confirmTitle}>{localize("Fotoğrafını silelim mi?", "Delete your photo?")}</Text>
             <Text style={s.note}>{localize("Kaydettiğin boydan fotoğraf silinecek. Sonradan yeniden yükleyebilirsin.", "Your saved full-body photo will be deleted. You can upload it again later.")}</Text>
             <TouchableOpacity style={s.danger} onPress={() => void remove()} disabled={busy}>
-              <Text style={s.primaryText}>Fotoğrafı sil</Text>
+              <Text style={s.primaryText}>{localize("Fotoğrafı sil", "Delete Photo")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.secondary} onPress={() => setConfirmDelete(false)}>
               <Text style={s.secondaryText}>{localize("Vazgeç", "Cancel")}</Text>
@@ -171,13 +171,13 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
            ) : (
             <View style={s.empty}>
               <Text style={s.emptyIcon}>◇</Text>
-              <Text style={s.emptyTitle}>Henüz fotoğraf yüklemedin</Text>
-              <Text style={s.note}>Tam boy ve kıyafetli bir fotoğraf seçebilirsin.</Text>
+              <Text style={s.emptyTitle}>{localize("Henüz fotoğraf yüklemedin", "No photo uploaded yet")}</Text>
+              <Text style={s.note}>{localize("Tam boy ve kıyafetli bir fotoğraf seçebilirsin.", "Choose a full-body photo in which you are clothed.")}</Text>
             </View>
            )}
         </View>
 
-        {draft && <Text style={s.draftBadge}>Önizleme · Fotoğraf henüz kaydedilmedi</Text>}
+        {draft && <Text style={s.draftBadge}>{localize("Önizleme · Fotoğraf henüz kaydedilmedi", "Preview · Photo not saved yet")}</Text>}
         {draft && (
           <TouchableOpacity style={[s.secondary, { marginTop: 13, padding: 14 }]} disabled={busy} onPress={() => setConsent(!consent)}>
             <Text style={s.secondaryText}>{consent ? '☑' : '☐'} Fotoğrafımın AI uygunluk kontrolü için işlenmesine izin veriyorum.</Text>
