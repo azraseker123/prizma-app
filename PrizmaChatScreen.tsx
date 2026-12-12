@@ -155,7 +155,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
 
   const send = async () => {
     const photoToSend=pendingPhoto;
-    const question = draft.trim() || (photoToSend?'Bu fotoğraf hakkında ne söyleyebilirsin?':'');
+    const question = draft.trim() || (photoToSend?localize("Bu fotoğraf hakkında ne söyleyebilirsin?", "What can you tell me about this photo?"):'');
     if (loading || historyLoading || lookBusy || busyAction || !question||photoLoading) return;
     const outfitRequest = /\b(?:kombin\p{L}*|outfits?|what (?:should|can) i wear|^for (?:breakfast|brunch|lunch|dinner)\s*[.!?]?$)/iu.test(question)
       && !/\b(cilt|bakım|makyaj|saç|ürün|skincare|makeup|hair)\p{L}*/iu.test(question);
@@ -424,10 +424,10 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
         </View>}
       </ScrollView>
 
-      {!!pendingPhoto&&<View style={s.photoPreviewStrip}><Image source={{uri:pendingPhoto.uri}} resizeMode="contain" style={s.photoPreviewImage}/><View style={{flex:1}}><Text style={s.photoPreviewTitle}>{localize("Fotoğraf eklendi", "Photo added")}</Text><Text style={s.photoPreviewHint}>{localize("Yalnızca mesajı gönderince AI analiz eder.", "AI analyzes the photo when you send your message.")}</Text></View><TouchableOpacity onPress={()=>setPendingPhoto(null)} accessibilityLabel="Fotoğrafı kaldır"><Text style={s.photoDismiss}>×</Text></TouchableOpacity></View>}
+      {!!pendingPhoto&&<View style={s.photoPreviewStrip}><Image source={{uri:pendingPhoto.uri}} resizeMode="contain" style={s.photoPreviewImage}/><View style={{flex:1}}><Text style={s.photoPreviewTitle}>{localize("Fotoğraf eklendi", "Photo added")}</Text><Text style={s.photoPreviewHint}>{localize("Yalnızca mesajı gönderince AI analiz eder.", "AI analyzes the photo when you send your message.")}</Text></View><TouchableOpacity onPress={()=>setPendingPhoto(null)} accessibilityLabel={localize("Fotoğrafı kaldır", "Remove photo")}><Text style={s.photoDismiss}>×</Text></TouchableOpacity></View>}
       {photoLoading&&<View style={s.photoPreviewStrip}><ActivityIndicator color={C.lavender}/><Text style={s.photoPreviewHint}>{localize("Fotoğraf hazırlanıyor...", "Preparing photo…")}</Text></View>}
       <View style={s.composer}>
-        <TouchableOpacity style={s.aiComposerPlus} onPress={()=>setPhotoMenu(true)} accessibilityRole="button" accessibilityLabel="Fotoğraf ekle"><Text style={s.aiComposerPlusText}>＋</Text></TouchableOpacity>
+        <TouchableOpacity style={s.aiComposerPlus} onPress={()=>setPhotoMenu(true)} accessibilityRole="button" accessibilityLabel={localize("Fotoğraf ekle", "Add photo")}><Text style={s.aiComposerPlusText}>＋</Text></TouchableOpacity>
         <TextInput style={s.input} multiline maxLength={300} placeholder={localize("PRİZMA'ya yaz...", "Message PRİZMA...")} placeholderTextColor="#87839A" value={draft} onChangeText={setDraft} editable={!loading} />
         <TouchableOpacity style={[s.send, (!draft.trim() && !pendingPhoto || loading || historyLoading || !!busyAction || photoLoading) && s.sendDisabled]} onPress={() => { void send(); }} disabled={(!draft.trim()&&!pendingPhoto)||loading||historyLoading||!!busyAction||photoLoading}>
           <Text style={s.sendText}>➤</Text>
@@ -458,7 +458,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
 
       {showChats && (
         <View style={s.drawerOverlay}>
-          <TouchableOpacity style={s.drawerScrim} onPress={()=>setShowChats(false)} accessibilityRole="button" accessibilityLabel="Sohbet arşivini kapat"/>
+          <TouchableOpacity style={s.drawerScrim} onPress={()=>setShowChats(false)} accessibilityRole="button" accessibilityLabel={localize("Sohbet arşivini kapat", "Close chat history")}/>
         <View style={s.sidePanel}>
         <View style={s.drawerHeading}><Text style={s.archiveTitle}>{localize("Sohbet Geçmişi", "Chat History")}</Text><TouchableOpacity onPress={()=>setShowChats(false)}><Text style={s.drawerClose}>×</Text></TouchableOpacity></View>
         <TextInput style={s.archiveInput} placeholder={localize("Sohbetlerinde ara...", "Search your chats...")} placeholderTextColor={C.muted} value={archiveQuery} onChangeText={setArchiveQuery}/>
@@ -473,7 +473,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
                 <Text style={s.chatListMeta}>{chat.messages.length} {localize("mesaj", chat.messages.length === 1 ? "message" : "messages")}</Text>
               </TouchableOpacity>
               <View style={s.archiveActions}>
-                <TouchableOpacity onPress={()=>{void togglePin(chat.id);}} disabled={!!busyAction} accessibilityRole="button"><Text style={s.archiveActionText}>{pinnedIds.includes(chat.id)?'Sabiti kaldır':localize("Sabitle", "Pin")}</Text></TouchableOpacity>
+                <TouchableOpacity onPress={()=>{void togglePin(chat.id);}} disabled={!!busyAction} accessibilityRole="button"><Text style={s.archiveActionText}>{pinnedIds.includes(chat.id)?localize("Sabiti kaldır", "Unpin"):localize("Sabitle", "Pin")}</Text></TouchableOpacity>
                 <TouchableOpacity onPress={()=>{setRenameId(chat.id);setRenameDraft(chat.title);}} disabled={!!busyAction} accessibilityRole="button"><Text style={s.archiveActionText}>{localize("Adlandır", "Rename")}</Text></TouchableOpacity>
               </View>
               {confirmDelete === chat.id ? (
