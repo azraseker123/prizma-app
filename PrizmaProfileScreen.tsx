@@ -353,7 +353,7 @@ export default function PrizmaProfileScreen({ userId, email, onEdit, onLogout, o
       <Text style={s.heading}>{localize("Öğrenilen Tercihlerim", "My Learned Preferences")}</Text>
       <Text style={s.subtitle}>{localize("Kombinlerine verdiğin beğeni ve beğenmeme işaretleri burada yönetilir. Öğrenme izni kapalıysa bu veriler yeni AI önerilerinde kullanılmaz.", "Manage your outfit likes and dislikes here. New AI recommendations do not use this data when learning is disabled.")}</Text>
       {learnedLoading&&<ActivityIndicator color={P.purple}/>}
-      {!learnedLoading&&learnedRows.length===0&&<View style={s.infoBox}><Text style={s.paragraph}>Henüz kayıtlı kombin geri bildirimi yok.</Text></View>}
+      {!learnedLoading&&learnedRows.length===0&&<View style={s.infoBox}><Text style={s.paragraph}>{localize("Henüz kayıtlı kombin geri bildirimi yok.", "No outfit feedback yet.")}</Text></View>}
       {learnedRows.map(row=><View style={s.learnedRow} key={row.id}>
         <View style={{flex:1}}><Text style={s.permissionTitle}>{row.sentiment==='liked'?localize("Beğendiğim kombin", "Liked Outfit"):localize("Beğenmediğim kombin", "Disliked Outfit")}</Text>
           <Text style={s.paragraph}>{row.item_ids.length} {localize("kıyafet parçası", row.item_ids.length === 1 ? "garment" : "garments")}</Text></View>
