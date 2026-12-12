@@ -26,7 +26,7 @@ export default function PrizmaPackingScreen({ userId, onBack, onOpenWardrobe }: 
     const place = destination.trim();
     const days = Number(duration);
     if (!place || !/^\d{1,2}$/.test(duration) || days < 1 || days > 30) {
-      setError('Seyahat yerini ve 1–30 arasında bir gün sayısı yaz.');
+      setError(localize("Seyahat yerini ve 1–30 arasında bir gün sayısı yaz.", "Enter a destination and a trip length of 1–30 days."));
       return;
     }
     generating.current = true;
@@ -45,7 +45,7 @@ export default function PrizmaPackingScreen({ userId, onBack, onOpenWardrobe }: 
       const items = new Map((wardrobe ?? []).map(item => [String(item.id), item]));
       if (items.size < 2) {
         setNeedsClothes(true);
-        setError('Kombin önerebilmem için gardırobuna en az iki parça ekle.');
+        setError(localize("Kombin önerebilmem için gardırobuna en az iki parça ekle.", "Add at least two wardrobe items to get outfit suggestions."));
         return;
       }
 
@@ -68,7 +68,7 @@ export default function PrizmaPackingScreen({ userId, onBack, onOpenWardrobe }: 
         }
       }
       if (!looks.length) {
-        setError('Uygun kombin bulunamadı. Seyahat ayrıntılarını değiştirip tekrar dene.');
+        setError(localize("Uygun kombin bulunamadı. Seyahat ayrıntılarını değiştirip tekrar dene.", "No matching outfits found. Update your trip details and try again."));
         return;
       }
 
@@ -87,7 +87,7 @@ export default function PrizmaPackingScreen({ userId, onBack, onOpenWardrobe }: 
       const essentials = ['İç çamaşırı ve çorap', 'Pijama', 'Diş fırçası ve bakım ürünleri', 'Şarj aleti', 'Kimlik ve seyahat belgeleri'];
       setPlan({ destination: place, days, looks, packingList: [...new Set([...clothes, ...essentials])] });
     } catch {
-      setError('Valiz planı hazırlanamadı. Bağlantını kontrol edip tekrar dene.');
+      setError(localize("Valiz planı hazırlanamadı. Bağlantını kontrol edip tekrar dene.", "Could not create your packing plan. Check your connection and try again."));
     } finally {
       generating.current = false;
       setLoading(false);
@@ -103,9 +103,9 @@ export default function PrizmaPackingScreen({ userId, onBack, onOpenWardrobe }: 
       <Text style={s.label}>{localize("Nereye gidiyorsun?", "Where are you going?")}</Text>
       <TextInput accessibilityLabel="Seyahat yeri" style={s.input} value={destination} onChangeText={setDestination} maxLength={70} placeholder={localize("Örn. İzmir", "E.g. London")} editable={!loading}/>
       <Text style={s.label}>{localize("Kaç gün kalacaksın?", "How many days will you stay?")}</Text>
-      <TextInput accessibilityLabel="Gün sayısı" style={s.input} value={duration} onChangeText={setDuration} keyboardType="number-pad" maxLength={2} placeholder={localize("Örn. 3", "E.g. 3")} editable={!loading}/>
+      <TextInput accessibilityLabel={localize("Gün sayısı", "Number of days")} style={s.input} value={duration} onChangeText={setDuration} keyboardType="number-pad" maxLength={2} placeholder={localize("Örn. 3", "E.g. 3")} editable={!loading}/>
       <Text style={s.label}>{localize("Etkinlikler ve hava durumu (isteğe bağlı)", "Events and weather (optional)")}</Text>
-      <TextInput accessibilityLabel="Seyahat ayrıntıları" style={s.input} value={details} onChangeText={setDetails} maxLength={180} placeholder={localize("Örn. Akşam yemeği ve yağmurlu hava", "E.g. dinner and rainy weather")} editable={!loading} multiline/>
+      <TextInput accessibilityLabel={localize("Seyahat ayrıntıları", "Trip details")} style={s.input} value={details} onChangeText={setDetails} maxLength={180} placeholder={localize("Örn. Akşam yemeği ve yağmurlu hava", "E.g. dinner and rainy weather")} editable={!loading} multiline/>
       <TouchableOpacity style={s.button} accessibilityRole="button" disabled={loading} onPress={() => void generatePlan()}>
         {loading ? <ActivityIndicator color={P.white}/> : <Text style={s.buttonText}>{localize("Valiz Planı Oluştur", "Create Packing Plan")}</Text>}
       </TouchableOpacity>
