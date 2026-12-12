@@ -195,11 +195,12 @@ export default function ShoppingDecisionScreen({
         { role: 'assistant', text: data.answer },
       ]);
     } catch (e: any) {
-      console.error('PRIZMA AI chat error:', e);
+      setMessages(history);
+      setMessage(current => current || question);
       showNotice(
-        'error',
-        'PRİZMA şu anda yanıt veremiyor',
-        'Mesajını göndermeyi tekrar deneyebilirsin.'
+        'info',
+        localize('Mesajın hazır', 'Your message is ready'),
+        localize('Biraz sonra yeniden gönderebilirsin.', 'You can resend it in a moment.')
       );
     } finally {
       setChatLoading(false);
@@ -298,9 +299,6 @@ export default function ShoppingDecisionScreen({
     }
 
     setLoading(true);
-    setResult(null);
-    setMessages([]);
-    setMessage('');
 
     try {
       let items: unknown[] = [];
@@ -346,12 +344,13 @@ export default function ShoppingDecisionScreen({
       }
 
       setResult({ ...(data as Analysis), category });
+      setMessages([]);
+      setMessage('');
     } catch (e: any) {
-      console.error('PRIZMA AI analysis error:', e);
       showNotice(
-        'error',
-        'Analiz şu anda tamamlanamadı',
-        'Fotoğrafın ve girdiğin bilgiler yerinde duruyor. Biraz sonra yeniden deneyebilirsin.'
+        'info',
+        localize('Bilgilerin hazır', 'Your details are ready'),
+        localize('Fotoğrafın ve cevapların duruyor. Biraz sonra tekrar deneyebilirsin.', 'Your photo and answers are still here. You can try again in a moment.')
       );
     } finally {
       setLoading(false);
