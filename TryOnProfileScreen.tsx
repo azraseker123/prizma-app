@@ -26,7 +26,7 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
   const reload = useCallback(async () => {
     setLoading(true);
     try { setPhoto(await readTryOnPhoto(userId)); }
-    catch (e) { setNotice({ type: 'error', title: 'Fotoğraf yüklenemedi', message: e instanceof Error ? e.message : 'Tekrar deneyebilirsin.' }); }
+    catch (e) { setNotice({ type: 'error', title: 'Fotoğraf yüklenemedi', message: e instanceof Error ? e.message : localize("Tekrar deneyebilirsin.", "You can try again.") }); }
     finally { setLoading(false); }
   }, [userId]);
 
@@ -39,7 +39,7 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
       setDraft(result); setVerified(false); setConsent(false);
       setNotice({ type: 'info', title: 'Kamera fotoğrafın geri geldi', message: 'Çektiğin fotoğrafı yeniden çekmene gerek yok. Uygunluk kontrolüne izin verip kaydedebilirsin.' });
     }).catch(error => {
-      if (active) setNotice({ type: 'error', title: 'Fotoğraf geri yüklenemedi', message: error instanceof Error ? error.message : 'Galeriden yüklemeyi deneyebilirsin.' });
+      if (active) setNotice({ type: 'error', title: 'Fotoğraf geri yüklenemedi', message: error instanceof Error ? error.message : localize("Galeriden yüklemeyi deneyebilirsin.", "Try uploading a photo from your gallery.") });
     }).finally(() => { if (active) onRecoveredCameraHandled?.(); });
     return () => { active = false; };
   }, [recoveredCameraUri]);
@@ -50,7 +50,7 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
       const chosen = await chooseTryOnPhoto(camera, 'person');
       if (chosen) { setDraft(chosen); setVerified(false); setConsent(false); }
     } catch (e) {
-      setNotice({ type: 'error', title: 'Fotoğraf seçilemedi', message: e instanceof Error ? e.message : 'Tekrar dene.' });
+      setNotice({ type: 'error', title: 'Fotoğraf seçilemedi', message: e instanceof Error ? e.message : localize("Tekrar dene.", "Try again.") });
     }
   }
 
@@ -67,7 +67,7 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
       await reload();
       setNotice({ type: 'success', title: 'Fotoğrafın kaydedildi ', message: 'Kayıtlı fotoğrafını yeni kıyafet denemelerinde kullanabileceğiz.' });
     } catch (e) {
-      setNotice({ type: 'error', title: 'Fotoğraf kaydedilemedi', message: e instanceof Error ? e.message : 'Tekrar dene.' });
+      setNotice({ type: 'error', title: 'Fotoğraf kaydedilemedi', message: e instanceof Error ? e.message : localize("Tekrar dene.", "Try again.") });
     } finally { setBusy(false); }
   }
 
@@ -82,7 +82,7 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
       setDraft({ uri: cleaned.uri, base64: cleaned.base64, mimeType: 'image/png' });
       setVerified(true);
       setNotice({ type: 'success', title: 'Arka plan kaldırıldı', message: 'Sonucu kaydetmeden önce inceleyebilirsin. Bu işlem arka plan kaldırma hakkını kullanır.' });
-    } catch(e) { setNotice({ type: 'error', title: 'İşlem tamamlanamadı', message: e instanceof Error ? e.message : 'Tekrar deneyebilirsin.' }); }
+    } catch(e) { setNotice({ type: 'error', title: 'İşlem tamamlanamadı', message: e instanceof Error ? e.message : localize("Tekrar deneyebilirsin.", "You can try again.") }); }
     finally { setBackgroundBusy(false); setBusy(false); }
   }
 
@@ -96,7 +96,7 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
       await reload();
       setNotice({ type: 'success', title: 'Arka plan kaldırıldı ', message: 'Kayıtlı fotoğrafın güncellendi. Arka plan kaldırma hakkından 1 işlem kullanıldı.' });
     } catch (e) {
-      setNotice({ type: 'error', title: 'Arka plan kaldırılamadı', message: e instanceof Error ? e.message : 'Tekrar deneyebilirsin.' });
+      setNotice({ type: 'error', title: 'Arka plan kaldırılamadı', message: e instanceof Error ? e.message : localize("Tekrar deneyebilirsin.", "You can try again.") });
     } finally { setBackgroundBusy(false); setBusy(false); }
   }
 
@@ -110,7 +110,7 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
       setDraft(null);
       setNotice({ type: 'success', title: 'Fotoğraf silindi', message: 'Kayıtlı deneme fotoğrafın kaldırıldı.' });
     } catch (e) {
-      setNotice({ type: 'error', title: 'Silinemedi', message: e instanceof Error ? e.message : 'Tekrar deneyebilirsin.' });
+      setNotice({ type: 'error', title: 'Silinemedi', message: e instanceof Error ? e.message : localize("Tekrar deneyebilirsin.", "You can try again.") });
     } finally { setBusy(false); }
   }
 
@@ -180,7 +180,7 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
         {draft && <Text style={s.draftBadge}>{localize("Önizleme · Fotoğraf henüz kaydedilmedi", "Preview · Photo not saved yet")}</Text>}
         {draft && (
           <TouchableOpacity style={[s.secondary, { marginTop: 13, padding: 14 }]} disabled={busy} onPress={() => setConsent(!consent)}>
-            <Text style={s.secondaryText}>{consent ? '☑' : '☐'} Fotoğrafımın AI uygunluk kontrolü için işlenmesine izin veriyorum.</Text>
+            <Text style={s.secondaryText}>{consent ? '☑' : '☐'}{localize("Fotoğrafımın AI uygunluk kontrolü için işlenmesine izin veriyorum.", "I agree to have AI check whether my photo is suitable.")}</Text>
           </TouchableOpacity>
         )}
         <View style={s.actions}>
@@ -193,13 +193,13 @@ export default function TryOnProfileScreen({ userId, onBack, recoveredCameraUri,
         </View>
         {draft && (
           <TouchableOpacity style={[s.secondary, { marginTop: 10, padding: 13 }]} disabled={busy || !consent} onPress={() => void removeBackground()}>
-            <Text style={s.secondaryText}>{busy ? 'İşleniyor…' : ' Arka planı kaldır'}</Text>
+            <Text style={s.secondaryText}>{busy ? localize("İşleniyor…", "Processing…") : localize("Arka planı kaldır", "Remove background")}</Text>
           </TouchableOpacity>
         )}
         {draft && (
           <View style={s.actions}>
             <TouchableOpacity style={s.primary} disabled={busy} onPress={() => void save()}>
-              <Text style={s.primaryText}>{busy ? 'Kaydediliyor…' : 'Fotoğrafımı kaydet '}</Text>
+              <Text style={s.primaryText}>{busy ? 'Kaydediliyor…' : localize("Fotoğrafımı kaydet", "Save my photo")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.secondary} disabled={busy} onPress={() => { setDraft(null); setConsent(false); setVerified(false); }}>
               <Text style={s.secondaryText}>{localize("Vazgeç", "Cancel")}</Text>
