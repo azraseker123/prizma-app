@@ -239,7 +239,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
         <View style={s2.progressTrack}><View style={[s2.progressFill,{width:`${completionPercent}%` as `${number}%`}]}/></View>
       </View>
       <View style={s2.stepList}>
-        {visibleItems.length===0&&<View style={s2.empty}><Text style={s2.emptyTitle}>{localize("Henüz bir bakım adımı eklenmedi.", "No routine steps yet.")}</Text><Text style={s2.muted}>Rutini Düzenle'den ilk ürününü ekle.</Text></View>}
+        {visibleItems.length===0&&<View style={s2.empty}><Text style={s2.emptyTitle}>{localize("Henüz bir bakım adımı eklenmedi.", "No routine steps yet.")}</Text><Text style={s2.muted}>{localize("Rutini Düzenle'den ilk ürününü ekle.", "Open Edit Routine to add your first product.")}</Text></View>}
         {visibleItems.map(item=><View key={item.id} style={s2.stepRow}><TouchableOpacity hitSlop={8} accessibilityRole="checkbox" accessibilityState={{checked:completedIds.includes(item.id)}} onPress={()=>toggleCompleted(item.id)}>
           <View style={[s2.check,completedIds.includes(item.id)&&s2.checked]}><Text style={s2.checkMark}>{completedIds.includes(item.id)?'✓':''}</Text></View></TouchableOpacity>
           {preview(item)}
@@ -263,17 +263,17 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
         </View>)}
       </View>
       {editingImageId&&<View style={s2.editorBox}>
-        <Text style={s2.boxTitle}>Ürün Fotoğrafını Düzenle</Text>
-        {(editingPhoto?.uri||photoUrls[editingImageId])?<Image source={{uri:editingPhoto?.uri||photoUrls[editingImageId]}} resizeMode="contain" style={s2.editImagePreview}/>:<Text style={s2.muted}>Bu ürün için henüz fotoğraf yok.</Text>}
+        <Text style={s2.boxTitle}>{localize("Ürün Fotoğrafını Düzenle", "Edit Product Photo")}</Text>
+        {(editingPhoto?.uri||photoUrls[editingImageId])?<Image source={{uri:editingPhoto?.uri||photoUrls[editingImageId]}} resizeMode="contain" style={s2.editImagePreview}/>:<Text style={s2.muted}>{localize("Bu ürün için henüz fotoğraf yok.", "No photo for this product yet.")}</Text>}
         <View style={s2.photoActions}><TouchableOpacity style={s2.photoAction} onPress={()=>{void selectEditedPhoto('gallery');}}><Text style={s2.actionLabel}>{localize("Galeriden Seç", "Choose from Gallery")}</Text></TouchableOpacity>
           <TouchableOpacity style={s2.photoAction} onPress={()=>{void selectEditedPhoto('camera');}}><Text style={s2.actionLabel}>{localize("Kamera", "Camera")}</Text></TouchableOpacity>
           {!!editingPhoto&&<TouchableOpacity style={s2.photoAction} disabled={photoBusy} onPress={()=>{void removeEditedBackground();}}><Text style={s2.actionLabel}>{backgroundRemoving?localize("Arka plan kaldırılıyor...", "Removing background..."):localize("Arka Planı Kaldır", "Remove Background")}</Text></TouchableOpacity>}
         </View>
-        {!!editingPhoto&&<TouchableOpacity style={s2.secondary} disabled={busy||photoBusy} onPress={()=>{void saveEditedImage();}}><Text style={s2.secondaryLabel}>Fotoğrafı Kaydet</Text></TouchableOpacity>}
+        {!!editingPhoto&&<TouchableOpacity style={s2.secondary} disabled={busy||photoBusy} onPress={()=>{void saveEditedImage();}}><Text style={s2.secondaryLabel}>{localize("Fotoğrafı Kaydet", "Save Photo")}</Text></TouchableOpacity>}
         {!!items.find(x=>x.id===editingImageId)?.imagePath&&<TouchableOpacity style={s2.outline} disabled={busy||photoBusy} onPress={()=>{void clearEditedImage();}}><Text style={s2.outlineText}>{localize("Fotoğrafı Kaldır", "Remove Photo")}</Text></TouchableOpacity>}
         <TouchableOpacity style={s2.cancel} onPress={()=>{setEditingImageId(null);setEditingPhoto(null);}}><Text style={s2.muted}>{localize("Vazgeç", "Cancel")}</Text></TouchableOpacity>
       </View>}
-      {renameStepId&&<View style={s2.editorBox}><Text style={s2.boxTitle}>Adımın Adı</Text><TextInput style={s2.input} value={renameDraft} onChangeText={setRenameDraft} maxLength={100}/><TouchableOpacity style={s2.outline} onPress={()=>{void saveStepTitle();}}><Text style={s2.outlineText}>{localize("Adı Kaydet", "Save Name")}</Text></TouchableOpacity><TouchableOpacity onPress={()=>setRenameStepId(null)} style={s2.cancel}><Text style={s2.muted}>{localize("Vazgeç", "Cancel")}</Text></TouchableOpacity></View>}
+      {renameStepId&&<View style={s2.editorBox}><Text style={s2.boxTitle}>{localize("Adımın Adı", "Step Name")}</Text><TextInput style={s2.input} value={renameDraft} onChangeText={setRenameDraft} maxLength={100}/><TouchableOpacity style={s2.outline} onPress={()=>{void saveStepTitle();}}><Text style={s2.outlineText}>{localize("Adı Kaydet", "Save Name")}</Text></TouchableOpacity><TouchableOpacity onPress={()=>setRenameStepId(null)} style={s2.cancel}><Text style={s2.muted}>{localize("Vazgeç", "Cancel")}</Text></TouchableOpacity></View>}
       <View style={s2.editorBox}>
         <Text style={s2.boxTitle}>{localize("+ Ürün Ekle", "+ Add Product")}</Text>
         <TextInput value={title} onChangeText={setTitle} maxLength={100} style={s2.input} placeholder={localize("Örn. Temizleyici veya nemlendirici", "E.g. cleanser or moisturizer")} placeholderTextColor="#888"/>
@@ -288,7 +288,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
       </View>
       <TouchableOpacity style={s2.outline} onPress={onAIRequest}><Text style={s2.outlineText}>{localize("◎  PRİZMA AI Ürün Önerileri", "◎ PRİZMA AI Product Recommendations")}</Text></TouchableOpacity>
       <TouchableOpacity style={s2.outline} disabled={reviewBusy} onPress={()=>{void reviewRoutine();}}><Text style={s2.outlineText}>{localize("◎  Rutinimi AI ile Değerlendir", "◎ Review My Routine with AI")}</Text></TouchableOpacity>
-      {review&&<View style={s2.editorBox}><Text style={s2.boxTitle}>PRİZMA AI Önerisi</Text><Text style={s2.muted}>{review.summary}</Text>{review.suggestions.map((step,i)=><View key={i} style={s2.aiSuggestion}><Text style={s2.stepName}>{step.title}</Text><Text style={s2.muted}>{step.reason}</Text><TouchableOpacity style={s2.secondary} onPress={()=>{void approveReviewStep(step);}}><Text style={s2.secondaryLabel}>+ Onayla ve Ekle</Text></TouchableOpacity></View>)}</View>}
+      {review&&<View style={s2.editorBox}><Text style={s2.boxTitle}>{localize("PRİZMA AI Önerisi", "PRİZMA AI Suggestion")}</Text><Text style={s2.muted}>{review.summary}</Text>{review.suggestions.map((step,i)=><View key={i} style={s2.aiSuggestion}><Text style={s2.stepName}>{step.title}</Text><Text style={s2.muted}>{step.reason}</Text><TouchableOpacity style={s2.secondary} onPress={()=>{void approveReviewStep(step);}}><Text style={s2.secondaryLabel}>{localize("+ Onayla ve Ekle", "+ Approve and Add")}</Text></TouchableOpacity></View>)}</View>}
       <TouchableOpacity style={s2.primary} onPress={()=>{setEditingSteps(false);setReview(null);}}><Text style={s2.primaryLabel}>{localize("Kaydet ve Rutine Dön", "Save and Return to Routine")}</Text></TouchableOpacity>
     </>}
     {!!feedback&&<Text accessibilityRole="alert" style={s2.feedback}>{feedback}</Text>}
