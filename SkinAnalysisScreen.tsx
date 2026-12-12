@@ -112,7 +112,7 @@ export default function SkinAnalysisScreen({ userId }: Props) {
     return (
       <View style={styles.center}>
         <ActivityIndicator color="#9673C2" size="large" />
-        <Text style={styles.description}>Cilt profilin yükleniyor...</Text>
+        <Text style={styles.description}>{localize("Cilt profilin yükleniyor...", "Loading your skin profile…")}</Text>
       </View>
     );
   }
@@ -171,7 +171,7 @@ export default function SkinAnalysisScreen({ userId }: Props) {
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.question}>Cildin hassas mı?</Text>
+            <Text style={styles.question}>{localize("Cildin hassas mı?", "Is your skin sensitive?")}</Text>
             <Text style={styles.hint}>
               Cildin kolayca kızarıyor, yanıyor veya tahriş oluyor mu?
             </Text>
@@ -205,7 +205,7 @@ export default function SkinAnalysisScreen({ userId }: Props) {
             {saving ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={styles.saveText}>Değişiklikleri Kaydet </Text>
+              <Text style={styles.saveText}>{localize("Değişiklikleri Kaydet", "Save Changes")}</Text>
             )}
           </TouchableOpacity>
         </>
@@ -213,7 +213,7 @@ export default function SkinAnalysisScreen({ userId }: Props) {
 
       {!loadError && !showGuide && (
         <View style={styles.card}>
-          <Text style={styles.question}> Kişisel Ürün Önerileri</Text>
+          <Text style={styles.question}>{localize("Kişisel Ürün Önerileri", "Personalized Product Recommendations")}</Text>
           <Text style={styles.hint}>
             {skinType && skinType !== 'Emin değilim'
               ? 'Cilt tipin belirlendi. Ürün önerileri, profilin kaydedildikten ve güvenlik kontrolleri tamamlandıktan sonra kullanılabilir.'
