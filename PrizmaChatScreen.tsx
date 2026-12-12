@@ -185,7 +185,6 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
         setActiveChatId(created.id);
         setChats(old => [created, ...old]);
       }
-      await saveChatMessages(userId, chatId, nextMessages);
     } catch {
       setFeedback(localize("Mesaj kaydedilemedi. İnternet bağlantını kontrol edip yeniden dene.", "Could not save your message. Check your connection and try again."));
       setDraft(question);
@@ -200,7 +199,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
           ...(photoToSend?{photo:{mimeType:'image/jpeg',imageBase64:photoToSend.base64}}:{}) },
       });
       if (error) throw new Error(localize("AI servisine şu an ulaşılamıyor. Biraz sonra tekrar dene.", "The AI service is unavailable. Try again shortly."));
-      if (!data || typeof data.introduction !== 'string' || !Array.isArray(data.products)) {
+      if (!data || data.unavailable || typeof data.introduction !== 'string' || !Array.isArray(data.products)) {
         throw new Error(localize("AI yanıtı beklenen biçimde gelmedi.", "The AI response was not in the expected format."));
       }
       const products: Product[] = data.products.slice(0, 5).filter(
@@ -212,12 +211,14 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
       );
       answer = { id: id + 1, role: 'assistant', text: data.introduction.slice(0, 1300),
         category: requestCategory, products };
-    } catch (error) {
-      answer = { id: id + 1, role: 'assistant',
-        text: error instanceof Error ? error.message : localize("Yanıt alınamadı. Tekrar deneyebilirsin.", "Could not get a reply. Please try again."),
-        category: requestCategory };
+    } catch {
+      setMessages(messages);
+      setDraft(current => current || question);
+      setFeedback(localize("Mesajın hazır. Biraz sonra yeniden gönderebilirsin.", "Your message is ready to resend in a moment."));
+      setLoading(false);
+      return;
     }
-    if(photoToSend)setPendingPhoto(null);
+    if(photoToSend)setPendingPhoto(current => current === photoToSend ? null : current);
     const completed = [...nextMessages, answer];
     setMessages(completed);
     try {
