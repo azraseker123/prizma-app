@@ -269,7 +269,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
     <View style={s.cardHeading}><Text style={s.cardTitle}>{localize("Fotoğrafım", "My Photo")}</Text><TouchableOpacity onPress={onManagePhoto}><Text style={s.link}>{localize("Değiştir ›", "Change ›")}</Text></TouchableOpacity></View>
     {loading?<ActivityIndicator color="#8050B5"/>:person?
      <Image source={{uri:person.url}} style={s.personPhoto} resizeMode="contain"/>:
-     <TouchableOpacity style={s.emptyPerson} onPress={onManagePhoto}><Text style={s.emptyIcon}>◇</Text><Text style={s.emptyText}>Boydan fotoğrafını ekle →</Text></TouchableOpacity>}
+     <TouchableOpacity style={s.emptyPerson} onPress={onManagePhoto}><Text style={s.emptyIcon}>◇</Text><Text style={s.emptyText}>{localize("Boydan fotoğrafını ekle →", "Add a full-body photo →")}</Text></TouchableOpacity>}
     <Text style={s.small}>{localize("Tek kişi, baştan ayağa göründüğün kıyafetli bir fotoğraf. AI uygunluk kontrolü yapılır.", "Use a clothed, full-body photo with one person. AI checks whether the photo is suitable.")}</Text>
     <TouchableOpacity style={s.textAction} onPress={onManagePhoto}><Text style={s.link}>{person?localize("Fotoğrafımı düzenle / Arka planı kaldır", "Edit My Photo / Remove Background"):'Fotoğrafımı yükle'}</Text></TouchableOpacity>
    </View>
@@ -290,7 +290,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
     {pendingGarment&&<View style={s.pendingCard}>
       <Image source={{uri:pendingGarment.uri}} style={s.pendingPhoto} resizeMode="contain"/>
       <Text style={s.small}>{localize("Fotoğrafın hazır ancak henüz doğrulanmadı; yeniden çekmen gerekmiyor.", "Your photo is ready but has not been verified yet. You do not need to retake it.")}</Text>
-      <TouchableOpacity style={s.wardrobeButton} disabled={busy} onPress={()=>void verifyRecoveredPhoto()}><Text style={s.wardrobeText}> Fotoğrafı kontrol et</Text></TouchableOpacity>
+      <TouchableOpacity style={s.wardrobeButton} disabled={busy} onPress={()=>void verifyRecoveredPhoto()}><Text style={s.wardrobeText}>{localize("Fotoğrafı kontrol et", "Check photo")}</Text></TouchableOpacity>
     </View>}
     {busy&&<ActivityIndicator style={{marginTop:12}} color="#8050B5"/>}
     {showWardrobe&&<View style={s.wardrobeList}>
@@ -379,11 +379,11 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
     </View>}
    </View>}
    {section==='galeri'&&supportIsAdmin&&<View style={s.looksCard}>
-    <View style={s.cardHeading}><Text style={s.cardTitle}>Yönetici İşlem Geçmişi</Text>
+    <View style={s.cardHeading}><Text style={s.cardTitle}>{localize("Yönetici İşlem Geçmişi", "Admin Activity History")}</Text>
      <TouchableOpacity onPress={()=>{setSupportOpen(!supportOpen);if(!supportOpen)void loadSupportRecords();}}><Text style={s.link}>{supportOpen?localize("Gizle", "Hide"):localize("Görüntüle ›", "View ›")}</Text></TouchableOpacity>
     </View>
     {supportOpen&&<View>
-     <TouchableOpacity disabled={supportLoading} style={s.wardrobeButton} onPress={()=>void loadSupportRecords()}><Text style={s.wardrobeText}>↻ Kayıtları yenile</Text></TouchableOpacity>
+     <TouchableOpacity disabled={supportLoading} style={s.wardrobeButton} onPress={()=>void loadSupportRecords()}><Text style={s.wardrobeText}>{localize("↻ Kayıtları yenile", "↻ Refresh records")}</Text></TouchableOpacity>
      {supportLoading?<ActivityIndicator color="#8050B5"/>:
       supportRecords.map(x=><View key={x.id} style={s.usageRow}>
        <View style={{flex:1}}>
@@ -398,7 +398,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
     <View style={s.cardHeading}><Text style={s.cardTitle}>{localize("Denemelerim", "My Try-Ons")}</Text><TouchableOpacity disabled={looksLoading} onPress={()=>void loadMyLooks()}><Text style={s.link}>{localize("Yenile ↻", "Refresh ↻")}</Text></TouchableOpacity></View>
     <Text style={s.small}>{localize("Oluşturduğun kıyafet denemeleri burada saklanır. Tekrar görüntülemek için AI hakkı harcamazsın.", "Your virtual try-ons are saved here. Viewing them again does not use AI credits.")}</Text>
     {looksLoading?<ActivityIndicator style={{marginTop:20}} color="#8050B5"/>:myLooks.length===0?
-     <View style={s.looksEmpty}><Text style={s.emptyIcon}></Text><Text style={s.emptyText}>Henüz kayıtlı denemen yok</Text></View>:
+     <View style={s.looksEmpty}><Text style={s.emptyIcon}></Text><Text style={s.emptyText}>{localize("Henüz kayıtlı denemen yok", "No saved try-ons yet")}</Text></View>:
      <View style={s.lookGrid}>{myLooks.map(item=><TouchableOpacity key={item.id} style={s.lookTile} onPress={()=>setSelectedLook(item)}>
       <Image style={s.lookThumb} source={{uri:item.url}} resizeMode="cover"/>
       <Text style={s.lookDate}>{new Date(item.createdAt).toLocaleDateString(localize('tr-TR','en-US'))}</Text>
