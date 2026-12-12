@@ -78,7 +78,7 @@ export default function PrizmaBeautyV2({userId,onOpen,onBeautyCategory}:Props){
      </ScrollView>
      <View style={s.dots}>{preview.slice(0,4).map((p,i)=><View key={p.id} style={[s.dot,i===Math.min(activeProduct,3)&&s.dotSelected]}/>)}</View>
    </>:<TouchableOpacity style={s.empty} onPress={()=>choose('skin')}>
-     <Text style={s.emptyHeading}>Senin için ürünler keşfedelim.</Text>
+     <Text style={s.emptyHeading}>{localize("Senin için ürünler keşfedelim.", "Let’s find products for you.")}</Text>
      <Text style={s.emptySub}>{localize("Henüz kayıtlı ürün yok. PRİZMA AI ile kişisel öneriler al.", "No saved products yet. Get personalized suggestions from PRİZMA AI.")}</Text>
      <Text style={s.sectionLink}>{localize("Ürün Önerilerine Git ›", "Go to Product Recommendations ›")}</Text>
    </TouchableOpacity>}
@@ -89,7 +89,7 @@ export default function PrizmaBeautyV2({userId,onOpen,onBeautyCategory}:Props){
      <PrizmaLineIcon name="bag" size={28}/><View style={{flex:1}}><Text style={s.rowTitle}>{localize("Ürün Koleksiyonum", "My Product Collection")}</Text><Text style={s.rowSubtitle}>{localize("Kaydettiğin ve favorilediğin ürünler", "Your saved and favorite products")}</Text></View><Text style={s.arrow}>›</Text>
    </TouchableOpacity>
    <TouchableOpacity style={s.cta} onPress={()=>choose('skin')}><Text style={s.ctaText}>{localize("PRİZMA AI ile Danış", "Ask PRİZMA AI")}</Text></TouchableOpacity>
-   <Text style={s.disclaimer}>ⓘ AI hata yapabilir. Ürün içeriklerini ve kullanım talimatlarını kontrol et.</Text>
+   <Text style={s.disclaimer}>{localize("ⓘ AI hata yapabilir. Ürün içeriklerini ve kullanım talimatlarını kontrol et.", "ⓘ AI can make mistakes. Check product ingredients and directions.")}</Text>
  </View>;
 }
 const s=StyleSheet.create({
