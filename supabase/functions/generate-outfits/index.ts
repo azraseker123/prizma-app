@@ -116,6 +116,9 @@ Deno.serve(withLocalizedErrors(async (req) => {
     }
 
     const wardrobeSuggestions = () => {
+      if (body.require_contextual_outfits === true) {
+        return reply({ error: "İsteğine uygun kombin hazırlanamadı." }, 503);
+      }
       const english = body.language === "en";
       const itemsByCategory = new Map<string, Item[]>();
       for (const item of items) {
