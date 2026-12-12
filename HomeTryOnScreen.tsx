@@ -49,7 +49,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
  const reload=useCallback(async()=>{
   setLoading(true);
   try{setPerson(await readTryOnPhoto(userId));}
-  catch(e){setNotice({type:'error',title:'Fotoğraf yüklenemedi',message:e instanceof Error?e.message:'Tekrar dene.'});}
+  catch(e){setNotice({type:'error',title:'Fotoğraf yüklenemedi',message:e instanceof Error?e.message:localize("Tekrar dene.", "Try again.")});}
   finally{setLoading(false);}
  },[userId]);
  useEffect(()=>{void reload();},[reload]);
@@ -59,7 +59,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
    const {data,error}=await supabase.functions.invoke('virtual-tryon',{body:{language:getLanguage(),action:'gallery'}});
    if(error||data?.error)throw new Error(data?.error||error?.message||'Denemelerin yüklenemedi.');
    setMyLooks(Array.isArray(data?.items)?data.items:[]);
-  }catch(e){setNotice({type:'error',title:'Denemelerim açılamadı',message:e instanceof Error?e.message:'Tekrar deneyebilirsin.'});}
+  }catch(e){setNotice({type:'error',title:'Denemelerim açılamadı',message:e instanceof Error?e.message:localize("Tekrar deneyebilirsin.", "You can try again.")});}
   finally{setLooksLoading(false);}
  },[]);
  useEffect(()=>{void loadMyLooks();},[userId,loadMyLooks]);
@@ -70,7 +70,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
    if(error||data?.error)throw new Error(data?.error||error?.message||'Geçmiş yüklenemedi.');
    setUsageItems(Array.isArray(data?.items)?data.items:[]);
    setSupportIsAdmin(data?.isSupportAdmin===true);
-  }catch(e){setNotice({type:'error',title:'Kullanım geçmişi açılamadı',message:e instanceof Error?e.message:'Tekrar deneyebilirsin.'});}
+  }catch(e){setNotice({type:'error',title:'Kullanım geçmişi açılamadı',message:e instanceof Error?e.message:localize("Tekrar deneyebilirsin.", "You can try again.")});}
   finally{setHistoryLoading(false);}
  },[]);
  const loadSupportRecords=useCallback(async()=>{
@@ -83,7 +83,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
     throw new Error(description);
    }
    setSupportIsAdmin(true);setSupportRecords(Array.isArray(data?.items)?data.items:[]);
-  }catch(e){setNotice({type:'error',title:'Yönetici kayıtları açılamadı',message:e instanceof Error?e.message:'Tekrar deneyebilirsin.'});}
+  }catch(e){setNotice({type:'error',title:'Yönetici kayıtları açılamadı',message:e instanceof Error?e.message:localize("Tekrar deneyebilirsin.", "You can try again.")});}
   finally{setSupportLoading(false);}
  },[]);
  useEffect(()=>{void loadUsageHistory();},[userId,loadUsageHistory]);
@@ -101,7 +101,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
    setDeleteTarget(null);
    setNotice({type:'success',title:'Deneme silindi',message:'Görselin koleksiyonundan kaldırıldı.'});
    void loadUsageHistory();
-  }catch(e){setNotice({type:'error',title:'Deneme silinemedi',message:e instanceof Error?e.message:'Tekrar dene.'});}
+  }catch(e){setNotice({type:'error',title:'Deneme silinemedi',message:e instanceof Error?e.message:localize("Tekrar dene.", "Try again.")});}
   finally{setDeleting(false);}
  }
  const refreshTryOnAccess=useCallback(async()=>{
@@ -150,7 +150,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
   if(!recoveredCameraUri)return;
   let cancelled=false;
   prepareTryOnPhoto(recoveredCameraUri).then(photo=>{if(!cancelled){setPendingGarment(photo);setNotice({type:'info',title:'Kamera fotoğrafın geri alındı',message:'Çektiğin fotoğraf hazır. AI kontrol iznini açıp Fotoğrafı Kontrol Et seçeneğine basabilirsin.'});}})
-  .catch(e=>{if(!cancelled)setNotice({type:'error',title:'Kamera fotoğrafı açılamadı',message:e instanceof Error?e.message:'Galeriden seçebilirsin.'});})
+  .catch(e=>{if(!cancelled)setNotice({type:'error',title:'Kamera fotoğrafı açılamadı',message:e instanceof Error?e.message:localize("Galeriden seçebilirsin.", "You can choose a photo from your gallery.")});})
   .finally(()=>{if(!cancelled)onRecoveredCameraHandled?.();});
   return()=>{cancelled=true};
  },[recoveredCameraUri]);
@@ -174,7 +174,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
    const {data: saved} = await supabase.from('wardrobe_outfits').select('id,name,item_ids')
      .eq('user_id',userId).order('created_at',{ascending:false});
    setOutfits(saved ?? []);
-  }catch(e){setNotice({type:'error',title:'Gardırop açılamadı',message:e instanceof Error?e.message:'Tekrar deneyebilirsin.'});}
+  }catch(e){setNotice({type:'error',title:'Gardırop açılamadı',message:e instanceof Error?e.message:localize("Tekrar deneyebilirsin.", "You can try again.")});}
   finally{setLoadingWardrobe(false);}
  }
 
@@ -187,10 +187,10 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
    if(!picked)return;
    setPendingGarment(picked);
    await validateTryOnImage(picked,'garment');
-   setGarment({uri:picked.uri,base64:picked.base64,name:camera?'Yeni çektiğim kıyafet':'Galeriden seçtiğim kıyafet',source:camera?'camera':'gallery'});
+   setGarment({uri:picked.uri,base64:picked.base64,name:camera?localize("Yeni çektiğim kıyafet", "Garment photographed now"):localize("Galeriden seçtiğim kıyafet", "Garment from my gallery"),source:camera?'camera':'gallery'});
    setPendingGarment(null);
    setShowWardrobe(false);
-  }catch(e){setNotice({type:'error',title:'Fotoğraf işlenemedi',message:e instanceof Error?e.message:'Lütfen yeniden dene.'});}
+  }catch(e){setNotice({type:'error',title:'Fotoğraf işlenemedi',message:e instanceof Error?e.message:localize("Lütfen yeniden dene.", "Please try again.")});}
   finally{setBusy(false);}
  }
 
@@ -199,7 +199,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
   if(!consent){setNotice({type:'info',title:'AI kontrol izni',message:'Fotoğraf kontrolü için izin vermelisin.'});return;}
   setBusy(true);
   try{await validateTryOnImage(pendingGarment,'garment');setGarment({uri:pendingGarment.uri,base64:pendingGarment.base64,name:'Çektiğim kıyafet',source:'camera'});setPendingGarment(null);}
-  catch(e){setNotice({type:'error',title:'Fotoğraf kontrolü tamamlanamadı',message:e instanceof Error?e.message:'Aynı fotoğrafı yeniden deneyebilirsin.'});}
+  catch(e){setNotice({type:'error',title:'Fotoğraf kontrolü tamamlanamadı',message:e instanceof Error?e.message:localize("Aynı fotoğrafı yeniden deneyebilirsin.", "You can try again with the same photo.")});}
   finally{setBusy(false);}
  }
 
@@ -271,7 +271,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
      <Image source={{uri:person.url}} style={s.personPhoto} resizeMode="contain"/>:
      <TouchableOpacity style={s.emptyPerson} onPress={onManagePhoto}><Text style={s.emptyIcon}>◇</Text><Text style={s.emptyText}>{localize("Boydan fotoğrafını ekle →", "Add a full-body photo →")}</Text></TouchableOpacity>}
     <Text style={s.small}>{localize("Tek kişi, baştan ayağa göründüğün kıyafetli bir fotoğraf. AI uygunluk kontrolü yapılır.", "Use a clothed, full-body photo with one person. AI checks whether the photo is suitable.")}</Text>
-    <TouchableOpacity style={s.textAction} onPress={onManagePhoto}><Text style={s.link}>{person?localize("Fotoğrafımı düzenle / Arka planı kaldır", "Edit My Photo / Remove Background"):'Fotoğrafımı yükle'}</Text></TouchableOpacity>
+    <TouchableOpacity style={s.textAction} onPress={onManagePhoto}><Text style={s.link}>{person?localize("Fotoğrafımı düzenle / Arka planı kaldır", "Edit My Photo / Remove Background"):localize("Fotoğrafımı yükle", "Upload my photo")}</Text></TouchableOpacity>
    </View>
    <View style={s.card}>
     <Text style={s.cardTitle}>{localize("Denemek istediğim kıyafet", "Garment to Try On")}</Text>
@@ -389,7 +389,7 @@ export default function HomeTryOnScreen({userId,onBack,onManagePhoto,recoveredCa
        <View style={{flex:1}}>
         <Text style={s.usageMain}>#{x.id.slice(0,8).toUpperCase()} · {x.status}</Text>
         <Text style={s.usageMeta}>Hesap: {x.userId.slice(0,8)}… · {new Date(x.createdAt).toLocaleString(localize('tr-TR','en-US'))}</Text>
-        {x.history.map((h,i)=><Text key={i} style={s.usageMeta}>{new Date(h.time).toLocaleString(localize('tr-TR','en-US'))}: {h.historicalSnapshot?'Eski kaydın durumu':h.type} · {h.creditEffect==='released'?'Hak iade':h.creditEffect==='reserved'?'Hak ayrıldı':'Hak korundu'}</Text>)}
+        {x.history.map((h,i)=><Text key={i} style={s.usageMeta}>{new Date(h.time).toLocaleString(localize('tr-TR','en-US'))}: {h.historicalSnapshot?localize("Eski kaydın durumu", "Previous request status"):h.type} · {h.creditEffect==='released'?'Hak iade':h.creditEffect==='reserved'?localize("Hak ayrıldı", "Credit reserved"):'Hak korundu'}</Text>)}
        </View>
       </View>)}
     </View>}
