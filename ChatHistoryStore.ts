@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 
-export type ChatCategory = 'skin' | 'hair' | 'makeup';
+export type ChatCategory = 'skin' | 'hair' | 'makeup' | 'general';
 export type ChatProduct = { name: string; brand: string; reason: string; caution: string };
 export type ChatMessage = {
   id: number;
@@ -26,7 +26,7 @@ function parseMessages(value: unknown): ChatMessage[] {
     return typeof x.id === 'number' && Number.isFinite(x.id) &&
       (x.role === 'user' || x.role === 'assistant') &&
       typeof x.text === 'string' &&
-      ['skin', 'hair', 'makeup'].includes(String(x.category));
+      ['skin', 'hair', 'makeup', 'general'].includes(String(x.category));
   });
 }
 
