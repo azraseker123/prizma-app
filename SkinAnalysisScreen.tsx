@@ -49,7 +49,7 @@ export default function SkinAnalysisScreen({ userId }: Props) {
       setSensitivity(saved.skin_sensitivity || '');
     } catch {
       setLoadError(true);
-      setMessage('Profil yüklenemedi. Tekrar deneyebilirsin.');
+      setMessage(localize("Profil yüklenemedi. Tekrar deneyebilirsin.", "Could not load your profile. Try again."));
     } finally {
       setLoading(false);
     }
@@ -102,7 +102,7 @@ export default function SkinAnalysisScreen({ userId }: Props) {
       setAnswers(updated);
       setMessage('✓ Cilt profilin kaydedildi!');
     } catch {
-      setMessage('Kaydedilemedi. İnternet bağlantını kontrol et.');
+      setMessage(localize("Kaydedilemedi. İnternet bağlantını kontrol et.", "Could not save. Check your connection."));
     } finally {
       setSaving(false);
     }
@@ -124,9 +124,7 @@ export default function SkinAnalysisScreen({ userId }: Props) {
     >
       <Text style={styles.eyebrow}>PRİZMA BEAUTY </Text>
       <Text style={styles.title}>{localize("Cilt Profilim", "My Skin Profile")}</Text>
-      <Text style={styles.description}>
-        Cilt tipini ve hassasiyetini istediğin zaman güncelleyebilirsin.
-      </Text>
+      <Text style={styles.description}>{localize("Cilt tipini ve hassasiyetini istediğin zaman güncelleyebilirsin.", "You can update your skin type and sensitivity at any time.")}</Text>
 
       {loadError ? (
         <TouchableOpacity style={styles.saveButton} onPress={loadProfile}>
@@ -164,17 +162,13 @@ export default function SkinAnalysisScreen({ userId }: Props) {
               style={styles.guideButton}
               onPress={() => setShowGuide(true)}
             >
-              <Text style={styles.guideButtonText}>
-                 Cilt tipimi nasıl öğrenirim?
-              </Text>
+              <Text style={styles.guideButtonText}>{localize("Cilt tipimi nasıl öğrenirim?", "How do I find my skin type?")}</Text>
             </TouchableOpacity>
           </View>
 
           <View style={styles.card}>
             <Text style={styles.question}>{localize("Cildin hassas mı?", "Is your skin sensitive?")}</Text>
-            <Text style={styles.hint}>
-              Cildin kolayca kızarıyor, yanıyor veya tahriş oluyor mu?
-            </Text>
+            <Text style={styles.hint}>{localize("Cildin kolayca kızarıyor, yanıyor veya tahriş oluyor mu?", "Does your skin easily become red, sting or feel irritated?")}</Text>
             {sensitivities.map(value => (
               <TouchableOpacity
                 key={value}
@@ -190,8 +184,8 @@ export default function SkinAnalysisScreen({ userId }: Props) {
                 <Text style={styles.optionText}>
                   {sensitivity === value ? '✓  ' : '○  '}
                   {value === 'Evet' ? 'Evet, hassas' :
-                   value === 'Hayır' ? 'Hayır, hassas değil' :
-                   'Emin değilim'}
+                   value === 'Hayır' ? localize("Hayır, hassas değil", "No, it isn't sensitive") :
+                   localize("Emin değilim", "I'm not sure")}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -216,13 +210,11 @@ export default function SkinAnalysisScreen({ userId }: Props) {
           <Text style={styles.question}>{localize("Kişisel Ürün Önerileri", "Personalized Product Recommendations")}</Text>
           <Text style={styles.hint}>
             {skinType && skinType !== 'Emin değilim'
-              ? 'Cilt tipin belirlendi. Ürün önerileri, profilin kaydedildikten ve güvenlik kontrolleri tamamlandıktan sonra kullanılabilir.'
-              : 'Kişiselleştirilmiş ürün önerileri için önce cilt tipini belirlemelisin. Emin değilsen cilt tipi rehberini inceleyebilirsin.'}
+              ? localize("Cilt tipin belirlendi. Ürün önerileri, profilin kaydedildikten ve güvenlik kontrolleri tamamlandıktan sonra kullanılabilir.", "Your skin type is set. Product recommendations become available once you save your profile and the safety checks are complete.")
+              : localize("Kişiselleştirilmiş ürün önerileri için önce cilt tipini belirlemelisin. Emin değilsen cilt tipi rehberini inceleyebilirsin.", "Set your skin type to get personalized recommendations. If you're unsure, check the skin type guide.")}
           </Text>
           <Text style={styles.hint}>
-            PRİZMA önerileri yapay zekâ tarafından oluşturulabilir ve hata içerebilir.
-            Bir ürünün cilt tipine uygun görünmesi, alerji veya tahrişe neden
-            olmayacağını garanti etmez. Öneriler tıbbi tanı veya tedavi değildir.
+            {localize("PRİZMA önerileri yapay zekâ tarafından oluşturulabilir ve hata içerebilir. Bir ürünün cilt tipine uygun görünmesi, alerji veya tahrişe neden olmayacağını garanti etmez. Öneriler tıbbi tanı veya tedavi değildir.", "PRİZMA recommendations may be AI-generated and may contain errors. Even a product suited to your skin type can cause an allergy or irritation. Recommendations do not constitute medical diagnosis or treatment.")}
           </Text>
         </View>
       )}
