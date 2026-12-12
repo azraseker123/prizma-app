@@ -387,7 +387,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
                 <View style={{flex:1}}><Text style={styles.lookupCandidateTitle}>{item.brand}</Text>
                   <Text style={styles.lookupCandidateSub} numberOfLines={2}>{item.name}</Text>
                   <Text style={styles.lookupCredit}>Open Beauty Facts · CC BY-SA 3.0</Text>
-                  <Text style={styles.lookupSelect}>Bu Görseli Kullan ›</Text></View>
+                  <Text style={styles.lookupSelect}>{localize("Bu Görseli Kullan ›", "Use This Image ›")}</Text></View>
               </TouchableOpacity>)}
             </ScrollView>
             <Text style={styles.lookupTerms}>{localize("Kaynağı ve lisansı ürün detayında gösterilir. Görseldeki marka ambalajına ilişkin başka haklar bulunabilir.", "The product details show the source and license. Separate rights may apply to the branded packaging shown.")}</Text>
@@ -535,7 +535,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
             <View key={product.id} style={styles.productCard}>
               <View style={styles.cardTop}>
                 <Text style={styles.ownedBadge}>{product.status==='owned'?localize("✓ Sahip", "✓ Owned"):localize("♡ İstek", "♡ Wishlist")}</Text>
-                <TouchableOpacity onPress={()=>setDetailProduct(product)} accessibilityLabel="Ürün detaylarını aç"><Text style={styles.cardHeart}>♡</Text></TouchableOpacity>
+                <TouchableOpacity onPress={()=>setDetailProduct(product)} accessibilityLabel={localize("Ürün detaylarını aç", "Open product details")}><Text style={styles.cardHeart}>♡</Text></TouchableOpacity>
               </View>
               <TouchableOpacity style={styles.productImageArea} onPress={()=>setDetailProduct(product)}>
                 {photoUrls[product.id]?<Image source={{uri:photoUrls[product.id]}} style={styles.productPhoto} resizeMode="contain"/>:
