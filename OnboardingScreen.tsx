@@ -587,8 +587,7 @@ export default function OnboardingScreen({
             </TouchableOpacity>
 
             <Text style={styles.note}>
-              Emin değilsen bu soruyu atlayabilirsin.
-              Daha sonra Cilt Profilim bölümünden tamamlayabilirsin.
+              {localize("Emin değilsen bu soruyu atlayabilirsin. Daha sonra Cilt Profilim bölümünden tamamlayabilirsin.", "You can skip this if you are unsure and update it later in My Skin Profile.")}
             </Text>
           </>
         )}
@@ -598,7 +597,7 @@ export default function OnboardingScreen({
             style={styles.guideLink}
             onPress={() => setUndertoneGuideOpen(true)}
             accessibilityRole="button"
-            accessibilityLabel="Cilt alt tonumu nasıl öğrenirim?"
+            accessibilityLabel={localize("Cilt alt tonumu nasıl öğrenirim?", "How do I find my undertone?")}
           >
             <Text style={styles.guideLinkText}>{localize("ⓘ  Cilt alt tonumu nasıl öğrenirim?  ›", "ⓘ How do I find my undertone? ›")}</Text>
           </TouchableOpacity>
