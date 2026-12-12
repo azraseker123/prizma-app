@@ -386,7 +386,7 @@ export default function ShoppingDecisionScreen({
         ürünü kendi kategorisine göre değerlendirsin.
       </Text>
 
-      <Text style={styles.label}>Hangi ürün grubunu değerlendiriyoruz?</Text>
+      <Text style={styles.label}>{localize("Hangi ürün grubunu değerlendiriyoruz?", "Which product category are we reviewing?")}</Text>
       <View style={styles.categoryRow}>
         {categoryOptions.map(option => (
           <TouchableOpacity
@@ -414,7 +414,7 @@ export default function ShoppingDecisionScreen({
           <View style={styles.placeholder}>
             <Text style={styles.uploadIcon}>◇</Text>
             <Text style={styles.uploadTitle}>{localize("Ürün fotoğrafı yükle", "Upload product photo")}</Text>
-            <Text style={styles.small}>Galerinden bir fotoğraf seç</Text>
+            <Text style={styles.small}>{localize("Galerinden bir fotoğraf seç", "Choose a photo from your gallery")}</Text>
           </View>
         )}
       </TouchableOpacity>
@@ -452,7 +452,7 @@ export default function ShoppingDecisionScreen({
         onChangeText={v => { setBudget(v); setResult(null); }}
       />
 
-      <Text style={styles.label}>Ek bilgi (isteğe bağlı)</Text>
+      <Text style={styles.label}>{localize("Ek bilgi (isteğe bağlı)", "Additional details (optional)")}</Text>
       <TextInput
         style={[styles.input, styles.multiline]}
         placeholder={category === 'clothing' ? "Örn. Günlük kombinlerimde kullanmak istiyorum." : "Örn. Nasıl kullanacağım, elimde benzeri var mı?"}
@@ -521,10 +521,10 @@ export default function ShoppingDecisionScreen({
             {result.knownFacts?.length ? result.knownFacts.map((fact, i) => (
               <Text key={'fact-' + i} style={styles.evidenceText}>• {fact}</Text>
             )) : <Text style={styles.evidenceText}>{localize("Fotoğrafta görülenler ve girdiğin fiyat/bütçe bilgileri dışında doğrulanmış ürün bilgisi yok.", "The only verified details are what is visible in the photo and the price and budget you entered.")}</Text>}
-            <Text style={[styles.evidenceTitle, styles.verifyTitle]}>? Doğrulanması gerekenler</Text>
+            <Text style={[styles.evidenceTitle, styles.verifyTitle]}>{localize("? Doğrulanması gerekenler", "? What to Verify")}</Text>
             {result.toVerify?.length ? result.toVerify.map((fact, i) => (
               <Text key={'verify-' + i} style={styles.evidenceText}>• {fact}</Text>
-            )) : <Text style={styles.evidenceText}>Ürünün tam adı, formülü ve varsa SPF değeri gibi özellikler ambalajdan veya resmi ürün bilgisinden kontrol edilmeli.</Text>}
+            )) : <Text style={styles.evidenceText}>{localize("Ürünün tam adı, formülü ve varsa SPF değeri gibi özellikler ambalajdan veya resmi ürün bilgisinden kontrol edilmeli.", "Check the packaging or official product information for the full name, formula, and SPF if applicable.")}</Text>}
           </View>
 
           {result.sections && (
@@ -573,7 +573,7 @@ export default function ShoppingDecisionScreen({
 
           {category === 'clothing' && (
           <>
-          <Text style={styles.resultHeading}>Gardırobundan parçalar</Text>
+          <Text style={styles.resultHeading}>{localize("Gardırobundan parçalar", "Items from Your Wardrobe")}</Text>
 
           {matchedWardrobe().length ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -648,7 +648,7 @@ export default function ShoppingDecisionScreen({
             disabled={!message.trim() || chatLoading}
             onPress={sendMessage}
           >
-            <Text style={styles.buttonText}>PRİZMA'YA GÖNDER </Text>
+            <Text style={styles.buttonText}>{localize("PRİZMA'YA GÖNDER", "SEND TO PRİZMA")}</Text>
           </TouchableOpacity>
         </View>
       )}
