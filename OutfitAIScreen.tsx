@@ -166,7 +166,7 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
       setNotice({
         type: 'error',
         title: 'Tercihin kaydedilemedi',
-        message: error instanceof Error ? error.message : 'Lütfen tekrar dene.',
+        message: error instanceof Error ? error.message : localize("Lütfen tekrar dene.", "Please try again."),
       });
     } finally {
       setFeedbackLoading(null);
@@ -200,7 +200,7 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
         title: 'Kombin kaydedilemedi',
         message: error instanceof Error
           ? error.message
-          : 'Bir hata oluştu.',
+          : localize("Bir hata oluştu.", "Something went wrong."),
       });
     } finally {
       setSavingOutfit(null);
@@ -249,7 +249,7 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
       setNotice({
         type: 'error',
         title: 'AI kombin oluşturulamadı',
-        message: error instanceof Error ? error.message : 'Bir hata oluştu.',
+        message: error instanceof Error ? error.message : localize("Bir hata oluştu.", "Something went wrong."),
       });
     } finally {
       setGenerating(false);
@@ -399,7 +399,7 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
                 <View style={styles.preferenceRow}>
                   <TouchableOpacity
                     accessibilityRole="button"
-                    accessibilityLabel="Bu kombini beğendim"
+                    accessibilityLabel={localize("Bu kombini beğendim", "I like this outfit")}
                     accessibilityState={{ selected: feedback[outfitKey(outfit.item_ids)] === 'liked' }}
                     disabled={feedbackLoading !== null}
                     onPress={() => void rateOutfit(index, 'liked')}
@@ -415,7 +415,7 @@ export default function OutfitAIScreen({ userId, onSaved }: Props) {
                   </TouchableOpacity>
                   <TouchableOpacity
                     accessibilityRole="button"
-                    accessibilityLabel="Bu kombin bana göre değil"
+                    accessibilityLabel={localize("Bu kombin bana göre değil", "This outfit isn't for me")}
                     accessibilityState={{ selected: feedback[outfitKey(outfit.item_ids)] === 'disliked' }}
                     disabled={feedbackLoading !== null}
                     onPress={() => void rateOutfit(index, 'disliked')}
