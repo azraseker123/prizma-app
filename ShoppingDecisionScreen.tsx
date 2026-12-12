@@ -24,12 +24,12 @@ const questions: { key: QuestionKey; label: (category: ShoppingCategory) => stri
     { label: 'Nadiren', value: 'rarely' }, { label: 'Henüz bilmiyorum', value: 'unknown' },
   ] },
   { key: 'fit', label: category => category === 'clothing'
-    ? 'Gardırobunla uyumu nasıl?' : 'Mevcut güzellik ürünlerinle ve kullanım alışkanlıklarınla uyumu nasıl?', choices: [
+    ? localize("Gardırobunla uyumu nasıl?", "How well does it fit your wardrobe?") : localize("Mevcut güzellik ürünlerinle ve kullanım alışkanlıklarınla uyumu nasıl?", "How well does it fit the products and routine you already use?"), choices: [
     { label: 'Uyumlu', value: 'good' }, { label: 'Kısmen uyumlu', value: 'partial' },
     { label: 'Uyumsuz', value: 'poor' }, { label: 'Emin değilim', value: 'unknown' },
   ] },
   { key: 'similar', label: category => category === 'clothing'
-    ? 'Zaten benzer bir kıyafetin var mı?' : 'Zaten aynı işlevi gören bir ürünün var mı?', choices: [
+    ? localize("Zaten benzer bir kıyafetin var mı?", "Do you already own something similar?") : localize("Zaten aynı işlevi gören bir ürünün var mı?", "Do you already own a product that does the same thing?"), choices: [
     { label: 'Evet, var', value: 'yes' }, { label: 'Hayır, yok', value: 'no' },
     { label: 'Emin değilim', value: 'unknown' },
   ] },
@@ -260,7 +260,7 @@ export default function ShoppingDecisionScreen({
       const asset = picked.assets[0];
 
       if (!asset.base64) {
-        showNotice('error', 'Fotoğraf okunamadı', 'Lütfen başka bir fotoğraf dene.');
+        showNotice('error', localize("Fotoğraf okunamadı", "Could not read the photo"), localize("Lütfen başka bir fotoğraf dene.", "Try another photo."));
         return;
       }
 
@@ -270,13 +270,13 @@ export default function ShoppingDecisionScreen({
       setMessages([]);
       setMessage('');
     } catch (e: any) {
-      showNotice('error', 'Fotoğraf hatası', e.message || 'İşlem başarısız.');
+      showNotice('error', localize("Fotoğraf hatası", "Photo error"), e.message || 'İşlem başarısız.');
     }
   }
 
   async function analyze() {
     if (!base64) {
-      showNotice('info', 'Fotoğraf gerekli', 'Önce ürün fotoğrafını yükle.');
+      showNotice('info', localize("Fotoğraf gerekli", "Photo required"), localize("Önce ürün fotoğrafını yükle.", "Upload a product photo first."));
       return;
     }
 
@@ -285,16 +285,16 @@ export default function ShoppingDecisionScreen({
 
     if (!Number.isFinite(p) || p <= 0 ||
         !Number.isFinite(b) || b <= 0) {
-      showNotice('info', 'Bilgi eksik', 'Geçerli fiyat ve bütçe gir.');
+      showNotice('info', 'Bilgi eksik', localize("Geçerli fiyat ve bütçe gir.", "Enter a valid price and budget."));
       return;
     }
 
     if (!userId) {
-      showNotice('error', 'Oturum gerekli', 'Lütfen tekrar giriş yap.');
+      showNotice('error', 'Oturum gerekli', localize("Lütfen tekrar giriş yap.", "Please sign in again."));
       return;
     }
     if (!questionKeys.every(key => Boolean(answers[key]))) {
-      showNotice('info', '5 kısa soru', 'Daha doğru değerlendirebilmek için önce beş soruyu cevapla.');
+      showNotice('info', localize("5 kısa soru", "5 quick questions"), localize("Daha doğru değerlendirebilmek için önce beş soruyu cevapla.", "Answer five questions first for a better assessment."));
       return;
     }
 
@@ -382,8 +382,7 @@ export default function ShoppingDecisionScreen({
       <Text style={styles.eyebrow}>PRİZMA  SMART SHOPPING</Text>
       <Text style={styles.title}>{localize("Almaya değer mi?", "Is It Worth Buying?")}</Text>
       <Text style={styles.subtitle}>
-        Kıyafet, cilt, saç veya makyaj ürünü seç. PRİZMA,
-        ürünü kendi kategorisine göre değerlendirsin.
+        {localize("Kıyafet, cilt, saç veya makyaj ürünü seç. PRİZMA, ürünü kendi kategorisine göre değerlendirsin.", "Choose a fashion, skincare, haircare or makeup product. PRİZMA will evaluate it by category.")}
       </Text>
 
       <Text style={styles.label}>{localize("Hangi ürün grubunu değerlendiriyoruz?", "Which product category are we reviewing?")}</Text>
@@ -437,7 +436,7 @@ export default function ShoppingDecisionScreen({
       <Text style={styles.label}>{localize("Ürünün fiyatı (₺)", "Product price (₺)")}</Text>
       <TextInput
         style={styles.input}
-        placeholder="Örn. 1500"
+        placeholder={localize("Örn. 1500", "e.g. 1500")}
         keyboardType="decimal-pad"
         value={price}
         onChangeText={v => { setPrice(v); setResult(null); }}
@@ -446,7 +445,7 @@ export default function ShoppingDecisionScreen({
       <Text style={styles.label}>{localize("Bu alışveriş için bütçen (₺)", "Your budget (₺)")}</Text>
       <TextInput
         style={styles.input}
-        placeholder="Örn. 2000"
+        placeholder={localize("Örn. 2000", "e.g. 2000")}
         keyboardType="decimal-pad"
         value={budget}
         onChangeText={v => { setBudget(v); setResult(null); }}
@@ -455,7 +454,7 @@ export default function ShoppingDecisionScreen({
       <Text style={styles.label}>{localize("Ek bilgi (isteğe bağlı)", "Additional details (optional)")}</Text>
       <TextInput
         style={[styles.input, styles.multiline]}
-        placeholder={category === 'clothing' ? "Örn. Günlük kombinlerimde kullanmak istiyorum." : "Örn. Nasıl kullanacağım, elimde benzeri var mı?"}
+        placeholder={category === 'clothing' ? localize("Örn. Günlük kombinlerimde kullanmak istiyorum.", "e.g. I want to wear it in my everyday outfits.") : localize("Örn. Nasıl kullanacağım, elimde benzeri var mı?", "e.g. How would I use it, and do I own anything similar?")}
         multiline
         value={note}
         onChangeText={v => { setNote(v); setResult(null); }}
@@ -490,11 +489,11 @@ export default function ShoppingDecisionScreen({
       </View>
 
       <View style={styles.info}>
-        <Text style={styles.infoTitle}>{category === 'clothing' ? ' Gardırop bağlantısı' : ' Güzellik Koleksiyonum bağlantısı'}</Text>
+        <Text style={styles.infoTitle}>{category === 'clothing' ? localize("Gardırop bağlantısı", "Connect wardrobe") : localize("Güzellik Koleksiyonum bağlantısı", "Connect beauty collection")}</Text>
         <Text style={styles.infoText}>
           {category === 'clothing'
-            ? 'PRİZMA, kayıtlı kıyafetlerinin metin bilgilerini karşılaştırmaya dahil eder. Gardırop fotoğrafları gönderilmez.'
-            : 'PRİZMA, güzellik koleksiyonundaki ilgili ürünlerin adlarını ve markalarını karşılaştırır. İçerikler bilinmiyorsa tahmin etmez.'}
+            ? localize("PRİZMA, kayıtlı kıyafetlerinin metin bilgilerini karşılaştırmaya dahil eder. Gardırop fotoğrafları gönderilmez.", "PRİZMA uses text details about saved garments for the comparison. Wardrobe photos are withheld.")
+            : localize("PRİZMA, güzellik koleksiyonundaki ilgili ürünlerin adlarını ve markalarını karşılaştırır. İçerikler bilinmiyorsa tahmin etmez.", "PRİZMA compares the names and brands of relevant products in your collection. It only uses known ingredient information.")}
         </Text>
       </View>
 
@@ -506,7 +505,7 @@ export default function ShoppingDecisionScreen({
         {loading ? (
           <ActivityIndicator color="#fff" />
         ) : (
-          <Text style={styles.buttonText}> PRİZMA AI İLE ANALİZ ET</Text>
+          <Text style={styles.buttonText}>{localize("PRİZMA AI İLE ANALİZ ET", "ANALYZE WITH PRİZMA AI")}</Text>
         )}
       </TouchableOpacity>
 
@@ -529,13 +528,11 @@ export default function ShoppingDecisionScreen({
 
           {result.sections && (
             <View style={styles.analysisSections}>
-              <Text style={styles.resultHeading}>
-                 Detaylı Ürün Değerlendirmesi
-              </Text>
+              <Text style={styles.resultHeading}>{localize("Detaylı Ürün Değerlendirmesi", "Detailed Product Review")}</Text>
               {([
-                ['', category === 'clothing' ? 'PRİZMA İmzan ile Uyumu' : 'İhtiyaçlarınla Uyumu', result.sections.signatureFit],
-                ['◈', category === 'clothing' ? 'Dolap Uyumu' : 'Ürün Uygunluğu', result.sections.wardrobeFit],
-                ['◇', category === 'clothing' ? 'Benzer Ürün Kontrolü' : 'Koleksiyonunda Benzeri Var mı?', result.sections.similarItems],
+                ['', category === 'clothing' ? localize("PRİZMA İmzan ile Uyumu", "Fit with Your PRİZMA Signature") : localize("İhtiyaçlarınla Uyumu", "Fit with Your Needs"), result.sections.signatureFit],
+                ['◈', category === 'clothing' ? 'Dolap Uyumu' : localize("Ürün Uygunluğu", "Product Suitability"), result.sections.wardrobeFit],
+                ['◇', category === 'clothing' ? localize("Benzer Ürün Kontrolü", "Check for Similar Products") : localize("Koleksiyonunda Benzeri Var mı?", "Anything Similar in Your Collection?"), result.sections.similarItems],
                 ['◎', 'İhtiyaç Analizi', result.sections.needAnalysis],
                 ['₺', 'Fiyat Değerlendirmesi', result.sections.priceAnalysis],
                 ['◷', 'Kullanım Potansiyeli', result.sections.usagePotential],
@@ -592,19 +589,17 @@ export default function ShoppingDecisionScreen({
             </ScrollView>
           ) : (
             <Text style={styles.detail}>
-              Öneride adı geçen kayıtlı kıyafet bulunamadı.
-              Gardırobundaki parçaları AI ile eşleştirmeyi
-              geliştirmeye devam edeceğiz.
+              {localize("Öneride adı geçen kayıtlı kıyafet bulunamadı. Gardırobundaki parçaları AI ile eşleştirmeyi geliştirmeye devam edeceğiz.", "The suggested garment could not be found in your wardrobe.")}
             </Text>
           )}
           </>
           )}
 
-          <Text style={styles.resultHeading}>PRİZMA'ya sor </Text>
+          <Text style={styles.resultHeading}>{localize("PRİZMA'ya sor", "Ask PRİZMA")}</Text>
           <Text style={styles.chatHint}>
             {category === 'clothing'
-              ? 'Kombinleri değiştirebilir, farklı seçenekler sorabilir veya kararı tartışabilirsin.'
-              : 'İçerik, kullanım, alternatif ürünler veya fiyat konusunda sorular sorabilirsin.'}
+              ? localize("Kombinleri değiştirebilir, farklı seçenekler sorabilir veya kararı tartışabilirsin.", "Adjust the outfits, ask for alternatives or discuss your decision.")
+              : localize("İçerik, kullanım, alternatif ürünler veya fiyat konusunda sorular sorabilirsin.", "Ask about ingredients, usage, alternatives or price.")}
           </Text>
 
           {messages.map((m, i) => (
@@ -633,7 +628,7 @@ export default function ShoppingDecisionScreen({
 
           <TextInput
             style={styles.chatInput}
-            placeholder={category === 'clothing' ? "Örn. Siyah etekle nasıl kombinlerim?" : "Örn. Bu ürünün avantajları neler?"}
+            placeholder={category === 'clothing' ? localize("Örn. Siyah etekle nasıl kombinlerim?", "e.g. How would I style it with a black skirt?") : localize("Örn. Bu ürünün avantajları neler?", "e.g. What are the benefits of this product?")}
             placeholderTextColor="#958BA2"
             multiline
             value={message}
@@ -653,9 +648,7 @@ export default function ShoppingDecisionScreen({
         </View>
       )}
 
-      <Text style={styles.footer}>
-        PRİZMA  Daha bilinçli alışveriş
-      </Text>
+      <Text style={styles.footer}>{localize("PRİZMA  Daha bilinçli alışveriş", "PRİZMA · Shop more thoughtfully")}</Text>
     </ScrollView>
     </>
   );
