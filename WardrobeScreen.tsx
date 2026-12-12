@@ -1832,7 +1832,7 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
           />
 
           <Text style={styles.loadingText}>
-            Gardırobun hazırlanıyor...
+            {localize("Gardırobun hazırlanıyor…", "Preparing your wardrobe…")}
           </Text>
         </View>
       ) : items.length === 0 ? (
