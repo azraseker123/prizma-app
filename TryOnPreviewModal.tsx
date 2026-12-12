@@ -25,7 +25,7 @@ export default function TryOnPreviewModal({ visible, userId, item, onClose, onSe
     readTryOnPhoto(userId).then((value) => {
       if (!cancelled) setPerson(value);
     }).catch((e) => {
-      if (!cancelled) setError(e instanceof Error ? e.message : 'Fotoğraf açılamadı.');
+      if (!cancelled) setError(e instanceof Error ? e.message : localize("Fotoğraf açılamadı.", "Could not open the photo."));
     }).finally(() => {
       if (!cancelled) setLoading(false);
     });
@@ -49,7 +49,7 @@ export default function TryOnPreviewModal({ visible, userId, item, onClose, onSe
               <View style={s.pictureWrap}>
                 {loading ? <ActivityIndicator color="#8559B6" /> :
                   person ? <Image source={{ uri: person.url }} style={s.picture} resizeMode="contain" /> :
-                  <Text style={s.placeholder}>{error ? 'Fotoğraf açılamadı.' : 'Henüz fotoğrafın yok'}</Text>}
+                  <Text style={s.placeholder}>{error ? localize("Fotoğraf açılamadı.", "Could not open the photo.") : localize("Henüz fotoğrafın yok", "You haven't added a photo yet")}</Text>}
               </View>
             </View>
             <View style={s.pictureCard}>
