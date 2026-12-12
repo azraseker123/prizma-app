@@ -40,7 +40,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
     let active=true;
     void prepareBeautyPhotoFromUri(recoveredCameraUri).then(result=>{
       if(active){setPhoto(result);setEditingSteps(true);setFeedback('Kamera fotoğrafın geri yüklendi.');}
-    }).catch(error=>{if(active)setFeedback(error instanceof Error?error.message:'Kamera fotoğrafı kurtarılamadı.');})
+    }).catch(error=>{if(active)setFeedback(error instanceof Error?error.message:localize("Kamera fotoğrafı kurtarılamadı.", "Could not recover the camera photo."));})
       .finally(()=>{if(active)onRecoveredCameraHandled?.();});
     return()=>{active=false;};
   },[recoveredCameraUri]);
@@ -101,7 +101,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
       setPhoto(result);
       setFeedback('✓ Arka plan kaldırıldı. Kaydet ile saklayabilirsin.');
     } catch (error) {
-      setFeedback(error instanceof Error ? error.message : 'Arka plan kaldırılamadı.');
+      setFeedback(error instanceof Error ? error.message : localize("Arka plan kaldırılamadı.", "Could not remove the background."));
     } finally { setPhotoBusy(false);setBackgroundRemoving(false); }
   };
 
@@ -109,7 +109,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
     if(busy||photoBusy)return;
     setPhotoBusy(true);setFeedback('');
     try{const result=source==='gallery'?await selectBeautyPhoto():await captureBeautyPhoto();if(result)setEditingPhoto(result);}
-    catch(error){setFeedback(error instanceof Error?error.message:'Fotoğraf seçilemedi.');}
+    catch(error){setFeedback(error instanceof Error?error.message:localize("Fotoğraf seçilemedi.", "Could not select the photo."));}
     finally{setPhotoBusy(false);}
   };
   const clearEditedImage=async()=>{
@@ -134,14 +134,14 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
       if(current?.imagePath&&current.imagePath!==newPath)void deleteBeautyPhoto(current.imagePath).catch(()=>{});
       setEditingImageId(null);setEditingPhoto(null);await refresh();
       setFeedback('Ürün fotoğrafı güncellendi.');
-    }catch(error){if(newPath)void deleteBeautyPhoto(newPath).catch(()=>{});setFeedback(error instanceof Error?error.message:'Fotoğraf kaydedilemedi.');}
+    }catch(error){if(newPath)void deleteBeautyPhoto(newPath).catch(()=>{});setFeedback(error instanceof Error?error.message:localize("Fotoğraf kaydedilemedi.", "Could not save the photo."));}
     finally{setBusy(false);}
   };
   const removeEditedBackground=async()=>{
     if(!editingPhoto||photoBusy||busy)return;
     setPhotoBusy(true);setBackgroundRemoving(true);setFeedback(localize("Arka plan kaldırılıyor...", "Removing background..."));
     try{const result=await removeBeautyBackground(editingPhoto);setEditingPhoto(result);setFeedback('✓ Arka plan kaldırıldı.');}
-    catch(error){setFeedback(error instanceof Error?error.message:'Arka plan kaldırma başarısız.');}
+    catch(error){setFeedback(error instanceof Error?error.message:localize("Arka plan kaldırma başarısız.", "Could not remove the background."));}
     finally{setPhotoBusy(false);setBackgroundRemoving(false);}
   };
 
@@ -187,7 +187,7 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
       const suggestions=(Array.isArray(data?.suggestions)?data.suggestions:[])
         .filter((x:any)=>x&&typeof x.title==='string'&&typeof x.reason==='string')
         .slice(0,3).map((x:{title:string;reason:string})=>({title:x.title.slice(0,100),reason:x.reason.slice(0,250)}));
-      setReview({summary:typeof data?.summary==='string'?data.summary:'Rutinin değerlendirildi.',suggestions});
+      setReview({summary:typeof data?.summary==='string'?data.summary:localize("Rutinin değerlendirildi.", "Your routine was reviewed."),suggestions});
     }catch(error){
       setFeedback(localize('Rutinini takip etmeye devam edebilirsin. Yeni bir değerlendirmeyi biraz sonra isteyebilirsin.', 'You can keep tracking your routine and request another review in a moment.'));
     }finally{setReviewBusy(false);}
@@ -254,12 +254,12 @@ export default function RoutineScreen({ userId, onAIRequest,recoveredCameraUri,o
       <View style={s2.stepList}>
         {visibleItems.map((item,index)=><View key={item.id} style={s2.editRow}>
           <View style={s2.sortButtons}>
-            <TouchableOpacity disabled={index===0||busy} onPress={()=>{void shiftStep(item.id,-1);}} accessibilityLabel="Yukarı taşı"><Text style={s2.sortArrow}>↑</Text></TouchableOpacity>
-            <TouchableOpacity disabled={index===visibleItems.length-1||busy} onPress={()=>{void shiftStep(item.id,1);}} accessibilityLabel="Aşağı taşı"><Text style={s2.sortArrow}>↓</Text></TouchableOpacity>
+            <TouchableOpacity disabled={index===0||busy} onPress={()=>{void shiftStep(item.id,-1);}} accessibilityLabel={localize("Yukarı taşı", "Move up")}><Text style={s2.sortArrow}>↑</Text></TouchableOpacity>
+            <TouchableOpacity disabled={index===visibleItems.length-1||busy} onPress={()=>{void shiftStep(item.id,1);}} accessibilityLabel={localize("Aşağı taşı", "Move down")}><Text style={s2.sortArrow}>↓</Text></TouchableOpacity>
           </View>
-          <TouchableOpacity onPress={()=>{setEditingImageId(item.id);setEditingPhoto(null);}} accessibilityLabel="Ürün fotoğrafını düzenle">{preview(item)}<Text style={s2.photoEditLabel}>{localize("Fotoğraf", "Photo")}</Text></TouchableOpacity>
+          <TouchableOpacity onPress={()=>{setEditingImageId(item.id);setEditingPhoto(null);}} accessibilityLabel={localize("Ürün fotoğrafını düzenle", "Edit product photo")}>{preview(item)}<Text style={s2.photoEditLabel}>{localize("Fotoğraf", "Photo")}</Text></TouchableOpacity>
           <TouchableOpacity style={{flex:1}} onPress={()=>{setRenameStepId(item.id);setRenameDraft(item.title);}}><Text style={s2.stepName} numberOfLines={2}>{item.title}</Text><Text style={s2.stepDetail}>{localize("Adını düzenle ›", "Edit Name ›")}</Text></TouchableOpacity>
-          <TouchableOpacity onPress={()=>{void remove(item.id);}} accessibilityLabel="Ürünü kaldır"><Text style={s2.removeIcon}>×</Text></TouchableOpacity>
+          <TouchableOpacity onPress={()=>{void remove(item.id);}} accessibilityLabel={localize("Ürünü kaldır", "Remove product")}><Text style={s2.removeIcon}>×</Text></TouchableOpacity>
         </View>)}
       </View>
       {editingImageId&&<View style={s2.editorBox}>
