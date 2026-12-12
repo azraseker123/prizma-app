@@ -106,8 +106,8 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
         const photo=await prepareBeautyPhotoFromUri(recoveredCameraUri);
         if(!alive)return;
         setSelectedPhoto(photo);setRemovePhoto(false);setFormOpen(true);
-        setMessage('Kamera fotoğrafın geri yüklendi. Ürünü kaydedebilirsin.');
-      }catch(error){if(alive)setMessage(error instanceof Error?error.message:'Kamera fotoğrafı geri yüklenemedi.');}
+        setMessage(localize("Kamera fotoğrafın geri yüklendi. Ürünü kaydedebilirsin.", "Your camera photo was restored. You can save the product."));
+      }catch(error){if(alive)setMessage(error instanceof Error?error.message:localize("Kamera fotoğrafı geri yüklenemedi.", "Could not restore the camera photo."));}
       finally{
         await AsyncStorage.removeItem('prizma-collection-camera-draft:'+userId).catch(()=>{});
         if(alive){setPhotoBusy(false);onRecoveredCameraHandled?.();}
@@ -129,7 +129,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
 
     if (error) {
       console.error('Beauty collection load:', error);
-      setMessage('Koleksiyon yüklenemedi. Tekrar deneyebilirsin.');
+      setMessage(localize("Koleksiyon yüklenemedi. Tekrar deneyebilirsin.", "Could not load your collection. Try again."));
     } else {
       const rows = (data || []) as Product[];
       setProducts(rows);
@@ -179,7 +179,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
       const photo = await selectBeautyPhoto();
       if (photo) { setSelectedPhoto(photo); setRemovePhoto(false); }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Fotoğraf seçilemedi.');
+      setMessage(error instanceof Error ? error.message : localize("Fotoğraf seçilemedi.", "Could not select the photo."));
     } finally { setPhotoBusy(false); }
   };
 
@@ -194,7 +194,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
       if (photo) { setSelectedPhoto(photo); setRemovePhoto(false); }
     } catch (error) {
       void AsyncStorage.removeItem('prizma-collection-camera-draft:'+userId).catch(()=>{});
-      setMessage(error instanceof Error ? error.message : 'Fotoğraf çekilemedi.');
+      setMessage(error instanceof Error ? error.message : localize("Fotoğraf çekilemedi.", "Could not take a photo."));
     } finally { setPhotoBusy(false); }
   };
 
@@ -208,16 +208,16 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
       const photo = await removeBeautyBackground(source);
       setSelectedPhoto(photo);
       setRemovePhoto(false);
-      setMessage('✓ Arka plan kaldırıldı. Kaydet ile saklayabilirsin.');
+      setMessage(localize("✓ Arka plan kaldırıldı. Kaydet ile saklayabilirsin.", "✓ Background removed. Tap Save to keep it."));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Arka plan kaldırılamadı.');
+      setMessage(error instanceof Error ? error.message : localize("Arka plan kaldırılamadı.", "Could not remove the background."));
     } finally { setPhotoBusy(false);setBackgroundRemoving(false); }
   };
 
   const saveProduct = async () => {
     const cleanName = name.trim();
-    if (!cleanName) { setMessage('Lütfen ürünün adını yaz.'); return; }
-    if (cleanName.length > 200) { setMessage('Ürün adı en fazla 200 karakter olabilir.'); return; }
+    if (!cleanName) { setMessage(localize("Lütfen ürünün adını yaz.", "Enter the product name.")); return; }
+    if (cleanName.length > 200) { setMessage(localize("Ürün adı en fazla 200 karakter olabilir.", "The product name can be up to 200 characters.")); return; }
     if (saving || photoBusy) return;
     setSaving(true);
     setMessage('');
@@ -249,7 +249,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
       await loadProducts();
     } catch (error) {
       if (uploadedPath) void deleteBeautyPhoto(uploadedPath).catch(() => {});
-      setMessage(error instanceof Error ? error.message : 'Ürün kaydedilemedi.');
+      setMessage(error instanceof Error ? error.message : localize("Ürün kaydedilemedi.", "Could not save the product."));
     } finally { setSaving(false); }
   };
 
@@ -271,7 +271,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
 
     if (error) {
       console.error('Beauty collection delete:', error);
-      setMessage('Ürün silinemedi. Lütfen tekrar dene.');
+      setMessage(localize("Ürün silinemedi. Lütfen tekrar dene.", "Could not delete the product. Try again."));
       setProductToDelete(null);
       return;
     }
@@ -316,8 +316,8 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
       if(error)throw error;
       setLookupProduct(null);setImageOptions([]);
       await loadProducts();
-      setMessage('Kaynak bilgili ürün fotoğrafı kaydedildi. Görseldeki ambalajın aynı ürün olduğundan emin ol.');
-    }catch(error){setLookupMessage(error instanceof Error?error.message:'Görsel kaydedilemedi.');}
+      setMessage(localize("Kaynak bilgili ürün fotoğrafı kaydedildi. Görseldeki ambalajın aynı ürün olduğundan emin ol.", "Product photo and source saved. Check that the packaging matches the product."));
+    }catch(error){setLookupMessage(error instanceof Error?error.message:localize("Görsel kaydedilemedi.", "Could not save the image."));}
     finally{setLookupLoading(false);}
   };
   const chooseRoutine = (product: Product) => {
@@ -341,7 +341,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
       );
       if (duplicate) {
         setRoutineSaved(old => [...old, key]);
-        setMessage('Bu ürün seçtiğin rutinde zaten var.');
+        setMessage(localize("Bu ürün seçtiğin rutinde zaten var.", "This product is already in the selected routine."));
         return;
       }
       await addRoutineItem(userId, {
@@ -354,7 +354,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
       setRoutineSaved(old => [...old, key]);
       setMessage('✓ ' + product.product_name + ' ' + routinePeriod.toLowerCase() + ' rutinine eklendi.');
     } catch {
-      setMessage('Ürün rutine eklenemedi. Tekrar deneyebilirsin.');
+      setMessage(localize("Ürün rutine eklenemedi. Tekrar deneyebilirsin.", "Could not add the product to your routine. Try again."));
     } finally { setRoutineBusy(null); }
   };
 
@@ -441,10 +441,10 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
           )}
           <View style={styles.photoActionRow}>
             <TouchableOpacity style={styles.photoButton} disabled={photoBusy || saving} onPress={() => void chooseBeautyPhoto()}>
-              <Text style={styles.photoButtonText}>{photoBusy ? 'İşleniyor...' : localize("Galeriden Seç", "Choose from Gallery")}</Text>
+              <Text style={styles.photoButtonText}>{photoBusy ? localize("İşleniyor...", "Processing…") : localize("Galeriden Seç", "Choose from Gallery")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.photoButton} disabled={photoBusy || saving} onPress={() => void takeBeautyPhoto()}>
-              <Text style={styles.photoButtonText}>{photoBusy ? 'İşleniyor...' : localize("Fotoğraf Çek", "Take Photo")}</Text>
+              <Text style={styles.photoButtonText}>{photoBusy ? localize("İşleniyor...", "Processing…") : localize("Fotoğraf Çek", "Take Photo")}</Text>
             </TouchableOpacity>
           </View>
           {(selectedPhoto || (editing && editing.image_path && !removePhoto)) && (
@@ -572,9 +572,7 @@ export default function BeautyCollectionScreen({ userId,recoveredCameraUri,onRec
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
             <Text style={styles.modalSymbol}></Text>
-            <Text style={styles.modalTitle}>
-              Ürünü koleksiyonundan kaldır?
-            </Text>
+            <Text style={styles.modalTitle}>{localize("Ürünü koleksiyonundan kaldır?", "Remove this product from your collection?")}</Text>
             <Text style={styles.modalDescription}>
               {productToDelete?.product_name} koleksiyonundan silinecek.
             </Text>
