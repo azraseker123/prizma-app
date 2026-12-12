@@ -226,7 +226,7 @@ export default function BeautyAdviceScreen({ userId, initialCategory = 'skin' }:
       <View style={v.adviceBubble}><Text style={v.link}>PRİZMA</Text><Text style={v.smallCaption}>{advice.introduction}</Text></View>
       {advice.products.length === 0 && <>
         <TextInput style={v.input} value={followUp} onChangeText={setFollowUp} multiline maxLength={300}
-          placeholder={localize("Yanıtını yaz…", "Write your reply…")} accessibilityLabel="Danışmanın sorusuna yanıt" />
+          placeholder={localize("Yanıtını yaz…", "Write your reply…")} accessibilityLabel={localize("Danışmanın sorusuna yanıt", "Reply to your advisor")} />
         <TouchableOpacity style={[v.primary, { opacity: loading || !followUp.trim() ? 0.5 : 1 }]}
           disabled={loading || !followUp.trim()} onPress={() => void analyze(followUp.trim())}>
           {loading ? <ActivityIndicator color="#69318A"/> : <Text style={v.primaryText}>{localize("Yanıtı Gönder", "Send Reply")}</Text>}
