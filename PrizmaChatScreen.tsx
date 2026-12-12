@@ -1,3 +1,4 @@
+import { getChatIntent } from './chatIntent';
 import { getLanguage, localize } from './language';
 import RecommendationLink from './RecommendationLink';
 import PrizmaLineIcon from './PrizmaLineIcon';
@@ -13,15 +14,12 @@ import { addRoutineItem, removeRoutineItem, type RoutinePeriod } from './Routine
 import { PRIZMA_COLORS as C } from './theme';
 import { createChat, deleteChat, renameChat, listChatHistory, saveChatMessages, type ChatRecord, type ChatMessage } from './ChatHistoryStore';
 
-type Category = 'skin' | 'hair' | 'makeup';
 type Product = { name: string; brand: string; reason: string; caution: string };
 type Message = ChatMessage;
 type Props = { onOpenPacking: () => void; userId: string; onOutfit: () => void; recoveredCameraUri?:string|null;onRecoveredCameraHandled?:()=>void };
-const labels: Record<Category, string> = { skin: 'Cilt', hair: 'Saç', makeup: 'Makyaj' };
 
 export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, recoveredCameraUri,onRecoveredCameraHandled }: Props) {
   const historyRef = useRef<ScrollViewInstance>(null);
-  const [category, setCategory] = useState<Category>('skin');
   const [draft, setDraft] = useState('');
   const [photoMenu,setPhotoMenu]=useState(false);
   const [pendingPhoto,setPendingPhoto]=useState<{uri:string;base64:string}|null>(null);
@@ -157,9 +155,8 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
     const photoToSend=pendingPhoto;
     const question = draft.trim() || (photoToSend?localize("Bu fotoğraf hakkında ne söyleyebilirsin?", "What can you tell me about this photo?"):'');
     if (loading || historyLoading || lookBusy || busyAction || !question||photoLoading) return;
-    const outfitRequest = /\b(?:kombin\p{L}*|outfits?|what (?:should|can) i wear|^for (?:breakfast|brunch|lunch|dinner)\s*[.!?]?$)/iu.test(question)
-      && !/\b(cilt|bakım|makyaj|saç|ürün|skincare|makeup|hair)\p{L}*/iu.test(question);
-    if (outfitRequest && !photoToSend) {
+    const intent = getChatIntent(question);
+    if (intent === 'outfit' && !photoToSend) {
       if (await suggestChatLooks(question)) setDraft(current => current.trim() === question ? '' : current);
       return;
     }
@@ -168,8 +165,8 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
       return;
     }
     const id = Date.now();
-    const requestCategory = category;
-    const history = messages.filter(m => m.category === requestCategory)
+    const requestCategory = intent === 'outfit' ? 'general' : intent;
+    const history = messages.filter(m => requestCategory === 'general' || m.category === requestCategory)
       .slice(-6).map(m => ({ role: m.role, text: m.text.slice(0, 800) }));
     const sent: Message = { id, role: 'user', text: photoToSend?'📷 Fotoğraflı mesaj · '+question:question, category: requestCategory };
     const nextMessages = [...messages, sent];
@@ -195,7 +192,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
     let answer: Message;
     try {
       const { data, error } = await supabase.functions.invoke('beauty-advisor', {
-        body: { language: getLanguage(),  category: requestCategory, concern: question.slice(0, 300), history,
+        body: { language: getLanguage(),  category: requestCategory, conversation: true, concern: question.slice(0, 300), history,
           ...(photoToSend?{photo:{mimeType:'image/jpeg',imageBase64:photoToSend.base64}}:{}) },
       });
       if (error) throw new Error(localize("AI servisine şu an ulaşılamıyor. Biraz sonra tekrar dene.", "The AI service is unavailable. Try again shortly."));
@@ -234,10 +231,10 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
     try{
       const occasion=(requestedOccasion||draft.trim()||messages.filter(x=>x.role==='user').slice(-1)[0]?.text||'Günlük kullanım').slice(0,300);
       const {data,error}=await supabase.functions.invoke('generate-outfits',{
-        body:{ language: getLanguage(), occasion,style:'Gardıroptan birbiriyle uyumlu farklı stil önerileri'},
+        body:{ language: getLanguage(), occasion, require_contextual_outfits: true, style:'Gardıroptan birbiriyle uyumlu farklı stil önerileri'},
       });
       if(error)throw new Error(localize("Kombin AI servisine ulaşılamadı.", "The outfit service is unavailable."));
-      if(data?.error)throw new Error(data.error);
+      if(data?.error || data?.source === 'wardrobe') throw new Error(localize("İsteğine uygun kombin hazırlanamadı.", "Could not create an outfit for your request."));
       const valid=(Array.isArray(data?.outfits)?data.outfits:[]).filter((x:any)=>x&&typeof x.name==='string'&&Array.isArray(x.item_ids)&&x.item_ids.length>=2&&typeof x.description==='string').slice(0,3);
       if(!valid.length)throw new Error(localize("Kombin oluşturulamadı. Gardırobuna daha fazla parça ekle.", "Could not create an outfit. Add more items to your wardrobe."));
       const allIds=[...new Set(valid.flatMap((x:any)=>x.item_ids))].filter((x):x is string=>typeof x==='string');
@@ -277,6 +274,8 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
   };
 
   const saveProduct = async (message: Message, product: Product, index: number, action: 'collection' | 'routine', periodOverride?:RoutinePeriod|'Her İkisi') => {
+    if (message.category === 'general') return;
+    const productCategory = message.category;
     const selectedPeriod = periodOverride||routinePeriod;
     const targetPeriods:RoutinePeriod[] = selectedPeriod === 'Her İkisi' ? ['Sabah','Akşam'] : [selectedPeriod];
     const alreadySaved = action === 'collection'
@@ -288,7 +287,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
     try {
       if (action === 'collection') {
         const { error } = await supabase.from('beauty_collection').insert({
-          user_id: userId, category: message.category, product_name: product.name,
+          user_id: userId, category: productCategory, product_name: product.name,
           brand: product.brand, status: 'considering', source: 'ai', notes: product.reason,
         });
         if (error) throw error;
@@ -299,7 +298,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
             if(message.savedRoutines?.includes(index+':'+period))continue;
             const created=await addRoutineItem(userId, {
               title: (product.brand ? product.brand + ' — ' : '') + product.name,
-              period, category: message.category, source: 'ai-suggestion', note: product.caution,
+              period, category: productCategory, source: 'ai-suggestion', note: product.caution,
             });
             createdIds.push(created.id);
           }
@@ -357,20 +356,20 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
             <TouchableOpacity style={[s.aiActionCard,s.aiActionPrimary]} accessibilityRole="button" onPress={()=>{void suggestChatLooks();}}>
               <PrizmaLineIcon name="hanger" size={28} color="#FFFFFF"/><Text style={s.aiActionActiveText}>{localize("Kombin Oluştur", "Create an Outfit")}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={()=>{setCategory('skin');setDraft(localize("Cilt tipime uygun ürün önerir misin?", "Can you recommend a product for my skin type?"));}}>
+            <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={()=>{setDraft(localize("Cilt tipime uygun ürün önerir misin?", "Can you recommend a product for my skin type?"));}}>
               <PrizmaLineIcon name="bag" size={28}/><Text style={s.aiActionLabel}>{localize("Ürün Önerisi", "Product Recommendation")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={onOpenPacking}>
               <PrizmaLineIcon name="suitcase" size={28}/><Text style={s.aiActionLabel}>{localize("Valiz Planla", "Plan a Suitcase")}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={()=>{setCategory('skin');setDraft(localize("Cilt bakım rutinimi iyileştirmek için önerilerin neler?", "How can I improve my skincare routine?"));}}>
+            <TouchableOpacity style={s.aiActionCard} accessibilityRole="button" onPress={()=>{setDraft(localize("Cilt bakım rutinimi iyileştirmek için önerilerin neler?", "How can I improve my skincare routine?"));}}>
               <PrizmaLineIcon name="bottle" size={28}/><Text style={s.aiActionLabel}>{localize("Cilt Bakım Rutini", "Skincare Routine")}</Text>
             </TouchableOpacity>
           </View>
           <Text style={s.aiDiscoverTitle}>{localize("Senin İçin Öneriler", "Suggestions for You")}</Text>
           <View style={s.aiDiscoverRow}>
             <TouchableOpacity style={s.aiDiscoverCard} onPress={()=>{void suggestChatLooks();}}><PrizmaLineIcon name="calendar" size={24}/><Text style={s.aiDiscoverLabel}>{localize("Günlük kombin önerileri", "Daily outfit ideas")}</Text></TouchableOpacity>
-            <TouchableOpacity style={s.aiDiscoverCard} onPress={()=>{setCategory('skin');setDraft(localize("Cilt tipime göre bakım rutini önerir misin?", "Can you suggest a skincare routine for my skin type?"));}}><PrizmaLineIcon name="checklist" size={24}/><Text style={s.aiDiscoverLabel}>{localize("Cilt tipine göre rutin", "Routine for your skin type")}</Text></TouchableOpacity>
+            <TouchableOpacity style={s.aiDiscoverCard} onPress={()=>{setDraft(localize("Cilt tipime göre bakım rutini önerir misin?", "Can you suggest a skincare routine for my skin type?"));}}><PrizmaLineIcon name="checklist" size={24}/><Text style={s.aiDiscoverLabel}>{localize("Cilt tipine göre rutin", "Routine for your skin type")}</Text></TouchableOpacity>
           </View>
           <Text style={s.aiSmallDisclaimer}>{localize("AI hata yapabilir. Ürün içeriklerini ve önerileri kontrol et.", "AI can make mistakes. Check product ingredients and recommendations.")}</Text>
         </View>}
