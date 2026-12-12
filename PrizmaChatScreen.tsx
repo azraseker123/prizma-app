@@ -351,7 +351,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
       >
         {messages.length === 0 && <View style={s.aiWelcome}>
           <View style={s.aiHelloRow}><View style={s.aiMiniRing}/>
-           <View style={s.aiHelloBubble}><Text style={s.aiHelloText}>Merhaba! Bugün sana nasıl yardımcı olabilirim?</Text></View>
+           <View style={s.aiHelloBubble}><Text style={s.aiHelloText}>{localize("Merhaba! Bugün sana nasıl yardımcı olabilirim?", "Hi! How can I help you today?")}</Text></View>
           </View>
           <View style={s.aiActionGrid}>
             <TouchableOpacity style={[s.aiActionCard,s.aiActionPrimary]} accessibilityRole="button" onPress={()=>{void suggestChatLooks();}}>
@@ -424,8 +424,8 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
         </View>}
       </ScrollView>
 
-      {!!pendingPhoto&&<View style={s.photoPreviewStrip}><Image source={{uri:pendingPhoto.uri}} resizeMode="contain" style={s.photoPreviewImage}/><View style={{flex:1}}><Text style={s.photoPreviewTitle}>Fotoğraf eklendi</Text><Text style={s.photoPreviewHint}>{localize("Yalnızca mesajı gönderince AI analiz eder.", "AI analyzes the photo when you send your message.")}</Text></View><TouchableOpacity onPress={()=>setPendingPhoto(null)} accessibilityLabel="Fotoğrafı kaldır"><Text style={s.photoDismiss}>×</Text></TouchableOpacity></View>}
-      {photoLoading&&<View style={s.photoPreviewStrip}><ActivityIndicator color={C.lavender}/><Text style={s.photoPreviewHint}>Fotoğraf hazırlanıyor...</Text></View>}
+      {!!pendingPhoto&&<View style={s.photoPreviewStrip}><Image source={{uri:pendingPhoto.uri}} resizeMode="contain" style={s.photoPreviewImage}/><View style={{flex:1}}><Text style={s.photoPreviewTitle}>{localize("Fotoğraf eklendi", "Photo added")}</Text><Text style={s.photoPreviewHint}>{localize("Yalnızca mesajı gönderince AI analiz eder.", "AI analyzes the photo when you send your message.")}</Text></View><TouchableOpacity onPress={()=>setPendingPhoto(null)} accessibilityLabel="Fotoğrafı kaldır"><Text style={s.photoDismiss}>×</Text></TouchableOpacity></View>}
+      {photoLoading&&<View style={s.photoPreviewStrip}><ActivityIndicator color={C.lavender}/><Text style={s.photoPreviewHint}>{localize("Fotoğraf hazırlanıyor...", "Preparing photo…")}</Text></View>}
       <View style={s.composer}>
         <TouchableOpacity style={s.aiComposerPlus} onPress={()=>setPhotoMenu(true)} accessibilityRole="button" accessibilityLabel="Fotoğraf ekle"><Text style={s.aiComposerPlusText}>＋</Text></TouchableOpacity>
         <TextInput style={s.input} multiline maxLength={300} placeholder={localize("PRİZMA'ya yaz...", "Message PRİZMA...")} placeholderTextColor="#87839A" value={draft} onChangeText={setDraft} editable={!loading} />
@@ -445,8 +445,8 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
       </Modal>
       <Modal transparent animationType="slide" visible={routinePicker!==null} onRequestClose={()=>setRoutinePicker(null)}>
         <View style={s.lookOverlay}><View style={s.routinePickerSheet}>
-          <Text style={s.routinePickerTitle}>Hangi bakım rutinine ekleyelim?</Text>
-          <Text style={s.routinePickerHint}>Ürüne özel kullanım talimatlarını kontrol et.</Text>
+          <Text style={s.routinePickerTitle}>{localize("Hangi bakım rutinine ekleyelim?", "Which routine should this go in?")}</Text>
+          <Text style={s.routinePickerHint}>{localize("Ürüne özel kullanım talimatlarını kontrol et.", "Check the product’s directions.")}</Text>
           {(['Sabah','Akşam','Her İkisi'] as const).map(period=><TouchableOpacity key={period} disabled={!!busyAction} style={s.routinePickerOption} onPress={()=>{
             const item=routinePicker;if(!item)return;
             const m=messages.find(x=>x.id===item.messageId);const product=m?.products?.[item.index];
@@ -465,7 +465,7 @@ export default function PrizmaChatScreen({ userId, onOutfit, onOpenPacking, reco
         <TouchableOpacity style={s.drawerNewChat} onPress={startNewChat} accessibilityRole="button"><Text style={s.drawerNewText}>＋  Yeni Sohbet</Text></TouchableOpacity>
         <ScrollView style={s.chatList} contentContainerStyle={s.chatListContent} keyboardShouldPersistTaps="handled">
           {historyLoading && <ActivityIndicator color={C.lavender} />}
-          {!historyLoading && filteredChats.length === 0 && <Text style={s.listEmpty}>Sohbet bulunamadı.</Text>}
+          {!historyLoading && filteredChats.length === 0 && <Text style={s.listEmpty}>{localize("Sohbet bulunamadı.", "No chats found.")}</Text>}
           {filteredChats.map(chat => (
             <View key={chat.id} style={s.chatListRow}>
               <TouchableOpacity style={s.chatListOpen} onPress={() => openChat(chat)} disabled={loading || !!busyAction}>
