@@ -589,11 +589,11 @@ export default function WardrobeScreen({ userId, onSetupTryOnPhoto, onOpenTryOn,
 
       showNotice('success',
         wasEditing
-          ? 'Kıyafet güncellendi '
-          : 'Kıyafetin eklendi ',
+          ? localize("Kıyafet güncellendi", "Garment updated")
+          : localize("Kıyafetin eklendi", "Garment added"),
         wasEditing
-          ? 'Değişikliklerin kaydedildi.'
-          : 'Yeni parçan PRİZMA gardırobunda!'
+          ? localize("Değişikliklerin kaydedildi.", "Your changes have been saved.")
+          : localize("Yeni parçan PRİZMA gardırobunda!", "Your new item is in your PRİZMA wardrobe.")
       );
 
       await loadItems();
