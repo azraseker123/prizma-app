@@ -254,7 +254,7 @@ export default function AuthScreen() {
               ]}
               resizeMode="contain"
               accessible
-              accessibilityLabel="PRİZMA kristal logosu"
+              accessibilityLabel={localize("PRİZMA kristal logosu", "PRİZMA crystal logo")}
             />
           </View>
 
