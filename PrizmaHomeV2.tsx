@@ -85,7 +85,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
     // Commercial builds require a licensed provider before sending requests.
     if (!__DEV__) {
       setWeather(null);
-      setWeatherError('Ticari hava durumu lisansı doğrulanana kadar bu özellik kullanılamıyor.');
+      setWeatherError(localize("Ticari hava durumu lisansı doğrulanana kadar bu özellik kullanılamıyor.", "Weather is unavailable until the commercial license is verified."));
       return;
     }
     setWeatherBusy(true);
@@ -102,7 +102,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
       setWeather({ name: loc.name, temp: Math.round(data.current.temperature_2m), code: data.current.weather_code });
     } catch(e) {
       setWeather(null);
-      setWeatherError(e instanceof Error ? e.message : 'Hava durumu alınamadı.');
+      setWeatherError(e instanceof Error ? e.message : localize("Hava durumu alınamadı.", "Could not load the weather."));
     } finally { setWeatherBusy(false); }
   },[]);
   useEffect(()=>{
@@ -194,7 +194,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
       setGarments(current=>rows.map(g=>({...g,imageUrl:current.find(item=>item.id===g.id)?.imageUrl||null})));
       setBrokenPhotos({});
       setPreviewReady(true);
-      if(rows.length<2){setOutfits([]);setOutfitError('Öneri için gardırobunda en az iki parça olmalı.');return;}
+      if(rows.length<2){setOutfits([]);setOutfitError(localize("Öneri için gardırobunda en az iki parça olmalı.", "Add at least two wardrobe items to get suggestions."));return;}
       const cacheKey=getKey(userId,'outfits:' + today() + (language === 'en' ? ':en' : ''));
       if(!force){
         const cached=await AsyncStorage.getItem(cacheKey);
@@ -215,7 +215,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
       setOutfits(safe);
       void fetchOutfitImages(rows,safe);
       await Promise.all([AsyncStorage.setItem(cacheKey,JSON.stringify(safe)),AsyncStorage.setItem(getKey(userId,language === 'en' ? 'outfits:last-success:en' : 'outfits:last-success'),JSON.stringify(safe))]);
-    } catch(e){setOutfitError(e instanceof Error?e.message:'Öneriler yüklenemedi.');}
+    } catch(e){setOutfitError(e instanceof Error?e.message:localize("Öneriler yüklenemedi.", "Could not load suggestions."));}
     finally{setOutfitBusy(false);}
   },[userId,agenda,weather,fetchOutfitImages,language]);
   useEffect(()=>{if(hydrated){setOutfits([]);void generateOutfits(false);}},[hydrated,userId,language]); // wait for saved agenda/weather to load
@@ -275,7 +275,7 @@ export default function PrizmaHomeV2({ userId, displayName, onOpen }: Props) {
       </TouchableOpacity>
     </View>
     {cityEdit&&<View style={s.inlineEditor}>
-       <TextInput style={s.inlineInput} placeholder="Şehir (ör. İstanbul)" value={cityDraft} onChangeText={setCityDraft}/>
+       <TextInput style={s.inlineInput} placeholder={localize("Şehir (ör. İstanbul)", "City (e.g. Istanbul)")} value={cityDraft} onChangeText={setCityDraft}/>
        <TouchableOpacity style={s.inlineSave} onPress={()=>{void saveCity();}}><Text style={s.inlineSaveText}>{localize("Kaydet", "Save")}</Text></TouchableOpacity>
     </View>}
     {agendaEdit&&<View style={s.inlineEditor}>
