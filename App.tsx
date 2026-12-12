@@ -235,8 +235,8 @@ export default function App() {
       const refreshToken = params.get('refresh_token');
 
       if (!accessToken || !refreshToken) {
-        showNotice('error', 'Bağlantı geçersiz',
-          'Yeni bir şifre sıfırlama bağlantısı iste.');
+        showNotice('error', localize("Bağlantı geçersiz", "Invalid link"),
+          localize("Yeni bir şifre sıfırlama bağlantısı iste.", "Request a new password reset link."));
         return;
       }
 
@@ -246,8 +246,8 @@ export default function App() {
       });
 
       if (error) {
-        showNotice('error', 'Bağlantı açılamadı',
-          'Bağlantı süresi dolmuş olabilir.');
+        showNotice('error', localize("Bağlantı açılamadı", "Could not open the link"),
+          localize("Bağlantı süresi dolmuş olabilir.", "The link may have expired."));
       } else {
         setRecoveryMode(true);
       }
@@ -304,13 +304,13 @@ export default function App() {
         if (cancelled) return;
 
         if (error) {
-          showNotice('error', 'Profil yüklenemedi',
-            'İnternet bağlantını kontrol edip tekrar dene.');
+          showNotice('error', localize("Profil yüklenemedi", "Could not load your profile"),
+            localize("İnternet bağlantını kontrol edip tekrar dene.", "Check your connection and try again."));
           setProfileLoadError(true);
         } else {
           const completed = data?.onboarding_completed === true;
           if (completed && launchPage === 'Gardırop') {
-            setTab(current => current === 'Ana Sayfa' ? 'Gardırop' : current);
+            setTab(current => current === 'Ana Sayfa' ? "Gardırop" : current);
           }
           setOnboardingDone(completed);
         }
@@ -342,7 +342,7 @@ export default function App() {
       );
       setEditingProfile(true);
     } catch (error: any) {
-      showNotice('error', 'Profil açılamadı',
+      showNotice('error', localize("Profil açılamadı", "Could not open your profile"),
         error?.message || 'Lütfen tekrar dene.');
     } finally {
       setLoadingEditProfile(false);
@@ -402,7 +402,7 @@ export default function App() {
       showNotice('success', localize("PRİZMA İmzan güncellendi", "PRİZMA Signature updated"),
         localize("Tercihlerin başarıyla kaydedildi.", "Your preferences were saved."));
     } catch (error: any) {
-      showNotice('error', 'Değişiklikler kaydedilemedi',
+      showNotice('error', localize("Değişiklikler kaydedilemedi", "Could not save changes"),
         error?.message || 'Lütfen tekrar dene.');
     } finally {
       setSavingEditProfile(false);
@@ -443,8 +443,8 @@ export default function App() {
     }
 
     if (newPassword !== confirmPassword) {
-      showNotice('info', 'Şifreler uyuşmuyor',
-        'İki kutuya aynı şifreyi yaz.');
+      showNotice('info', localize("Şifreler uyuşmuyor", "Passwords do not match"),
+        localize("İki kutuya aynı şifreyi yaz.", "Enter the same password in both fields."));
       return;
     }
 
@@ -464,12 +464,12 @@ export default function App() {
       const { error: signOutError } =
         await supabase.auth.signOut();
 
-      showNotice('success', 'Şifren yenilendi ',
+      showNotice('success', localize("Şifren yenilendi", "Password reset"),
         signOutError
-          ? 'Şifren değiştirildi. Çıkış yapıp yeni şifrenle giriş yap.'
-          : 'Yeni şifrenle giriş yapabilirsin.');
+          ? localize("Şifren değiştirildi. Çıkış yapıp yeni şifrenle giriş yap.", "Your password has changed. Sign out and sign back in with your new password.")
+          : localize("Yeni şifrenle giriş yapabilirsin.", "You can sign in with your new password."));
     } catch (error: any) {
-      showNotice('error', 'Şifre değiştirilemedi',
+      showNotice('error', localize("Şifre değiştirilemedi", "Could not change your password"),
         error?.message || 'Lütfen tekrar dene.');
     } finally {
       setSavingPassword(false);
@@ -486,8 +486,8 @@ export default function App() {
   };
 
   const comingSoon = () => {
-    showNotice('info', 'PRİZMA hazırlanıyor ',
-      'Bu özelliği sonraki geliştirme adımlarında aktif edeceğiz.');
+    showNotice('info', localize("PRİZMA hazırlanıyor", "Preparing PRİZMA"),
+      localize("Bu özelliği sonraki geliştirme adımlarında aktif edeceğiz.", "This feature is coming in a future update."));
   };
 
   const deleteAccount = async () => {
@@ -526,8 +526,8 @@ export default function App() {
         setLogoutVisible(false);
         showNotice(
           'error',
-          'Çıkış yapılamadı',
-          'Lütfen tekrar dene.'
+          localize("Çıkış yapılamadı", "Could not sign out"),
+          localize("Lütfen tekrar dene.", "Please try again.")
         );
       } else {
         setLogoutVisible(false);
@@ -538,8 +538,8 @@ export default function App() {
       setLogoutVisible(false);
       showNotice(
         'error',
-        'Çıkış yapılamadı',
-        'Lütfen tekrar dene.'
+        localize("Çıkış yapılamadı", "Could not sign out"),
+        localize("Lütfen tekrar dene.", "Please try again.")
       );
     } finally {
       setLogoutBusy(false);
@@ -584,13 +584,9 @@ export default function App() {
         >
           <Text style={styles.resetBrand}>PRİZMA </Text>
 
-          <Text style={styles.pageTitle}>
-            Yeni şifreni oluştur
-          </Text>
+          <Text style={styles.pageTitle}>{localize("Yeni şifreni oluştur", "Create a new password")}</Text>
 
-          <Text style={styles.pageDescription}>
-            Şifreni yenilemek için iki alana da yeni şifreni yaz.
-          </Text>
+          <Text style={styles.pageDescription}>{localize("Şifreni yenilemek için iki alana da yeni şifreni yaz.", "Enter your new password in both fields.")}</Text>
 
           <TextInput
             style={styles.resetInput}
@@ -604,7 +600,7 @@ export default function App() {
 
           <TextInput
             style={styles.resetInput}
-            placeholder="Yeni şifreyi tekrar yaz"
+            placeholder={localize("Yeni şifreyi tekrar yaz", "Re-enter your new password")}
             placeholderTextColor={C.muted}
             secureTextEntry
             value={confirmPassword}
@@ -620,9 +616,7 @@ export default function App() {
             {savingPassword ? (
               <ActivityIndicator color={C.white} />
             ) : (
-              <Text style={styles.primaryButtonText}>
-                Şifremi Kaydet →
-              </Text>
+              <Text style={styles.primaryButtonText}>{localize("Şifremi Kaydet →", "Save Password →")}</Text>
             )}
           </TouchableOpacity>
         </ScrollView>
@@ -648,12 +642,8 @@ export default function App() {
   if (profileLoadError) {
     return (
       <SafeAreaView style={styles.loadingScreen}>
-        <Text style={styles.loadingText}>
-          Profil bilgilerin yüklenemedi.
-        </Text>
-        <Text style={styles.loadingText}>
-          İnternet bağlantını kontrol edip tekrar deneyebilirsin.
-        </Text>
+        <Text style={styles.loadingText}>{localize("Profil bilgilerin yüklenemedi.", "Could not load your profile.")}</Text>
+        <Text style={styles.loadingText}>{localize("İnternet bağlantını kontrol edip tekrar deneyebilirsin.", "Check your connection and try again.")}</Text>
         <TouchableOpacity
           style={styles.primaryButton}
           onPress={() => setProfileRetry(value => value + 1)}
@@ -834,7 +824,7 @@ export default function App() {
       )}
 
       {tab === 'Gardırop' && !keyboardVisible && (
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Gardıroba yeni parça ekle"
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={localize("Gardıroba yeni parça ekle", "Add a new item to your wardrobe")}
           onPress={()=>setWardrobeAddTrigger(old=>old+1)}
           style={styles.fixedWardrobeAdd}>
           <Text style={styles.fixedWardrobeAddText}>＋</Text>
